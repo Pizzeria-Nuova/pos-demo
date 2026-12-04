@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Il tuo ordine</title>
+<script src="config/template.config.js" data-mode="public"></script>
+<script src="config/tenant.js"></script>
+<script>/* rete di sicurezza: se config/template.config.js manca la pagina non si rompe */window.TemplateConfig||(window.TemplateConfig={mode:'missing',get:function(p,f){return f},feature:function(){return true},fmt:function(t){return String(t==null?'':t)},brand:function(f){return f==null?'':f},bind:function(){},applyBranding:function(){},supabase:function(){console.warn('[config] template.config.js non caricato');var r={data:null,error:{message:'NO_BACKEND',code:'NO_BACKEND'}},s=new Proxy(function(){},{get:function(t,p){if(typeof p==='symbol')return undefined;if(p==='then')return function(a,b){return Promise.resolve(r).then(a,b)};return s},apply:function(){return s}});return s}});</script>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1f2328;--mut:#6b7280;--line:#e5e7eb;--ok:#16794b;--run:#e8590c;--off:#d0d5dd}
+@media(prefers-color-scheme:dark){:root{--bg:#16181b;--card:#202327;--ink:#f1f3f5;--mut:#9aa3ad;--line:#333840;--off:#3a3f46}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom))}
+.wrap{max-width:480px;margin:0 auto}
+.brand{text-align:center;font-weight:800;font-size:20px;margin:6px 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--mut);font-size:14px;margin:0}
+.big{font-size:44px;text-align:center;margin:6px 0}
+.steps{list-style:none;margin:16px 0 0;padding:0}
+.steps li{display:flex;gap:12px;align-items:center;padding:10px 0;position:relative;color:var(--mut)}
+.steps li:not(:last-child)::after{content:"";position:absolute;left:15px;top:38px;width:2px;height:22px;background:var(--off)}
+.dot{width:32px;height:32px;border-radius:50%;background:var(--off);display:grid;place-items:center;font-size:15px;flex:none;color:#fff}
+.steps li.done{color:var(--ink)}.steps li.done .dot{background:var(--ok)}
+.steps li.done:not(:last-child)::after{background:var(--ok)}
+.steps li.now{color:var(--ink);font-weight:800}.steps li.now .dot{background:var(--run);animation:p 1.4s infinite}
+@keyframes p{50%{transform:scale(1.12);box-shadow:0 0 0 6px #e8590c33}}
+.items div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.items div:last-child{border:0}
+.tot{display:flex;justify-content:space-between;font-weight:800;margin-top:8px}
+.err{text-align:center;color:var(--mut)}
+.upd{text-align:center;color:var(--mut);font-size:12px}
+.cancel .big{filter:grayscale(1)}
+.rb{display:block;text-align:center;margin-top:14px;padding:12px;border-radius:12px;background:var(--ok);color:#fff;font-weight:800;text-decoration:none}
+@keyframes bpflash{0%{box-shadow:0 0 0 0 rgba(18,183,106,.7)}100%{box-shadow:0 0 0 22px rgba(18,183,106,0)}}.bpflash{animation:bpflash 1.1s ease-out 2}
+.lc{background:linear-gradient(160deg,#3b1e15,#220f09);color:#fff;border-radius:20px;padding:14px 14px 12px;box-shadow:0 8px 22px rgba(60,20,5,.28)}
+.lc small{display:block;font-size:10.5px;letter-spacing:.9px;text-transform:uppercase;opacity:.65;font-weight:700}
+.lc .lh{display:flex;align-items:center;gap:10px}
+.lc .lh img{width:38px;height:38px;border-radius:9px;flex:0 0 auto}
+.lc .lh>div:nth-child(2){flex:1;min-width:0}
+.lc .lh b{font-size:16px;line-height:1.15;display:block}
+.lc .lh .lt{text-align:right;flex:0 0 auto}
+.lc .lh .lt b{font-size:20px;font-variant-numeric:tabular-nums}
+.lc .lr{display:flex;justify-content:space-between;gap:4px;margin:14px 0 12px}
+.lc .lr svg{flex:1 1 0;min-width:0;max-width:56px;height:auto;aspect-ratio:1;transition:transform .2s}
+.lc .lr svg:not(.on){opacity:.22;filter:grayscale(1)}
+.lc .lr svg.on{filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+.lc .lf{display:grid;grid-template-columns:1.3fr .8fr 1fr;gap:8px;padding-top:10px;border-top:1px solid rgba(255,255,255,.12)}
+.lc .lf b{display:block;font-size:14px;line-height:1.25;margin-top:2px;overflow-wrap:anywhere}
+.lm{font-size:12.5px;color:var(--mut);margin:8px 2px 0;line-height:1.4}
+.lc{margin-top:14px;text-align:left}.lc .lr svg.pop{animation:lpop .7s ease-out}@keyframes lpop{0%{transform:scale(.3)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+.lenc{margin:8px 2px 0;font-size:14px;line-height:1.4;text-align:center;font-weight:700;color:#f8c24a}
+.sap{margin-top:12px;background:linear-gradient(135deg,#fff3e3,#ffe4d1);border:1.5px solid #e8590c;color:#7a2e0e;border-radius:14px;padding:10px 12px;cursor:pointer;transition:opacity .35s}
+.sap small{display:block;font-size:11px;letter-spacing:.8px;text-transform:uppercase;font-weight:800;opacity:.75}
+.sap p{margin:4px 0 0;font-size:14.5px;font-weight:650;line-height:1.4}
+.sap.f{opacity:0}
+@media(prefers-color-scheme:dark){.sap{background:linear-gradient(135deg,#2e2016,#2a1a12);color:#ffd9b8}}
+
+.ico{width:84px;height:84px;margin:4px auto 6px;display:block}
+.ico *{transform-box:fill-box;transform-origin:center}
+.hg-t{animation:hgspin 3s ease-in-out infinite;transform-origin:50% 50%}
+@keyframes hgspin{0%,40%{transform:rotate(0)}60%,100%{transform:rotate(180deg)}}
+.hg-s{animation:hgsand 3s ease-in-out infinite}
+@keyframes hgsand{0%,40%{opacity:1}50%{opacity:.2}60%,100%{opacity:1}}
+.dough{animation:dspin 2.6s linear infinite}
+@keyframes dspin{to{transform:rotate(360deg)}}
+.fl{animation:fl .5s ease-in-out infinite alternate}
+.fl2{animation:fl .38s ease-in-out infinite alternate-reverse}
+@keyframes fl{0%{transform:scale(1,.88) rotate(-4deg)}100%{transform:scale(1.08,1.12) rotate(4deg)}}
+.st{animation:steam 2.2s ease-out infinite;opacity:0}
+.st:nth-of-type(2){animation-delay:.7s}.st:nth-of-type(3){animation-delay:1.4s}
+@keyframes steam{0%{opacity:0;transform:translateY(6px)}30%{opacity:.8}100%{opacity:0;transform:translateY(-14px)}}
+.phr{margin:0 2px 14px;text-align:center;font-weight:700;font-size:15px;min-height:44px;transition:opacity .35s}
+.phr.f{opacity:0}
+.eta{margin:10px 0 0;text-align:center;font-size:14px;font-weight:700;color:var(--run)}
+.sapw{margin:0 0 14px}.sapw:empty{display:none}
+@media(prefers-reduced-motion:reduce){.hg-t,.hg-s,.dough,.fl,.fl2,.st{animation:none}.st{opacity:.5}}
+
+/* v130 · animazioni personalizzabili (scelte dal programma) */
+.tw{--spd:350ms}
+.mi{display:block;max-width:100%;max-height:150px;margin:0 auto 6px;border-radius:12px;object-fit:cover}
+.tw.side .mi{display:inline-block;width:54px;height:54px;max-height:none;margin:0 10px 0 0;vertical-align:middle}
+.a-out{animation:var(--ao) var(--spd) ease-in forwards}.a-in{animation:var(--ai) var(--spd) ease-out both}
+@keyframes fo{to{opacity:0}}@keyframes fi{from{opacity:0}}
+@keyframes so{to{opacity:0;transform:translateX(-40px)}}@keyframes si{from{opacity:0;transform:translateX(40px)}}
+@keyframes uo{to{opacity:0;transform:translateY(-18px)}}@keyframes ui{from{opacity:0;transform:translateY(18px)}}
+@keyframes zo{to{opacity:0;transform:scale(.6)}}@keyframes zi{from{opacity:0;transform:scale(.6)}}
+@keyframes flo{to{transform:rotateX(90deg)}}@keyframes fli{from{transform:rotateX(-90deg)}}
+@keyframes bo{to{opacity:0;transform:scale(.8)}}@keyframes bi{0%{opacity:0;transform:scale(.3)}60%{opacity:1;transform:scale(1.12)}80%{transform:scale(.95)}100%{transform:scale(1)}}
+@keyframes blo{to{opacity:0;filter:blur(8px)}}@keyframes bli{from{opacity:0;filter:blur(8px)}}
+.lc.th-gold{background:linear-gradient(160deg,#b8860b,#5c3d00)}.lc.th-red{background:linear-gradient(160deg,#c8102e,#6b0718)}
+.lc.th-green{background:linear-gradient(160deg,#1f7a4d,#0b3b24)}.lc.th-blue{background:linear-gradient(160deg,#1c5fd6,#0b2a66)}
+.lc.th-light{background:#fff;color:#1f2328;border:1.5px solid #f0d9a8}.lc.th-light .lf{border-color:#0001}
+.lc.an-bounce .lr svg.pop{animation:lbo .9s ease-out}@keyframes lbo{0%{transform:translateY(-30px);opacity:0}50%{transform:translateY(0)}70%{transform:translateY(-8px)}100%{transform:none}}
+.lc.an-spin .lr svg.pop{animation:lsp .9s ease-out}@keyframes lsp{from{transform:rotate(-360deg) scale(.2)}to{transform:none}}
+.lc.an-glow .lr svg.on{animation:lgl 1.8s ease-in-out infinite alternate}@keyframes lgl{to{filter:drop-shadow(0 0 7px #ffd34d)}}
+.lc .lbn{display:block;width:100%;max-height:120px;object-fit:cover;border-radius:12px;margin:0 0 10px}
+.cel{position:fixed;top:-50px;font-size:30px;z-index:99;pointer-events:none;animation:celf linear forwards}
+@keyframes celf{to{transform:translateY(110vh) rotate(360deg)}}
+.celm{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%) scale(.4);z-index:100;background:#fff;color:#1f2328;border-radius:20px;padding:16px 22px;font-weight:900;font-size:20px;text-align:center;box-shadow:0 12px 40px #0005;opacity:0;transition:.35s;pointer-events:none}
+.celm.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+@media(prefers-reduced-motion:reduce){.a-out,.a-in,.cel{animation:none!important}}
+/* v131 · messaggi fedeltà + quiz */
+.lmsg{margin:10px 2px 14px;text-align:center;font-weight:700;font-size:14px;line-height:1.4;min-height:40px}
+.qzc h2{font-size:17px;margin:0}.qzh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.qzs{font-size:13px;font-weight:800;color:var(--mut);white-space:nowrap}
+.qzq{font-weight:750;margin:12px 0 10px}
+.qzc button{display:block;width:100%;min-height:46px;margin-top:8px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.qzc button:disabled{cursor:default}
+.qzc button.good{background:var(--ok);border-color:var(--ok);color:#fff}
+.qzc button.bad{background:#b42318;border-color:#b42318;color:#fff}
+.qzc button.nx{background:var(--run);border-color:var(--run);color:#fff}
+.qzr{margin:12px 0 0;font-size:14.5px;line-height:1.45}.qzr:empty{display:none}
+.cc-cta{display:block;width:100%;border:0;border-radius:14px;padding:15px;margin-bottom:14px;background:#e8590c;color:#fff;font:800 16px/1.35 inherit;font-family:inherit;cursor:pointer;box-shadow:0 6px 18px rgba(232,89,12,.35)}
+.cc-r{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.cc-r button{border:2px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:10px 14px;font:700 15px inherit;font-family:inherit;cursor:pointer}
+.cc-r button.on{border-color:#e8590c;background:#e8590c;color:#fff}
+#ccNote{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit}
+#ccBox .cc-cta{margin:10px 0 0}#ccBox>.cc-cta{margin:0 0 14px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="pzs" viewBox="0 0 64 64"><path d="M6 13Q32 3 58 13L32 61Z" fill="#f8c24a"/><path d="M4 9Q32-2 60 9L58 16Q32 7 6 16Z" fill="#d9893b"/><circle cx="23" cy="26" r="5.5" fill="#c0392b"/><circle cx="41" cy="26" r="5.5" fill="#c0392b"/><circle cx="32" cy="41" r="5" fill="#c0392b"/><circle cx="32" cy="21" r="2.6" fill="#2e8b3d"/><circle cx="27" cy="35" r="2" fill="#2e8b3d"/></symbol></svg>
+<div class="wrap">
+  <div class="brand">🍕 <span data-tpl="restaurant.name"></span></div>
+  <div id="root"><div class="card err">Caricamento…</div></div>
+  <div id="ccBox"></div>
+  <div class="phr tw" id="phr"></div>
+  <div class="sapw" id="sapT"></div>
+  <div id="quizT"></div>
+  <div id="root2"></div>
+  <div id="loyT"></div>
+  <p class="upd" id="upd"></p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
+<script>
+/* connessione e dati del locale: config/template.config.js + config/tenant.js */
+var TPL = window.TemplateConfig;
+var sb = TPL.supabase();
+var BRAND = TPL.brand('');
+var TPL_REVIEW = String(TPL.get('restaurant.reviewUrl','')||'');
+var TPL_LOGO = String(TPL.get('restaurant.logoUrl','')||'');
+var TPL_LOYNAME = String(TPL.get('loyalty.programName','')||'') || 'Carta fedeltà';
+var TPL_LOYDEL = TPL.get('loyalty.onDelivery',false)===true;
+var TPL_ENG = {phrases:TPL.get('engage.phrases',true)!==false, facts:TPL.get('engage.facts',true)!==false, quiz:TPL.get('engage.quiz',true)!==false};
+function noLoyFor(type){ return !TPL.feature('loyaltyCard') || (!TPL_LOYDEL && /consegna/i.test(String(type||''))); }
+TPL.applyBranding({title:'Il tuo ordine'});
+var token = new URLSearchParams(location.search).get('t') || '';
+var root = document.getElementById('root');
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function euro(n){return '€ '+Number(n||0).toFixed(2).replace('.',',')}
+
+function flow(type){
+  var delivery = /consegna/i.test(type||'');
+  return delivery
+   ? [['Nuovo','📝','Ordine ricevuto'],['In preparazione','👨‍🍳','Lo stiamo preparando'],['Pronto','✅','Pronto'],['In consegna','🛵','In consegna da te'],['Completato','🏁','Consegnato']]
+   : [['Nuovo','📝','Ordine ricevuto'],['In preparazione','👨‍🍳','Lo stiamo preparando'],['Pronto','✅','Pronto per il ritiro'],['Completato','🏁','Ritirato']];
+}
+var HEAD = {
+  'Nuovo':['📝','Ordine ricevuto','Lo stiamo per prendere in carico.'],
+  'In preparazione':['👨‍🍳','In preparazione','Il nostro pizzaiolo ci sta lavorando!'],
+  'Pronto':['✅','Pronto!','Il tuo ordine è pronto.'],
+  'In consegna':['🛵','In consegna','Il fattorino è in arrivo da te.'],
+  'Completato':['🏁','Completato','Buon appetito! Grazie 🍕'],
+  'Annullato':['❌','Ordine annullato','Chiamaci se hai domande.']
+};
+
+
+/* ---- Carta fedeltà sul tracking: telefono salvato da order.html su questo telefono ---- */
+var LOYT=null, loySt=null, loyPrev=null, loyOrd=null;
+function loyEsc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+async function loyLoad(o){
+  loyOrd=o; var c={}; try{c=JSON.parse(localStorage.getItem('bp_cust')||'{}')||{}}catch(_){}
+  if(!c.p||noLoyFor(o.order_type)){ loyPaintT(); return; }
+  try{ var r=await sb.rpc('get_loyalty_status',{p_phone:c.p}); if(!r.error&&r.data){ loyPrev=LOYT; LOYT=r.data; LOYT._n=c.n||''; } }catch(_){}
+  loyPaintT();
+}
+function tpl(t,o){return String(t||'').replace(/\{(\w+)\}/g,function(m,k){return o[k]!=null?o[k]:m})}
+var celDone=null;
+function celebrate(kind,txt){
+  if(!kind||kind==='none')return;
+  var E={clap:['👏','👏','🙌','🍕'],stars:['⭐','✨','🌟'],pizza:['🍕','🍕','🔥'],confetti:null}[kind],cols=['#e8590c','#f8c24a','#16794b','#c8102e','#1c7ed6'];
+  for(var i=0;i<(E?26:44);i++){var d=document.createElement('i');d.className='cel';d.style.left=Math.random()*96+'vw';d.style.animationDuration=(1.6+Math.random()*1.2)+'s';d.style.animationDelay=(Math.random()*.6)+'s';
+    if(E)d.textContent=E[i%E.length];else{d.style.cssText+=';width:9px;height:14px;border-radius:2px;background:'+cols[i%5]}
+    document.body.appendChild(d);setTimeout(function(x){x.remove()},3600,d)}
+  if(txt){var m=document.createElement('div');m.className='celm';m.textContent=txt;document.body.appendChild(m);requestAnimationFrame(function(){m.classList.add('on')});setTimeout(function(){m.classList.remove('on');setTimeout(function(){m.remove()},400)},2400)}
+  try{if(navigator.vibrate)navigator.vibrate([90,50,90,50,140])}catch(_){}
+}
+function loyPaintT(){
+  var box=document.getElementById('loyT'), L=LOYT, c=TC.loy||{}; if(!box) return;
+  if(c.on===false||!L||!L.active||!L.valid||(loyOrd&&noLoyFor(loyOrd.order_type))||(!loyOrd&&!TPL.feature('loyaltyCard'))){ box.innerHTML=''; return; }
+  var pts=Number(L.pts||5), cyc=Math.max(0,Math.min(pts,Number(L.cycle||0))), n=Math.min(pts,10), on=pts>10?Math.round(cyc/pts*10):cyc;
+  var old=loyPrev?Math.max(0,Math.min(pts,Number(loyPrev.cycle||0))):on, s='';
+  for(var i=0;i<n;i++) s+='<svg class="'+(i<on?'on':'')+(i<on&&i>=old?' pop':'')+'" viewBox="0 0 64 64"><use href="#pzs"/></svg>';
+  var prem=(L.gifts||[]).map(function(g){return g.name}).join(' / ')||'Pizza Margherita', st=loyOrd&&loyOrd.status, avail=Number(L.avail||0), miss=Number(L.to_next||0);
+  var V={n:miss,premio:prem,g:avail,fette:cyc,tot:pts,nome:L._n||'',fw:miss>1?'fette':'fetta',regali:avail>1?avail+' regali':'un regalo'};
+  var msg = avail>0 ? tpl(c.mGift||'🎁 Hai {regali} da usare nel prossimo ordine!',V)
+    : ((loyOrd&&loyOrd.pending&&st==='Nuovo') ? tpl(c.mPend||'🍕 Le fette di questo ordine arrivano appena il locale lo conferma.',V)
+    : (miss>0 ? tpl(c.mMiss||'Ancora {n} {fw} e la prossima {premio} è tua! 💪',V) : ''));
+  var logo=c.logo||TPL_LOGO;
+  box.innerHTML='<div class="lc th-'+loyEsc(c.theme||'dark')+' an-'+loyEsc(c.anim||'pop')+'">'+(c.banner?'<img class="lbn" alt="" src="'+loyEsc(c.banner)+'">':'')+'<div class="lh">'+(logo?'<img alt="" src="'+loyEsc(logo)+'" onerror="this.style.display=\'none\'">':'')+'<div><b>'+loyEsc(c.title||TPL_LOYNAME)+'</b><small>'+loyEsc(c.sub==null?'بطاقة الولاء':c.sub)+'</small></div><div class="lt"><small>Fette</small><b>'+cyc+'/'+pts+'</b></div></div>'
+   +'<div class="lr">'+s+'</div><div class="lf"><div><small>Premio</small><b>'+loyEsc(prem)+'</b></div><div><small>Mancanti</small><b>'+miss+'</b></div><div><small>Cliente</small><b>'+loyEsc(L._n||'—')+'</b></div></div></div>'
+   +(msg?'<p class="lenc">'+loyEsc(msg)+'</p>':'');
+  lmMount(box);
+  /* festa quando arrivano nuove fette o un regalo (una volta per valore) */
+  var key=cyc+'|'+avail;
+  if(celDone===null){celDone=key;if(loyPrev==null&&c.celFirst&&cyc>0)celebrate(c.cele||'clap',tpl(c.mCel||'👏 Bravo {nome}! Sei a {fette}/{tot} fette',V));}
+  else if(key!==celDone){var up=cyc>Number(loyPrev&&loyPrev.cycle||0)||avail>Number(loyPrev&&loyPrev.avail||0);celDone=key;if(up)celebrate(c.cele||'clap',tpl(avail>0?(c.mWin||'🎉 Hai vinto {premio}!'):(c.mCel||'👏 Bravo {nome}! Sei a {fette}/{tot} fette'),V));}
+}
+var FACTS=[
+['🍕','Secondo la tradizione, la Margherita nasce a Napoli nel 1889 in onore della Regina Margherita.'],['🍕','Pomodoro, mozzarella e basilico: la Margherita ha i colori della bandiera italiana 🇮🇹'],['🍕','Nel 2017 l’arte del pizzaiuolo napoletano è diventata Patrimonio UNESCO.'],['🍕','La Pizza Napoletana è STG: una Specialità Tradizionale Garantita in tutta Europa.'],['🍕','La parola «pizza» compare già in un documento di Gaeta dell’anno 997.'],['🍕','La Marinara non ha pesce: era la pizza dei marinai, con aglio, origano e pomodoro.'],['🍕','La Quattro Stagioni ha quattro spicchi, uno per ogni stagione dell’anno.'],['🍕','«Calzone» viene da «calza»: è la pizza ripiegata a forma di mezzaluna.'],
+['🌾','L’impasto napoletano tradizionale ha solo 4 ingredienti: farina, acqua, sale e lievito.'],['🌾','Una lievitazione lunga rende la pizza più leggera e più digeribile.'],['🌾','Le bollicine nel cornicione sono anidride carbonica prodotta dal lievito.'],['🌾','Il bordo gonfio della pizza si chiama «cornicione».'],['🌾','Le macchioline scure sul bordo si chiamano «leopardatura»: segno di una bella cottura.'],['🌾','La pizza napoletana si stende a mano: niente mattarello, per non schiacciare l’aria.'],['🌾','La farina «00» è la più finemente macinata.'],['🌾','Il sale rinforza il glutine e tiene a bada il lievito.'],['🌾','Il glutine crea una rete elastica che trattiene l’aria: per questo l’impasto si allunga senza rompersi.'],
+['🧀','«Mozzarella» viene da «mozzare»: la pasta si stacca a mano, pezzo per pezzo.'],['🧀','Il fior di latte è fatto con latte vaccino, la bufala con latte di bufala.'],['🧀','La Mozzarella di Bufala Campana è DOP.'],['🧀','La mozzarella è una «pasta filata»: la cagliata si lavora e si allunga in acqua calda.'],['🧀','Treccia, bocconcini e ciliegine: la mozzarella ha tante forme!'],['🧀','I pizzaioli fanno sgocciolare la mozzarella fresca, così la pizza non diventa acquosa.'],['🧀','Il nome «Gorgonzola» viene da un paese vicino a Milano.'],['🧀','Grana Padano e Parmigiano Reggiano sono due formaggi DOP diversi.'],
+['🔥','Una pizza napoletana cuoce in 60–90 secondi!'],['🔥','Nel forno a legna la temperatura può superare i 450°C.'],['🔥','La pala per infornare la pizza si chiama… «pala»!'],['🔥','Il calore arriva da sotto (la pietra) e da sopra (la cupola): così la pizza cuoce in modo uniforme.'],['🔥','Il pizzaiolo gira la pizza nel forno per cuocerla uguale da ogni lato.'],
+['🍅','Il pomodoro è arrivato in Europa dalle Americhe nel Cinquecento.'],['🍅','Il Pomodoro San Marzano dell’Agro Sarnese-Nocerino è DOP.'],['🍅','«Basilico» viene dal greco e vuol dire «regale» 👑'],['🍅','L’olio extravergine si mette spesso a crudo, per non perdere il profumo.'],['🍅','L’origano è il profumo classico della Marinara.'],
+['🤓','«Döner kebab» in turco vuol dire «carne che gira» 🥙'],['🤓','Pizza con würstel e patatine: la preferita dei bambini italiani! 🍟'],['🤓','La pizza va mangiata subito: il suo momento migliore sono i primi minuti.'],['🤓','Una pizza «a portafoglio» si piega in quattro e si mangia per strada, alla napoletana.'],['🤓','Ogni pizza è fatta a mano: non ce ne sono due uguali 🤌']];
+var FQ=null,FLAST=null;
+/* v130: impostazioni dal programma (Impostazioni → Pagina tracking), tabella bp36_data / chiave track_cfg */
+var TC={};
+function it2(x){return typeof x==='string'?{t:x}:(x||{t:''})}
+function itemHtml(x){x=it2(x);return (x.img?'<img class="mi" alt="" src="'+esc(x.img)+'">':'')+'<span>'+esc(x.t||'')+'</span>'}
+var AN={fade:['fo','fi'],slide:['so','si'],up:['uo','ui'],zoom:['zo','zi'],flip:['flo','fli'],bounce:['bo','bi'],blur:['blo','bli']};
+function swap(el,html,anim,spd,first){
+  spd=Math.max(100,Number(spd)||350);el.style.setProperty('--spd',spd+'ms');
+  if(anim==='none'||first){el.innerHTML=html;return}
+  if(anim==='type'){var tmp=document.createElement('div');tmp.innerHTML=html;var sp=tmp.querySelector('span'),full=sp?sp.textContent:'',i=0;if(sp)sp.textContent='';el.innerHTML=tmp.innerHTML;var t=el.querySelector('span');clearInterval(el._tw);var st=Math.max(15,Math.min(60,spd/Math.max(1,full.length)*4));el._tw=setInterval(function(){if(!t||i>=full.length){clearInterval(el._tw);return}t.textContent=full.slice(0,++i)},st);return}
+  var a=AN[anim]||AN.fade;el.style.setProperty('--ao',a[0]);el.style.setProperty('--ai',a[1]);
+  el.classList.remove('a-in');el.classList.add('a-out');
+  setTimeout(function(){el.innerHTML=html;el.classList.remove('a-out');void el.offsetWidth;el.classList.add('a-in')},spd);
+}
+var N_FX=["🍕 La pizza Diavola si chiama così per il salame piccante che «scalda» il palato! 🌶️", "🍕 La Capricciosa nasce a Roma negli anni '50 ed è un tripudio di sapori.", "🍕 La pizza Quattro Formaggi unisce spesso mozzarella, gorgonzola, fontina e parmigiano.", "🍕 La pizza Bismark prende il nome dal cancelliere tedesco, famoso per amare le uova! 🍳", "🍕 La Napoli classica ha alici, capperi e origano: un tuffo nel mare! 🌊", "🌾 L'idratazione dell'impasto è il segreto per una pizza soffice e mai pesante 💧", "🌾 L'impasto riposa al fresco per maturare lentamente e sviluppare più aroma ❄️", "🌾 Un buon cornicione deve essere alveolato, cioè pieno di piccole bolle d'aria 🫧", "🌾 Il lievito madre dona alla pizza un profumo unico e una crosta più dorata ✨", "🌾 Stendere la pizza dal centro verso l'esterno spinge l'aria nei bordi 👐", "🧀 La parola «fior di latte» indica la mozzarella fresca di latte vaccino 🥛", "🧀 Il Gorgonzola DOP è uno dei formaggi erborinati più antichi al mondo, nato vicino a Lodi e Milano! 🗺️", "🧀 La Provola affumicata viene esposta al fumo di paglia per avere il suo aroma tipico 💨", "🧀 Il Parmigiano Reggiano stagiona almeno 12 mesi prima di arrivare sulle nostre tavole ⏳", "🔥 Nei forni ad alta temperatura lo shock termico fa gonfiare il cornicione in pochi secondi ⚡", "🔥 La pala del pizzaiolo era tradizionalmente in legno, oggi spesso è forata per far cadere la farina in eccesso.", "🔥 Cuocere la pizza alla giusta temperatura evita che la mozzarella bruci 🌡️", "🍅 Le foglie di basilico non vanno mai tagliate col coltello, ma spezzate a mano per non ossidarle 🌿", "🍅 L'origano di montagna ha un profumo molto più intenso rispetto a quello di pianura ⛰️", "🍅 I pomodori pelati vengono raccolti solo in estate quando sono ben maturi al sole ☀️", "🤓 Il kebab viene cotto su uno spiedo verticale che gira lentamente per mantenere la carne succosa 🥙", "🤓 La salsa allo yogurt per il kebab rinfresca il palato ed equilibra le spezie 🥣", "🤓 Il cartone della pizza ha dei piccoli fori laterali per far uscire il vapore e non ammorbidirla 📦", "🤓 L'Italia è il paese con il maggior numero di pizze diverse al mondo: oltre 200 varianti! 🇮🇹", "🤓 Mangiare la pizza con le mani permette di sentirne subito la fragranza e la temperatura 🖐️🍕"];
+function fxList(){var f=TC.fx;return f&&f.list&&f.list.length?f.list.map(it2):FACTS.map(function(x){return{t:x[0]+' '+x[1]}}).concat(N_FX.map(it2))}
+var FI=-1;
+function factNext(){
+  var L=fxList();if(TC.fx&&TC.fx.order==='seq'){FI=(FI+1)%L.length;return L[FI]}
+  if(!FQ||!FQ.length||FQ._n!==L.length){FQ=L.slice();FQ._n=L.length;for(var i=FQ.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=FQ[i];FQ[i]=FQ[j];FQ[j]=t}if(FQ.length>1&&FQ[0]===FLAST)FQ.push(FQ.shift())}
+  return FLAST=FQ.shift();
+}
+var FTM=0;
+function factsMount(host){
+  if(!host)return;clearInterval(FTM);var f=TC.fx||{};
+  if(f.on===false||!TPL_ENG.facts){host.innerHTML='';return}
+  var sec=Math.max(2,Number(f.sec)||8)*1000;
+  host.innerHTML='<div class="sap tw'+(f.imgPos==='side'?' side':'')+'" role="button" aria-label="Prossima curiosità"><small>'+esc(f.title||'💡 Lo sapevi?')+'</small><p></p></div>';
+  var box=host.firstChild,p=box.querySelector('p');
+  function show(first){swap(p,itemHtml(factNext()),f.anim||'fade',f.spd||350,first)}
+  show(true);
+  function tick(){if(!document.body.contains(box)){clearInterval(FTM);return}show()}
+  box.onclick=function(){clearInterval(FTM);show();FTM=setInterval(tick,sec)};
+  FTM=setInterval(tick,sec);
+}
+window.BPFACTS={mount:factsMount,list:FACTS};
+
+/* ====== v131: messaggi Carta fedeltà (rotazione) ====== */
+var N_LOY=["🍕 Ogni pizza ti avvicina alla tua prossima pizza gratis! 🎁", "⭐ Colleziona i tuoi punti fedeltà: la fedeltà da {brand} ha sempre un buon sapore! 😋", "🎯 Un altro passo verso il tuo premio: continua così! 🏆", "❤️ Grazie per averci scelto ancora: i clienti affezionati sono la nostra famiglia! 🏠", "🔥 Più ordini, più gusti, più vantaggi con la tua Carta Fedeltà! ✨", "🎉 Controlla i tuoi timbri: potresti essere vicinissimo al tuo regalo! 🍕", "👑 Sei un vero VIP di {brand}: grazie per la tua fiducia! 🙌", "💡 Ricorda: ogni ordine conta per sbloccare la tua ricompensa! 🔓🍕", "🥂 La tua fame ti premia: accumula punti ad ogni consegna! 🛵💨", "🌟 Clienti speciali meritano regali speciali: grazie di cuore da tutto lo staff! 👨‍🍳❤️"];
+var lmQ=[],lmCur=null,lmTM=0;
+function lmList(){var c=TC.loy||{};return (Array.isArray(c.list)?c.list:N_LOY).map(it2).filter(function(x){return x.t||x.img})}
+function lmNext(){var L=lmList();if(!L.length)return null;if(!lmQ.length){lmQ=L.slice();for(var i=lmQ.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=lmQ[i];lmQ[i]=lmQ[j];lmQ[j]=t}}return lmQ.shift()}
+function lmMount(box){
+  clearInterval(lmTM);
+  if(lmCur&&!lmList().some(function(x){return x.t===lmCur.t&&x.img===lmCur.img})){lmCur=null;lmQ=[]}
+  lmCur=lmCur||lmNext(); if(!lmCur) return;
+  var el=document.createElement('div');el.className='lmsg tw';el.innerHTML=itemHtml(lmCur);box.appendChild(el);
+  lmTM=setInterval(function(){if(!document.body.contains(el)){clearInterval(lmTM);return}lmCur=lmNext();if(lmCur)swap(el,itemHtml(lmCur),'fade',350)},7000);
+}
+
+/* ====== v131: Quiz della Pizza ====== */
+var QUIZ=[{"q": "In quale città nasce, secondo la tradizione, la Margherita?", "a": ["Napoli", "Roma", "Milano"], "ok": 0, "info": "La tradizione la lega a Napoli e al 1889, in onore della Regina Margherita 👑"}, {"q": "Quale di queste pizze classiche non ha la mozzarella?", "a": ["Marinara", "Margherita", "Quattro Formaggi"], "ok": 0, "info": "La Marinara è semplice: pomodoro, aglio, origano e olio 🍅"}, {"q": "Come si chiama il bordo gonfio della pizza?", "a": ["Cornicione", "Cornice", "Corona"], "ok": 0, "info": "È il cornicione: soffice e pieno di bolle d’aria 🫧"}, {"q": "Quanto cuoce una pizza napoletana nel forno a legna?", "a": ["60–90 secondi", "10 minuti", "20 minuti"], "ok": 0, "info": "Forno caldissimo e cottura velocissima 🔥"}, {"q": "Cosa rende piccante la pizza Diavola?", "a": ["Il salame piccante", "Il basilico", "La mozzarella"], "ok": 0, "info": "Il salame piccante scalda il palato 🌶️"}, {"q": "Con quale latte si fa il fior di latte?", "a": ["Latte di mucca", "Latte di capra", "Latte di pecora"], "ok": 0, "info": "Con latte vaccino. La bufala invece usa latte di bufala 🥛"}, {"q": "In che anno l’arte del pizzaiuolo napoletano è entrata nel Patrimonio UNESCO?", "a": ["2017", "1999", "1985"], "ok": 0, "info": "Dal 2017 è Patrimonio Culturale Immateriale dell’Umanità 🌍"}, {"q": "Quali sono i 4 ingredienti dell’impasto napoletano tradizionale?", "a": ["Farina, acqua, sale, lievito", "Farina, uova, latte, sale", "Farina, burro, zucchero, lievito"], "ok": 0, "info": "Pochi ingredienti, tanta pazienza 🌾"}, {"q": "Che forma ha il calzone?", "a": ["A mezzaluna", "Quadrata", "A stella"], "ok": 0, "info": "È la pizza ripiegata a mezzaluna 🌙"}, {"q": "Cosa vuol dire «döner kebab» in turco?", "a": ["Carne che gira", "Pane caldo", "Salsa bianca"], "ok": 0, "info": "La carne gira lentamente sullo spiedo verticale 🥙"}];
+var qz=null;
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function qzList(){
+  var c=TC.quiz||{};
+  return (Array.isArray(c.list)?c.list:QUIZ).map(function(x){
+    var a=(x.a||[]).map(function(t,i){return {t:String(t||'').trim(),ok:i===Number(x.ok||0)}}).filter(function(o){return o.t});
+    return {q:String(x.q||'').trim(),a:a,info:x.info||''};
+  }).filter(function(x){return x.q&&x.a.length>1&&x.a.some(function(o){return o.ok})});
+}
+function qzMount(){
+  var host=document.getElementById('quizT'),c=TC.quiz||{};if(!host)return;
+  var st=lastO&&(lastO.status||'Nuovo'),L=qzList();
+  if(!lastO||st==='Completato'||st==='Annullato'||c.on===false||!TPL_ENG.quiz||!L.length){host.innerHTML='';qz=null;return}
+  var sig=JSON.stringify([c.title,L]);
+  if(qz&&qz.sig===sig&&host.firstChild)return;
+  qz={sig:sig,list:shuffle(L),i:0,score:0};
+  host.innerHTML='<div class="card qzc"><div class="qzh"><h2>'+esc(c.title||'🎯 Quiz della Pizza')+'</h2><span class="qzs"></span></div><div class="qzb"></div></div>';
+  qzShow();
+}
+function qzShow(){
+  var host=document.getElementById('quizT'),b=host.querySelector('.qzb'),s=host.querySelector('.qzs'),n=qz.list.length;
+  if(qz.i>=n){
+    s.textContent='';
+    b.innerHTML='<p class="qzq">🏆 Hai indovinato '+qz.score+' su '+n+'!</p><button type="button" class="nx">↻ Gioca ancora</button>';
+    b.querySelector('.nx').onclick=function(){qz.list=shuffle(qz.list);qz.i=0;qz.score=0;qzShow()};return;
+  }
+  var x=qz.list[qz.i],ans=shuffle(x.a.slice());
+  s.textContent=(qz.i+1)+'/'+n+' · ⭐ '+qz.score;
+  b.innerHTML='<p class="qzq">'+esc(x.q)+'</p>'+ans.map(function(o){return '<button type="button" class="op">'+esc(o.t)+'</button>'}).join('')+'<p class="qzr" aria-live="polite"></p>';
+  var btns=[].slice.call(b.querySelectorAll('.op'));
+  btns.forEach(function(btn,k){btn.onclick=function(){
+    var good=ans[k].ok;
+    btns.forEach(function(q,j){q.disabled=true;if(ans[j].ok){q.className='op good';q.textContent='✓ '+ans[j].t}});
+    if(good){qz.score++;celebrate('pizza','🎉 Bravissimo!')}else{btn.className='op bad';btn.textContent='✗ '+ans[k].t}
+    s.textContent=(qz.i+1)+'/'+n+' · ⭐ '+qz.score;
+    b.querySelector('.qzr').textContent=(good?'Esatto! ':'Quasi! ')+x.info;
+    var nx=document.createElement('button');nx.type='button';nx.className='nx';nx.textContent=qz.i+1<n?'Prossima domanda ➜':'Vedi il risultato 🏆';
+    nx.onclick=function(){qz.i++;qzShow()};b.appendChild(nx);
+  }});
+}
+
+/* ====== FASE 3: icone animate, frasi per stato, tempo stimato ====== */
+/* --- frasi per stato: modificale qui (2-3 per stato + le generiche) --- */
+var PH_ALL=['Ottima scelta! 😋','Il pizzaiolo approva 👨‍🍳👍','Gusto da vero intenditore 🤌','Mmm… già sentiamo il profumo! 👃','Mangiare bene è una cosa seria 😌','Il tuo stomaco ti ringrazia 🙏','Sorriso garantito 😄'];
+var PH={
+ 'Nuovo':['Il pizzaiolo sta leggendo il tuo ordine 👀','Controlliamo che sia tutto perfetto ✅'],
+ 'In preparazione':['Stendiamo la tua pizza a mano 🤌','Il forno è a 450°, ci siamo! 🔥','Ingredienti freschi, tanto amore ❤️'],
+ 'Pronto':['È appena uscita dal forno, vieni finché è bollente! 🔥','Ti aspettiamo con un sorriso 😄'],
+ 'In consegna':['Il fattorino sta arrivando da te 🛵','Tieni il citofono a portata di mano 😉'],
+ 'Completato':['Buon appetito! Ci vediamo alla prossima fetta 🍕','Grazie di aver scelto {brand} ❤️'],
+ 'Annullato':['Ci dispiace! Chiamaci se hai domande 📞']
+};
+PH_ALL=PH_ALL.concat(["Capolavoro in arrivo! 🎨🍕", "La fame ha trovato il suo nemico 🦸‍♂️🍕", "Calda, filante e irresistibile 🔥🧀", "Mani in pasta e cuore nel forno ❤️🔥", "Stasera si mangia alla grande! 🙌😋", "Il profumo sta già facendo il giro del quartiere 🌬️🍕", "Qualità che si sente al primo morso 👌🤤", "Prepariamo il tuo sorriso, fetta dopo fetta 😄🍕", "Zero stress, ci pensiamo noi alla cena 🛋️✨", "Impasto leggero, gusto gigante 🪶💥", "La felicità ha la forma di una pizza tonda ⭕❤️", "Fatta al momento, solo per te ⏱️👨‍🍳", "Croccante fuori, morbida dentro: perfezione! 💯🍕", "L'attesa sta per essere premiata 🏆😋", "Ingredienti veri, passione vera 🌿🍅", "Anche il forno è contento di questa scelta 🔥😊", "Quando la pizza chiama, noi rispondiamo! 📞🍕", "Un morso e passa tutta la stanchezza 🔋🤤", "Da {brand} ogni ordine è speciale ⭐🏠", "Il segreto? Tanto amore in ogni impasto 💕🌾", "Tra poco si va in tavola! 🍽️🚀", "Gusto autentico, senza scorciatoie ✅👨‍🍳", "La serata prende subito una bella piega 🌙🍕", "Filante al punto giusto 🧀✨", "Buon appetito in anticipo! 😋🥂"]);
+PH["Nuovo"]=(PH["Nuovo"]||[]).concat(["Ordine ricevuto: la magia sta per cominciare ✨", "Mettiti comodo, adesso tocca a noi 😌"]);
+PH["In preparazione"]=(PH["In preparazione"]||[]).concat(["Il tuo ordine sta prendendo forma 👨‍🍳", "Un tocco alla volta, tutto con cura 🤌"]);
+PH["Pronto"]=(PH["Pronto"]||[]).concat(["Missione compiuta: il tuo ordine ti aspetta! 🎯", "Caldo caldo, manchi solo tu 😍"]);
+PH["In consegna"]=(PH["In consegna"]||[]).concat(["Profumo in viaggio verso casa tua 🛵💨", "Apparecchia pure, siamo per strada 🍽️"]);
+PH["Completato"]=(PH["Completato"]||[]).concat(["Speriamo ti sia piaciuta fino all’ultima fetta 😋", "La prossima serata pizza? Noi ci siamo! 🙌"]);
+/* nome del locale nelle frasi: senza nome le frasi con {brand} non si mostrano */
+(function(){function f(a){return (a||[]).filter(function(x){return BRAND||String(x).indexOf('{brand}')<0}).map(function(x){return String(x).split('{brand}').join(BRAND)})}
+ PH_ALL=f(PH_ALL);Object.keys(PH).forEach(function(k){PH[k]=f(PH[k])});N_LOY=f(N_LOY);})();
+var phSt=null,phLast='',phTM=0,phQ=[];
+function phNext(){
+  var c=TC.phr||{},stl=c.st&&c.st[phSt]?c.st[phSt]:(PH[phSt]||[]),all=c.all||PH_ALL;
+  if(!phQ.length){
+    var base=stl.slice(),gen=(phSt==='Completato'||phSt==='Annullato'||c.mix===false)?[]:all.slice();
+    for(var i=gen.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=gen[i];gen[i]=gen[j];gen[j]=t}
+    phQ=base.concat(gen.slice(0,Math.max(0,c.nmix==null?8:Number(c.nmix))));
+    if(c.order!=='seq')for(var k=phQ.length-1;k>0;k--){var m=Math.floor(Math.random()*(k+1)),u=phQ[k];phQ[k]=phQ[m];phQ[m]=u}
+    if(phQ.length>1&&phQ[0]===phLast){phQ.push(phQ.shift())}
+  }
+  return phLast=phQ.shift();
+}
+function phShow(first){
+  var el=document.getElementById('phr'),c=TC.phr||{}; if(!el) return;
+  el.classList.toggle('side',c.imgPos==='side');if(c.size)el.style.fontSize=Number(c.size)+'px';
+  var f=phNext();if(f==null){el.innerHTML='';return}
+  swap(el,itemHtml(f),c.anim||'fade',c.spd||350,first);
+}
+function phSet(st,force){
+  if(st===phSt&&!force) return; phSt=st; phQ=[]; clearInterval(phTM);
+  var c=TC.phr||{},el=document.getElementById('phr');
+  if(c.on===false||!TPL_ENG.phrases){if(el)el.innerHTML='';return}
+  phShow(true);
+  if(st!=='Completato'&&st!=='Annullato') phTM=setInterval(function(){phShow(false)},Math.max(2,Number(c.sec)||6)*1000);
+}
+async function tcLoad(){
+  try{var r=await sb.rpc('get_track_settings');if(!r.error&&r.data&&r.data.cfg){TC=r.data.cfg;
+    if(phSt)phSet(phSt,true);var sw=document.getElementById('sapT');if(sw&&sw.firstChild)factsMount(sw);loyPaintT();qzMount();}}catch(_){}
+}
+/* --- icone animate (SVG + CSS, niente GIF) --- */
+function icoSvg(st,pend){
+  if(pend&&st==='Nuovo'||st==='Nuovo')
+    return '<svg class="ico" viewBox="0 0 64 64"><g class="hg-t"><path d="M16 6h32M16 58h32" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/><path d="M20 8c0 14 12 16 12 24S20 42 20 56M44 8c0 14-12 16-12 24s12 10 12 24" fill="none" stroke="#8a5a2b" stroke-width="3"/><path class="hg-s" d="M23 12h18c-2 8-9 10-9 14-0-4-7-6-9-14Z" fill="#f8c24a"/><path class="hg-s" d="M32 40c4 4 8 8 9 14H23c1-6 5-10 9-14Z" fill="#f8c24a"/></g></svg>';
+  if(st==='In preparazione')
+    return '<svg class="ico" viewBox="0 0 64 64"><g class="dough"><circle cx="32" cy="32" r="22" fill="#f3d9a4" stroke="#d9a85c" stroke-width="3"/><circle cx="32" cy="32" r="15" fill="#f8e6bd"/><circle cx="26" cy="28" r="2" fill="#e9c680"/><circle cx="38" cy="36" r="2" fill="#e9c680"/><circle cx="33" cy="26" r="1.6" fill="#e9c680"/></g><g class="fl"><path d="M50 58c-6-4-7-10-3-16 1 4 4 4 5 2 4 4 4 10-2 14Z" fill="#e8590c"/><path d="M50 58c-3-2-3-5-1-8 2 2 4 4 1 8Z" fill="#f8c24a"/></g></svg>';
+  if(st==='Pronto')
+    return '<svg class="ico" viewBox="0 0 64 64"><path class="st" d="M22 22c-3-4 3-6 0-10" fill="none" stroke="#9aa3ad" stroke-width="2.5" stroke-linecap="round"/><path class="st" d="M32 22c-3-4 3-6 0-10" fill="none" stroke="#9aa3ad" stroke-width="2.5" stroke-linecap="round"/><path class="st" d="M42 22c-3-4 3-6 0-10" fill="none" stroke="#9aa3ad" stroke-width="2.5" stroke-linecap="round"/><g transform="translate(6 14) scale(.9)"><use href="#pzs"/></g></svg>';
+  return null;
+}
+/* --- tempo stimato --- */
+var PREP_MIN=Number(TPL.get('ops.prepMinutes',20))||20;
+async function prepLoad(){ try{ var r=await sb.rpc('get_prep_settings'); if(!r.error&&r.data&&Number(r.data.min)>0) PREP_MIN=Number(r.data.min); }catch(_){} }
+function fmtHM(d){return d.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})}
+function etaHtml(o){
+  var st=o.status||'Nuovo';
+  if(st!=='Nuovo'&&st!=='In preparazione') return '';
+  if(/^\d\d:\d\d$/.test(String(o.pickup_time||''))) return '🕒 Ritiro previsto alle '+o.pickup_time;
+  var cr=o.created_at||o.date||null, cd=cr?new Date(cr):null;
+  if(!cd||isNaN(cd)) return '🕒 Tempo medio di preparazione: circa '+PREP_MIN+' minuti';
+  var left=Math.ceil((cd.getTime()+PREP_MIN*60000-Date.now())/60000);
+  return left>0 ? '🕒 Pronto tra circa '+left+' min' : 'Ci vuole qualche minuto in più, ma ne vale la pena! 🙏';
+}
+var lastO=null;
+function etaTick(){ var el=document.getElementById('eta'); if(el&&lastO) el.innerHTML=etaHtml(lastO); }
+setInterval(etaTick,20000);
+prepLoad();tcLoad();
+var loyKey='';
+function render(o){
+  try{ var lk=(o.status||'')+'|'+(o.pending?1:0); if(lk!==loyKey){ loyKey=lk; loyLoad(o); } }catch(_){}
+  var st = o.status || 'Nuovo'; lastO=o;
+  var h = (o.pending && st==='Nuovo') ? ['⏳','In attesa di conferma','Il locale sta per confermare il tuo ordine.'] : (HEAD[st] || HEAD['Nuovo']);
+  var steps = flow(o.order_type), idx = steps.findIndex(function(s){return s[0]===st});
+  var list = '';
+  if(st !== 'Annullato'){
+    list = '<ul class="steps">'+steps.map(function(s,i){
+      var cls = idx<0 ? '' : (i<idx?'done':(i===idx?'now':''));
+      return '<li class="'+cls+'"><span class="dot">'+(i<idx?'✓':s[1])+'</span>'+esc(s[2])+'</li>';
+    }).join('')+'</ul>';
+  }
+  var items = (o.items||[]).map(function(i){
+    return '<div><span>'+esc(i.qty)+'× '+esc(i.name)+(i.size&&i.size!=='Normale'?' ('+esc(i.size)+')':'')+'</span></div>';
+  }).join('');
+  var ic = icoSvg(st, o.pending);
+  var eta = etaHtml(o);
+  root.innerHTML =
+   '<div class="card '+(st==='Annullato'?'cancel':'')+'">'+
+     (ic || '<div class="big">'+h[0]+'</div>')+
+     '<h1 style="text-align:center">'+esc(h[1])+'</h1>'+
+     '<p class="sub" style="text-align:center">'+(o.first_name?'Ciao '+esc(o.first_name)+'. ':'')+esc(h[2])+'</p>'+
+     '<p class="eta" id="eta">'+eta+'</p>'+
+     list+(st==='Completato'?'<a class="rb" href="rate.html?t='+encodeURIComponent(token)+'">⭐ Valuta il tuo ordine</a>'+(TPL_REVIEW?'<a class="rb" style="background:#1a73e8" target="_blank" rel="noopener" href="'+esc(TPL_REVIEW)+'">📍 Lascia una recensione su Google</a>':''):'')+
+   '</div>';
+  document.getElementById('root2').innerHTML =
+   '<div class="card"><strong>Ordine #'+esc(o.id)+'</strong>'+
+     '<div class="items" style="margin-top:8px">'+items+'</div>'+
+     '<div class="tot"><span>Totale</span><span>'+euro(o.total)+'</span></div></div>';
+  phSet(st);
+  qzMount();
+  var sw=document.getElementById('sapT'), fin=(st==='Completato'||st==='Annullato');
+  if(fin){ clearInterval(FTM); sw.innerHTML=''; } else if(!sw.firstChild){ factsMount(sw); }
+  if(fin) document.getElementById('phr').style.display = (st==='Annullato'?'none':''); else document.getElementById('phr').style.display='';
+  document.getElementById('upd').textContent = 'Aggiornato alle '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'})+' · si aggiorna da solo';
+}
+
+var timer = null, busy = false, lastSig = '', lastStatus = null, fails = 0, done = false;
+var POLL_MS = 3000;
+function stamp(){
+  document.getElementById('upd').textContent = 'Aggiornato alle '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',second:'2-digit'})+' · si aggiorna da solo';
+}
+async function load(){
+  if(!token){ root.innerHTML='<div class="card err">Link non valido.</div>'; return; }
+  if(busy || done) return;
+  busy = true;
+  try{
+    var r = await sb.rpc('get_order_tracking', {p_token: token});
+    if(r.error) throw r.error;
+    if(!r.data){ root.innerHTML='<div class="card err">Ordine non trovato. Controlla il link.</div>'; done = true; return; }
+    fails = 0;
+    var o = r.data, sig = JSON.stringify([o.status, o.pending, o.total, o.items]);
+    if(sig !== lastSig){
+      var changed = lastStatus !== null && o.status !== lastStatus;
+      lastSig = sig; lastStatus = o.status;
+      render(o);
+      if(changed){
+        try{ if(navigator.vibrate) navigator.vibrate([200,100,200]); }catch(e){}
+        var c = document.querySelector('.card'); if(c){ c.classList.add('bpflash'); }
+      }
+    }
+    stamp();
+    if(o.status==='Completato' || o.status==='Annullato'){ done = true; clearInterval(timer); }
+  }catch(e){
+    fails++;
+    if(!document.querySelector('.steps')) root.innerHTML='<div class="card err">Impossibile caricare l’ordine. Riprova tra poco.<br><small>'+esc((e&&e.message)||e)+'</small></div>';
+  }finally{ busy = false; }
+}
+function tick(){ if(!document.hidden && (fails < 5 || Date.now()%5 === 0)) load(); }
+load();
+timer = setInterval(tick, POLL_MS);
+document.addEventListener('visibilitychange', function(){ if(!document.hidden) load(); });
+window.addEventListener('online', load);
+window.addEventListener('focus', load);
+</script>
+<script>
+/* b38.17: segnalazione rapida dal cliente (rpc get_track_complaint / submit_track_complaint, sql/complaints_02.sql).
+   Il link Google resta visibile per tutti: questo si aggiunge, non lo sostituisce. */
+(function(){
+  var box=document.getElementById('ccBox'); if(!box||!token) return;
+  var info=null, open=false, sel='', sent=false, busy=false, sig='';
+  function paint(){
+    if(sent){ box.innerHTML='<div class="card" style="text-align:center"><div style="font-size:34px">🙏</div><strong>Grazie, abbiamo ricevuto la tua segnalazione.</strong><p class="sub">Ci scusiamo: la stiamo guardando subito e ti ricontattiamo.</p></div>'; return; }
+    if(!info||!info.show){ box.innerHTML=''; return; }
+    if(!info.can_send){ box.innerHTML='<div class="card" style="text-align:center">✅ Segnalazione ricevuta, ce ne stiamo occupando.</div>'; return; }
+    if(!open){ box.innerHTML='<button type="button" class="cc-cta" data-cca="open">🆘 Qualcosa non va con il tuo ordine?<br>Dillo prima a noi: rimediamo subito</button>'; return; }
+    box.innerHTML='<div class="card"><strong>Cosa è successo?</strong><div class="cc-r">'+info.reasons.map(function(r){return '<button type="button" data-ccr="'+esc(r.code)+'"'+(r.code===sel?' class="on"':'')+'>'+esc((r.emoji?r.emoji+' ':'')+r.label)+'</button>'}).join('')+'</div>'+
+      '<input id="ccNote" maxlength="300" placeholder="Dettaglio (facoltativo)"><div id="ccMsg" class="sub"></div><button type="button" class="cc-cta" data-cca="send">Invia segnalazione</button></div>';
+  }
+  async function check(){
+    if(sent||open||busy||document.hidden) return;
+    try{ var r=await sb.rpc('get_track_complaint',{p_token:token}); if(r.error||!r.data||open||sent) return;
+      var s=JSON.stringify(r.data); if(s===sig) return; sig=s; info=r.data; paint(); }catch(_){}
+  }
+  box.addEventListener('click',async function(e){
+    var b=e.target.closest('button'); if(!b) return;
+    if(b.getAttribute('data-cca')==='open'){ open=true; sel=info.reasons.length===1?info.reasons[0].code:''; paint(); return; }
+    if(b.hasAttribute('data-ccr')){ sel=b.getAttribute('data-ccr'); box.querySelectorAll('[data-ccr]').forEach(function(x){x.classList.toggle('on',x===b)}); return; }
+    if(b.getAttribute('data-cca')!=='send'||busy) return;
+    var msg=document.getElementById('ccMsg');
+    if(!sel){ msg.textContent='Scegli cosa è successo.'; return; }
+    busy=true; b.disabled=true; msg.textContent='Invio…';
+    try{
+      var r=await sb.rpc('submit_track_complaint',{p_token:token,p_reason:sel,p_note:document.getElementById('ccNote').value||null});
+      if(r.error||!r.data||!r.data.ok) throw 0;
+      sent=true; paint();
+    }catch(_){ b.disabled=false; msg.textContent='Invio non riuscito. Riprova o chiamaci.'; }
+    busy=false;
+  });
+  check(); setInterval(check,20000);
+})();
+</script>
+</body>
+</html>

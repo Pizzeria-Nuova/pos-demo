@@ -43,6 +43,7 @@
       defaultOrderType: '',   // b38.7: طلب جديد من غير نوع: 'auto'/'' = Asporto (وConsegna لو فيه عنوان) · 'Asporto' · 'Tavolo' · 'Consegna' · 'none' = سيبه
       defaultPayment: '',  // b38.7: طلب جديد من غير دفع: 'Contanti'/'' = Contanti · 'Carta' · 'Satispay' (= Carta/POS) · 'none' = سيبه
       printOnSave: false,  // b38.8: طباعة الإيصال لوحدها بعد حفظ طلب جديد
+      voucherPrefix: 'PR', // بادئة كود القسيمة (PR-XXXXXX)
       localFreeFrom: 0,
       streets: []                 // "Via Roma, Città"
     },

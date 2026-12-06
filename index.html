@@ -50955,6 +50955,8 @@ try{(function(){
  if(window.bpVoucher) return;
  var ready=false, applied=null, shownKey='', boxList=[], boxPhone='', channel=null, byOrder={}, cfg=null, scanStop=null, listRows=[], listFilter='active';
  var ALPHA='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+ /* b38.43 (demo): بادئة كود القسيمة من config (ops.voucherPrefix، حرفين لأربعة حروف)؛ فاضي = BP زي ما كان */
+ function pfx(){var p='';try{p=String(window.TemplateConfig.get('ops.voucherPrefix','')||'')}catch(e){}p=p.toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);return p.length>=2?p:'BP'}
  function L(it,ar){return window.bpL?window.bpL(it,ar):it}
  function $(i){return document.getElementById(i)}
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -51091,8 +51093,8 @@ try{(function(){
   x.font='italic 32px '+serif;var il=lines(x,invite,W-200);
   var ty=H-82-(tl.length-1)*30, iy=ty-40-(il.length-1)*40, cy=iy-52;
   var qs=Math.max(200,Math.min(280,cy-64-(y+6))), qy=cy-60-qs;
-  drawQr(x,v.code||'BP-000000',W/2-qs/2,qy,qs);
-  x.fillStyle=c3;x.font='900 52px monospace';x.fillText(v.code||'BP-••••••',W/2,cy);
+  drawQr(x,v.code||pfx()+'-000000',W/2-qs/2,qy,qs);
+  x.fillStyle=c3;x.font='900 52px monospace';x.fillText(v.code||pfx()+'-••••••',W/2,cy);
   x.font='italic 32px '+serif;il.forEach(function(t,i){x.fillText(t,W/2,iy+i*40)});
   x.globalAlpha=.85;x.font='24px system-ui';tl.forEach(function(t,i){x.fillText(t,W/2,ty+i*30)});x.globalAlpha=1;
  }
@@ -51104,7 +51106,7 @@ try{(function(){
  async function cardBlob(v){if(v.design&&v.design.art)await loadArt();var c=document.createElement('canvas');drawCard(c,v);return new Promise(function(res){c.toBlob(res,'image/png')})}
  async function share(v){
   var b=await cardBlob(v),f=new File([b],v.code+'.png',{type:'image/png'});
-  try{if(navigator.canShare&&navigator.canShare({files:[f]}))return await navigator.share({files:[f],text:fill(v.design&&v.design.gift,v)+' · '+(v.design&&v.design.art?'Codice: '+v.code.slice(3):v.code)})}catch(e){if(e&&e.name==='AbortError')return}
+  try{if(navigator.canShare&&navigator.canShare({files:[f]}))return await navigator.share({files:[f],text:fill(v.design&&v.design.gift,v)+' · '+(v.design&&v.design.art?'Codice: '+v.code.slice(v.code.indexOf('-')+1):v.code)})}catch(e){if(e&&e.name==='AbortError')return}
   download(v);
  }
  async function download(v){var u=URL.createObjectURL(await cardBlob(v)),a=document.createElement('a');a.href=u;a.download=v.code+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}
@@ -51147,7 +51149,7 @@ try{(function(){
   for(i=0;i<s.length;i++){var w=s[i]*u;if(!(i%2))x.fillRect(px,y,w,h);px+=w}
  }
  function drawArt(cv,v){
-  var d=v.design,a=ART[d.art],x=cv.getContext('2d'),code=v.code?v.code.slice(3):'••••••';
+  var d=v.design,a=ART[d.art],x=cv.getContext('2d'),code=v.code?v.code.slice(v.code.indexOf('-')+1):'••••••';
   var note=String(d.note||'').trim(),W=a.w,H=a.h;
   var usesTxt=v.max_uses>1?'Valido '+v.max_uses+' volte, non cumulabile':'Valido una sola volta, non cumulabile';
   var val=v.discount_type==='percent'?num(v.value)+'%':Number(num(v.value)).toFixed(2).replace(/\.00$/,'').replace('.',',')+'€';
@@ -51164,7 +51166,7 @@ try{(function(){
    if(num(v.min_order)===a.def.min)orig(x,full,a.min);
    else if(num(v.min_order)>0)parts(x,[['Su una spesa minima di ','#fff'],[minTxt,GOLD,700]],424,709,32,600);
    if(v.max_uses===1)orig(x,full,a.uses);else parts(x,[[usesTxt,GOLD]],424,838,31,520);
-   if(d.bar){bars(x,v.code||'BP-000000',424,866,520,92);parts(x,[['CODICE: '+code,'#111']],424,999,36,500)}
+   if(d.bar){bars(x,v.code||pfx()+'-000000',424,866,520,92);parts(x,[['CODICE: '+code,'#111']],424,999,36,500)}
    else{parts(x,[['CODICE','#555',700]],424,897,34,500);parts(x,[[code,'#111',900]],424,978,84,500)}
    if(note){x.fillStyle='#0e0d0c';x.fillRect(0,H,W,band);parts(x,[[note,GOLD,700]],W/2,H+42,30,W-60)}
   }else{
@@ -51173,11 +51175,11 @@ try{(function(){
    parts(x,[['CODICE: ','#f3ddb4',400],[code,'#fff',900]],W/2,H+68,52,W-80);
    var bottom=[v.valid_until?'Valido fino al '+itDate(v.valid_until):'',num(v.min_order)>0?'spesa minima '+minTxt:'',v.max_uses>1?v.max_uses+' utilizzi':'una sola volta, non cumulabile'].filter(Boolean).join(' · ');
    parts(x,[[bottom,'#d8c29a']],W/2,H+112,28,W-80);
-   if(d.bar){x.fillStyle='#fff';x.fillRect(W/2-250,H+132,500,92);bars(x,v.code||'BP-000000',W/2,H+142,480,72)}
+   if(d.bar){x.fillStyle='#fff';x.fillRect(W/2-250,H+132,500,92);bars(x,v.code||pfx()+'-000000',W/2,H+142,480,72)}
    if(note)parts(x,[[note,GOLD,700]],W/2,H+band-16,28,W-80);
   }
  }
- function artCode(){var c;do{c=newCode()}while(!/\d/.test(c.slice(3))||!/[A-Z]/.test(c.slice(3)));return c}
+ function artCode(){var c;do{c=newCode()}while(!/\d/.test(c.slice(c.indexOf('-')+1))||!/[A-Z]/.test(c.slice(c.indexOf('-')+1)));return c}
  var artSel='sconto';
  async function openArt(){
   modal(shell(L('Le mie grafiche','تصاميمي'),'art','<p class="v-sub">…</p>'));
@@ -51291,7 +51293,7 @@ try{(function(){
   if(v.bind_phone&&key(v.phone).length<6)return L('Serve il telefono.','يلزم رقم الهاتف.');
   return '';
  }
- function newCode(){return 'BP-'+Array.from(crypto.getRandomValues(new Uint8Array(6)),function(n){return ALPHA[n%ALPHA.length]}).join('')}
+ function newCode(){return pfx()+'-'+Array.from(crypto.getRandomValues(new Uint8Array(6)),function(n){return ALPHA[n%ALPHA.length]}).join('')}
  var creating=false;
  async function create(){
   if(creating)return;
@@ -51372,7 +51374,7 @@ try{(function(){
  /* ---------- scanner ---------- */
  function loadScript(src){return new Promise(function(res,rej){var s=document.createElement('script');s.src=src;s.onload=res;s.onerror=function(){s.remove();rej(new Error('script'))};document.head.appendChild(s)})}
  function stopScan(){if(scanStop){scanStop();scanStop=null}}
- function parseCode(t){var m=/(?:BPV:)?\s*(BP-?[A-Z0-9]{6})\b/i.exec(String(t||''));if(m)return m[1].toUpperCase().replace(/^BP(?!-)/,'BP-');var s=String(t||'').trim().toUpperCase();return /^[A-Z0-9]{6}$/.test(s)?'BP-'+s:''}
+ function parseCode(t){var P=pfx(),m=new RegExp('(?:BPV:)?\\s*('+P+'-?[A-Z0-9]{6})\\b','i').exec(String(t||''));if(m)return m[1].toUpperCase().replace(new RegExp('^'+P+'(?!-)'),P+'-');var s=String(t||'').trim().toUpperCase();return /^[A-Z0-9]{6}$/.test(s)?P+'-'+s:''}
  function openScan(){
   modal(shell(L('Scansiona il QR','مسح الكود'),'scan','<div class="v-cam" id="vCam"><video id="vVideo" playsinline muted autoplay></video><div class="v-aim"></div></div><div class="v-tools" id="vTools"></div><div class="v-msg" id="vMsg"></div><div class="v-row2"><input id="vCode" dir="ltr" autocapitalize="characters" placeholder="BP-XXXXXX"><button type="button" class="v-go" data-bpv="manual">OK</button></div><button type="button" data-bpv="tab" data-t="list">📋 '+L('Scegli dall’elenco','اختيار من القائمة')+'</button>'));
   $('vCode').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();useCode(this.value)}});
@@ -51456,7 +51458,7 @@ try{(function(){
      errs=0;
     }
     text=String(text||'').trim().toUpperCase();
-    if(/^(BPV:)?BP-[A-Z0-9]{6}$/.test(text)&&!dead){stopScan();cam.classList.add('ok');if(navigator.vibrate)navigator.vibrate(120);return useCode(text)}
+    if(new RegExp('^(BPV:)?'+pfx()+'-[A-Z0-9]{6}$').test(text)&&!dead){stopScan();cam.classList.add('ok');if(navigator.vibrate)navigator.vibrate(120);return useCode(text)}
     if(text&&text!==other){other=text;msg.textContent=L('QR non riconosciuto (non è un buono).','هذا الـQR ليس كود خصم.')}
    }catch(e){
     console.warn('[v] scan',e);
@@ -51473,7 +51475,7 @@ try{(function(){
  function inp(){return $('discountAmountInput')}
  function rin(){return $('discountReasonInput')}
  function tag(v){return 'Voucher '+v.code}
- function codeInReason(){var m=/Voucher (BP-[A-Z0-9]{6})/.exec((rin()&&rin().value)||'');return m?m[1]:''}
+ function codeInReason(){var m=/Voucher ([A-Z]{2,4}-[A-Z0-9]{6})/.exec((rin()&&rin().value)||'');return m?m[1]:''}
  function items(){try{return getItemsSubtotal()}catch(e){return 0}}
  function amountFor(v){var s=items();if(!cart.size||s<=0||s+0.001<num(v.min_order))return 0;return v.discount_type==='percent'?r2(s*num(v.value)/100):Math.min(num(v.value),s)}
  async function findCode(code){var r=await sb.from('vouchers').select('*').eq('code',code).maybeSingle();if(r.error)throw r.error;return r.data}

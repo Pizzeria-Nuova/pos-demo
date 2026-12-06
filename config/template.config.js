@@ -68,7 +68,8 @@
       localFreeFrom: 0,             // من المبلغ ده التوصيل مجاني
       defaultOrderType: '',         // b38.7: نوع الطلب الجديد لو ما اتقالش: '' = auto (Asporto، وConsegna لو فيه عنوان) · 'Asporto' · 'Tavolo' (b38.8) · 'Consegna' · 'none' = سيبه زي ما هو
       defaultPayment: '',           // b38.7: الدفع للطلب الجديد لو ما اتقالش: '' = Contanti · 'Carta' · 'Satispay' (b38.8، بيتسجّل Carta/POS) · 'none' = سيبه زي ما هو
-      printOnSave: false            // b38.8: طباعة الإيصال لوحدها بعد حفظ طلب جديد (على الجهاز اللي حفظ، ومش جهاز «متابعة»)
+      printOnSave: false,           // b38.8: طباعة الإيصال لوحدها بعد حفظ طلب جديد (على الجهاز اللي حفظ، ومش جهاز «متابعة»)
+      voucherPrefix: ''             // بادئة كود القسيمة (حرفين لأربعة حروف، مثال: 'PR' → PR-XXXXXX). فاضي = BP
     },
     // b38.8: قاموس الكلام المخصص (شاشة «قاموس الكلمات» في الإعدادات)
     // custom = [{id, phrase: 'speck bri, spek brie', kind: 'tavolo|asporto|consegna|pay|product|extra|note', value, note}]

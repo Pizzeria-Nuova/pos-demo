@@ -1,5 +1,32 @@
 /* Service worker del POS (index.html).
- * v318: demo (prefisso codice buono da config ops.voucherPrefix, grafiche buoni neutre): solo nuovo nome cache.
+ * v376: demo sync con il negozio b38.88 (stampa, buoni, scanner, Baby, voce generica): nuovo nome cache.
+ * v375: b38.88 (bottone «Aggiungi lo scanner alla Home» nello scanner e nelle impostazioni buoni): solo nuovo nome cache.
+ * v374: b38.87 (collegamento diretto allo scanner buoni ?scan=1 + scorciatoia nel manifest): solo nuovo nome cache.
+ * v373: b38.86 (iPhone: guardia per la Dynamic Island nelle schermate a tutto schermo): solo nuovo nome cache.
+ * v372: b38.85 (Gift Card: riga sotto il codice modificabile): solo nuovo nome cache.
+ * v371: b38.84 (tolti logo.png e favicon.png dalla radice, restano in config/brand/): nuovo nome cache.
+ * v370: b38.83 (foto-menu.js spostato in img/): solo nuovo nome cache.
+ * v369: b38.82 (BP_BUILD e titolo allineati): solo nuovo nome cache.
+ * v367: b38.80 (bottone Unifica ingredienti nell'admin menu): solo nuovo nome cache.
+ * v366: b38.79 (bpRecipeSwap con forma canonica: Pom/mozz, prosciutto cotto, wurstel): solo nuovo nome cache.
+ * v365: b38.78 (lettore vocale: prosciutto wurstel = Miami Beach, beach non e' Bacio): solo nuovo nome cache.
+ * v364: b38.77 (voce: merge ricetta anche dal microfono, Miami Beach non lascia 'beach'): solo nuovo nome cache.
+ * v363: b38.76 (ricetta uguale: carrello + voce): solo nuovo nome cache.
+ * v362: b38.75 (ricetta uguale a pizza a listino = quella pizza; penna tutto o niente): solo nuovo nome cache.
+ * v361: b38.74 (Ibrido 1: ricevuta + comanda sotto 14,5 KB, penna ridotta in automatico): solo nuovo nome cache.
+ * v360: b38.73 (penna solo per Senza/Extra/Note, budget piu' ampio): solo nuovo nome cache.
+ * v359: b38.72 (Baby nella scheda rapida e in Metà/Gusti): solo nuovo nome cache.
+ * v358: b38.71 (budget penna ridotto, stampa piu' sicura): solo nuovo nome cache.
+ * v357: b38.70 (penna piu' piccola + budget byte): solo nuovo nome cache.
+ * v356: b38.69 (Ibrido 1: PRIMA/DOPO FORNO e glutine/allergie a penna): solo nuovo nome cache.
+ * v355: b38.68 (Ibrido 1: BORSA di nuovo in testo grande, penna solo Senza/Extra): solo nuovo nome cache.
+ * v354: b38.67 (Ibrido 1: barre sezione piu' grandi): solo nuovo nome cache.
+ * v353: b38.66 (Ibrido 1: BORSA a penna, righe Senza/Extra piu' grandi): solo nuovo nome cache.
+ * v352: b38.65 («baby» non e' piu' una parola sconosciuta): solo nuovo nome cache.
+ * v351: b38.63 (Ibrido 1 = Ibrido 2 + Senza/Extra/Note a penna): solo nuovo nome cache.
+ * v350: b38.62 (voce: Baby in Personalizza + correzioni dal registro voce): solo nuovo nome cache.
+ * v349: b38.61 (Baby nella finestra Personalizza): solo nuovo nome cache.
+ * v318: b38.43 (stampa termica passo 1: coda unica, invio a pezzi, registro stampe): solo nuovo nome cache.
  * v312: b38.37 (giro consegne): solo nuovo nome cache.
  * v311: b38.36 (POS solo promemoria): solo nuovo nome cache.
  * v310: b38.35 (PAGATO / PAGATO CON POS): solo nuovo nome cache.
@@ -32,7 +59,7 @@
  *       rete lenta: pagina (6 s) e file (4 s) con timeout e copia in cache, pagina "offline" leggibile invece della schermata bianca.
  * v272: @supabase/supabase-js@2.119.2 fissato (uguale a index.html).
  * Il nome della cache deve cambiare a ogni modifica di questo file: è così che i telefoni prendono la versione nuova. */
-const CACHE = 'bp-pos-v318';
+const CACHE = 'bp-pos-v376';
 /* b38.38 (v313): le foto sono file in img/ (nome = impronta del contenuto, non cambiano mai). Stanno in una cache a parte
  * che NON viene cancellata a ogni versione: si scarica solo quello che manca. */
 const IMG_CACHE = 'bpimg-v1';
@@ -40,7 +67,7 @@ const PREFIX = 'bp-pos-';
 const CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2';
 const ASSETS = [
   './', 'index.html',
-  'images.js?v=b38', 'manifest.json', 'apple-touch-icon.png', 'icon-192.png', 'favicon.png',
+  'images.js?v=b38', 'manifest.json', 'apple-touch-icon.png', 'icon-192.png',
   'config/template.config.js', 'config/tenant.js', 'config/tenant.sample.js',
   'config/brand/logo.png', 'config/brand/favicon.png',
   'config/brand/voucher-art.json', 'config/brand/voucher-sconto.jpg', 'config/brand/voucher-sconto-base.jpg', 'config/brand/voucher-gift.jpg', 'config/brand/voucher-gift-base.jpg'

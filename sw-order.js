@@ -1,5 +1,33 @@
 /* Service worker dell'ordine online (order.html): pagina, config, foto e script restano sul telefono del cliente (anche offline).
- * v54: demo (config/template.config.js e tenant.js: ops.voucherPrefix): solo nuovo nome cache.
+ * v112: demo sync con il negozio b38.88: nuovo nome cache.
+ * v111: insieme a b38.88: solo nuovo nome cache.
+ * v110: insieme a b38.87: solo nuovo nome cache.
+ * v109: insieme a b38.86: solo nuovo nome cache.
+ * v108: insieme a b38.85: solo nuovo nome cache.
+ * v107: insieme a b38.84: solo nuovo nome cache.
+ * v106: b38.83 (foto-menu.js spostato in img/: SHELL e order.html aggiornati, cache foto con ?v=b38.83): nuovo nome cache.
+ * v105: insieme a b38.82: solo nuovo nome cache.
+ * v104: insieme a b38.81: solo nuovo nome cache.
+ * v103: insieme a b38.80: solo nuovo nome cache.
+ * v102: insieme a b38.79: solo nuovo nome cache.
+ * v101: insieme a b38.78: solo nuovo nome cache.
+ * v100: insieme a b38.77: solo nuovo nome cache.
+ * v99: insieme a b38.76: solo nuovo nome cache.
+ * v98: insieme a b38.75: solo nuovo nome cache.
+ * v97: insieme a b38.74: solo nuovo nome cache.
+ * v96: insieme a b38.73: solo nuovo nome cache.
+ * v95: insieme a b38.72: solo nuovo nome cache.
+ * v94: insieme a b38.71: solo nuovo nome cache.
+ * v93: insieme a b38.70: solo nuovo nome cache.
+ * v92: insieme a b38.69: solo nuovo nome cache.
+ * v91: insieme a b38.68 (stessa versione dei file condivisi): solo nuovo nome cache.
+ * v90: insieme a b38.67 (stessa versione dei file condivisi): solo nuovo nome cache.
+ * v89: insieme a b38.66 (stessa versione dei file condivisi): solo nuovo nome cache.
+ * v88: insieme a b38.65 (stessa versione dei file condivisi): solo nuovo nome cache.
+ * v87: insieme a b38.63 (stessa versione dei file condivisi): solo nuovo nome cache.
+ * v86: insieme a b38.62 (stessa versione dei file condivisi): solo nuovo nome cache.
+ * v85: insieme a b38.61 (stessa versione dei file condivisi): solo nuovo nome cache.
+ * v54: insieme a b38.43 (stessa versione dei file condivisi): solo nuovo nome cache.
  * v22: insieme a b38.14 (stessa versione dei file condivisi): solo nuovo nome cache.
  * v21: insieme a b38.13 (stessa versione dei file condivisi): solo nuovo nome cache.
  * v20: insieme a b38.12 (stessa versione dei file condivisi): solo nuovo nome cache.
@@ -10,9 +38,9 @@
  * v15: registrato solo per order.html (scope ./order.html) così non prende il posto di sw.js della cassa;
  *      config/ in cache (template.config.js, tenant.js, brand/logo.png, brand/favicon.png);
  *      rete lenta: pagina e config con timeout e copia salvata; solo cache bp-order-* cancellate all'attivazione. */
-var V='bp-order-v54',
+var V='bp-order-v112',
     CDN='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2',
-    SHELL=['order.html','foto-menu.js?v=b14','manifest-order.json',
+    SHELL=['order.html','img/foto-menu.js?v=b38.83','manifest-order.json',
            'config/template.config.js','config/tenant.js','config/brand/logo.png','config/brand/favicon.png',
            'icon-192.png','icon-512.png'],
     DOC_MS=6000, CFG_MS=4000;

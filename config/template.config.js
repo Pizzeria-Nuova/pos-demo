@@ -92,11 +92,12 @@
       welcomeMinOrder: 10     // لازم يطابق wallet_welcome_status
     },
     engage: { phrases: true, facts: true, quiz: true },
+    push: { vapidPublicKey: '' }, /* chiave PUBBLICA delle notifiche (track.html «Avvisami»); la privata sta solo nel server */
     features: {
       onlineOrdering: true, tableQR: true, tableReservation: true, splitPizza: true,
       menuAddon: true, loyaltyCard: true, googleWallet: true, promotions: true,
       voiceExtraction: true, multiStopRouting: true, kitchenDisplay: true,
-      voiceAnnouncements: true, dayCash: true, purchases: true, translation: true
+      voiceAnnouncements: true, dayCash: true, purchases: true, translation: true, salaQueue: true
     },
     backend: { supabaseUrl: '', supabaseAnonKey: '' },
     secrets: { geminiKey: '', mapsKey: '', pin: '' }
@@ -665,7 +666,7 @@
     return target;
   }
 
-  var SEED = ['restaurant', 'locale', 'ops', 'ui', 'backend', 'loyalty', 'engage', 'features', 'voice'];
+  var SEED = ['restaurant', 'locale', 'ops', 'ui', 'backend', 'loyalty', 'engage', 'features', 'voice', 'push'];
 
   /* v4: فرض حقول من الحزمة على جهاز الكاشير (وضع app) مرة واحدة لكل pack.rev.
      pack.enforce = ['ops.tables', 'features', 'backend.supabaseUrl', ...] (أقسام SEED بس).

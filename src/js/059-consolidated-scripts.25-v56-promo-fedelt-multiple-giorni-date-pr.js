@@ -233,6 +233,8 @@ window.bp55Rep=function(v,afterBox){
  }
 };
 var _ar=bpApplyRole; bpApplyRole=function(){ var r=_ar.apply(this,arguments); try{mountBtn()}catch(e){} return r; };
+/* b38.144: لو الدخول حصل قبل ما السكريبت ده يتحمّل، ركّب الزرار دلوقتي (قبل الكشف) بدل ما يستنى bpSlow2 */
+try{ if(window.__bpShowAppRan) mountBtn(); else document.addEventListener('DOMContentLoaded',function(){ try{ if(window.__bpShowAppRan) mountBtn(); }catch(e){} }); }catch(e){}
 var inited=false;
 bpSlow2(function(){
  var a=$q('#app'); if(!a||a.classList.contains('hidden')) return;
@@ -392,11 +394,30 @@ function usedIn(key){
  (allMenu || []).forEach(function(p){ if(parseIngredients(p.description).some(function(i){ return canon(i) === key; })) out.push(p.name); });
  return out;
 }
+/* b38.125: prodotti interi esauriti (fritti, bibite, qualsiasi cosa): chiave «p:nome», nessuna collisione con gli ingredienti */
+function pk(name){ return 'p:' + canon(name); }
+function setProd(name, val){
+ var k = pk(name); if(k === 'p:') return false;
+ if(val){ if(OFF[k]) return false; OFF[k] = {n: cap(name), t: Date.now(), p: 1}; }
+ else { if(!OFF[k]) return false; delete OFF[k]; }
+ push(); refreshAll(); return true;
+}
+function prodOffHit(name){
+ var b = ' ' + canon(name) + ' '; if(b.trim() === '') return null;
+ var ks = Object.keys(OFF);
+ for(var i = 0; i < ks.length; i++){ var k = ks[i]; if(k.indexOf('p:') !== 0) continue; var c = k.slice(2); if(c && b.indexOf(' ' + c + ' ') >= 0) return {name: OFF[k].n, key: k}; }
+ return null;
+}
+function wholeIssues(names, src){
+ var out = [], seen = {};
+ names.forEach(function(n){ var h = prodOffHit(n); if(h && !seen[h.key]){ seen[h.key] = 1; out.push({name: h.name, key: h.key, extra: false, src: src, whole: true}); } });
+ return out;
+}
 function allIngs(){
  var map = {};
  (allMenu || []).forEach(function(p){ parseIngredients(p.description).forEach(function(i){ var k = canon(i); if(!k) return; if(!map[k]) map[k] = {n: cap(i), c: 0}; map[k].c++; }); });
  S(function(){ getAllKnownIngredients().forEach(function(i){ var k = canon(i); if(k && !map[k]) map[k] = {n: cap(i), c: 0}; }); });
- Object.keys(OFF).forEach(function(k){ if(!map[k]) map[k] = {n: OFF[k].n, c: 0}; });
+ Object.keys(OFF).forEach(function(k){ if(k.indexOf('p:') === 0) return; if(!map[k]) map[k] = {n: OFF[k].n, c: 0}; });
  return map;
 }
 
@@ -411,6 +432,13 @@ css.textContent =
 '.bp58-chips{display:flex;flex-wrap:wrap;gap:6px}.bp58-chip{background:#fef3f2;color:#b42318;border:1.5px solid #fda29b;border-radius:99px;padding:6px 12px;font-weight:850;font-size:13px}' +
 '.bp58-grid{overflow:auto;display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));padding-bottom:6px}' +
 '.bp58-grid button{min-height:48px;border-radius:12px;border:2px solid #abefc6;background:#ecfdf3;font-weight:850;text-align:start;padding:6px 10px;color:#067647}.bp58-grid button.off{border-color:#fda29b;background:#fef3f2;color:#b42318}.bp58-grid small{display:block;font-weight:700;opacity:.75}' +
+'.bp58-tabs{display:flex;gap:6px}.bp58-tabs button{flex:1;border:2px solid #d0d5dd;background:#fff;color:#344054;border-radius:12px;font-weight:900;padding:10px 6px;font-size:14px}.bp58-tabs button.on{background:#101828;color:#fff;border-color:#101828}' +
+'.bp58-cats{display:none;gap:6px;overflow-x:auto;padding-bottom:2px}.bp58-cats button{flex:none;border:2px solid #d0d5dd;background:#fff;color:#344054;border-radius:99px;font-weight:850;padding:7px 13px;font-size:13px}.bp58-cats button.on{background:#b42318;border-color:#b42318;color:#fff}' +
+'#bp58Sheet .bp58-sh{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch}#bp58Sheet .bp58-sh>*{flex:none}#bp58Sheet .bp58-grid{overflow:visible;max-height:none}#bp58Sheet .bp58-h{position:sticky;top:-12px;background:#fff;z-index:3;padding:14px 0 10px;margin-top:-6px;box-shadow:0 6px 8px -6px #0003}#bp58Sheet .bp58-cats{min-height:46px}' +
+'#bp58Pick{display:none}.bp58-pkv #bp58Pick{display:flex}#bp58Pick{position:fixed;inset:0;z-index:9;background:#000a;align-items:center;justify-content:center;padding:14px}.bp58-pop{background:#fff;color:#101828;width:100%;max-width:480px;max-height:78vh;overflow-y:auto;border-radius:22px;padding:14px 14px 16px;box-shadow:0 20px 60px #0008;animation:bp58pop .18s ease-out;-webkit-overflow-scrolling:touch}@keyframes bp58pop{from{transform:translateY(14px) scale(.97);opacity:0}to{transform:none;opacity:1}}.bp58-phead{display:flex;align-items:center;justify-content:space-between;gap:8px}' +
+'.bp58-back{border:0;background:#f2f4f7;border-radius:10px;padding:9px 14px;font-weight:900;color:#344054}.bp58-ptitle{font-size:21px;font-weight:900;margin:2px 0 10px}' +
+'.bp58-whole{display:block;width:100%;min-height:62px;border-radius:14px;border:2px solid #fda29b;background:#fef3f2;color:#b42318;font-weight:900;font-size:17px;margin-bottom:12px}.bp58-whole.off{border-color:#abefc6;background:#ecfdf3;color:#067647}' +
+'.bp58-pgrid{margin-top:6px}.bp58-done{display:block;width:100%;min-height:52px;border-radius:14px;border:0;background:#101828;color:#fff;font-weight:900;font-size:16px;margin-top:14px}' +
 '.bp58-add{display:flex;gap:6px}.bp58-add button{border-radius:12px;font-weight:900;padding:0 14px;background:#b42318;color:#fff;border:0}' +
 '.bp58-it{border:2px solid #fda29b;background:#fef3f2;border-radius:14px;padding:10px;margin:8px 0}.bp58-it b{font-size:15px}' +
 '.bp58-ing{margin-top:8px;padding-top:8px;border-top:1px dashed #fda29b}.bp58-ing>div{font-weight:900;color:#b42318;margin-bottom:6px}' +
@@ -438,13 +466,53 @@ function mkOv(id){
 }
 
 /* ---------- schermata: ingredienti esauriti ---------- */
+var tab = 'ing', pcat = null, pick = null;
+function menuCats(){ var seen = {}, a = []; (allMenu || []).forEach(function(p){ var c = p.category; if(c && !seen[c]){ seen[c] = 1; a.push(c); } }); try{ a = bpSortCats(a); }catch(e){} return a; }
+function defCat(){ var a = menuCats(); for(var i = 0; i < a.length; i++){ if(/fritt|bevand|bibit|contorn|dolc|birr|vin|acqua|antipast|snack/i.test(a[i])) return a[i]; } return 'Tutti'; }
+function nProd(){ return Object.keys(OFF).filter(function(k){ return k.indexOf('p:') === 0; }).length; }
+function drawPick(){
+ var p = findProd(pick), box = $('#bp58Pick'); if(!p){ pick = null; return; }
+ var pkk = pk(p.name), of = !!OFF[pkk], ings = parseIngredients(p.description);
+ box.innerHTML = '<div class="bp58-pop"><div class="bp58-phead"><div class="bp58-ptitle">' + X(p.name) + '</div><button type="button" class="bp58-back" data-pback>✕</button></div>' +
+ '<button type="button" class="bp58-whole' + (of ? ' off' : '') + '" data-pk="' + X(pkk) + '" data-n="' + X(p.name) + '">' + (of ? '✅ Riattiva «' + X(p.name) + '»' : '🚫 Tutto «' + X(p.name) + '» è esaurito') + '</button>' +
+ (ings.length ? '<div class="bp58-sec">Oppure solo un ingrediente (tocca, puoi sceglierne più di uno):</div><div class="bp58-grid bp58-pgrid">' + ings.map(function(i){
+ var k = canon(i), io = !!OFF[k];
+ return '<button type="button" class="' + (io ? 'off' : '') + '" data-k="' + X(k) + '">' + (io ? '⛔ ' : '✅ ') + X(cap(i)) + '</button>';
+ }).join('') + '</div>' : '') +
+ '<button type="button" class="bp58-done" data-pback>✔ Fatto</button></div>';
+}
 function drawSheet(){
  var o = $('#bp58Sheet'); if(!o || !o.classList.contains('on')) return;
- var qEl = $('#bp58Q'), q = qEl ? canon(qEl.value) : '', map = allIngs();
- var offs = offList();
+ var sh = o.firstChild; if(sh) sh.classList.toggle('bp58-pkv', !!pick);
+ if(pick){ drawPick(); }
+ var qEl = $('#bp58Q'), q = qEl ? canon(qEl.value) : '';
+ var offs = offList(), np = nProd(), ni = offs.length - np;
  $('#bp58OffChips').innerHTML = offs.length
- ? offs.map(function(x){ return '<button type="button" class="bp58-chip" data-k="' + X(x.k) + '">⛔ ' + X(x.n) + ' ✕</button>'; }).join('')
- : '<span class="bp58-note">Nessun ingrediente esaurito.</span>';
+ ? offs.map(function(x){ return '<button type="button" class="bp58-chip" data-k="' + X(x.k) + '">' + (x.k.indexOf('p:') === 0 ? '🚫 ' : '⛔ ') + X(x.n) + ' ✕</button>'; }).join('')
+ : '<span class="bp58-note">Niente di esaurito. 🎉</span>';
+ $('#bp58Tabs').innerHTML = '<button type="button" data-tab="ing"' + (tab === 'ing' ? ' class="on"' : '') + '>🧂 Ingredienti' + (ni ? ' (' + ni + ')' : '') + '</button>' +
+ '<button type="button" data-tab="prod"' + (tab === 'prod' ? ' class="on"' : '') + '>🍟🥤 Prodotti e altro' + (np ? ' (' + np + ')' : '') + '</button>';
+ var inp = $('#bp58New'); if(inp) inp.placeholder = tab === 'ing' ? '➕ Aggiungi ingrediente non in lista...' : '➕ Aggiungi altro (es. Calamari)...';
+ $('#bp58Note').textContent = tab === 'ing' ? 'Tocca un ingrediente per segnarlo esaurito. Ogni ordine che lo contiene ti avvisa prima di procedere.' : 'Fritti, bibite, dolci o qualsiasi altro prodotto: tocca per segnarlo esaurito. Se un ordine lo contiene ti avvisa prima di procedere.';
+ var cats = $('#bp58Cats');
+ if(tab === 'prod'){
+ var all = menuCats(); if(!pcat) pcat = defCat();
+ cats.style.display = 'flex';
+ cats.innerHTML = ['Tutti'].concat(all).map(function(c){ return '<button type="button" data-cat="' + X(c) + '"' + (c === pcat ? ' class="on"' : '') + '>' + X(c) + '</button>'; }).join('');
+ $('#bp58Sec2').textContent = 'Prodotti del menu';
+ var seen = {}, items = (allMenu || []).filter(function(p){
+ var c = canon(p.name); if(!c || seen[c]) return false; seen[c] = 1;
+ return (pcat === 'Tutti' || p.category === pcat) && (!q || c.indexOf(q) >= 0);
+ });
+ $('#bp58List').innerHTML = items.length ? items.map(function(p){
+ var k = pk(p.name), of = !!OFF[k];
+ var pings = parseIngredients(p.description), hasIng = !of && pings.length > 0, nOffI = pings.filter(function(i){ return OFF[canon(i)]; }).length;
+ return '<button type="button" class="' + (of ? 'off' : '') + '" data-k="' + X(k) + '" data-n="' + X(p.name) + '"' + (hasIng ? ' data-pick="' + X(p.name) + '"' : '') + '>' + (of ? '🚫 ' : '✅ ') + X(p.name) + (hasIng ? '<small>' + (nOffI ? '⛔ ' + nOffI + ' ingrediente esaurito' : '👆 tocca per scegliere') + '</small>' : '') + '</button>';
+ }).join('') : '<span class="bp58-note">Nessun prodotto. Scrivilo qui sotto e premi Aggiungi.</span>';
+ } else {
+ cats.style.display = 'none';
+ var map = allIngs();
+ $('#bp58Sec2').textContent = 'Tutti gli ingredienti';
  var keys = Object.keys(map).filter(function(k){ return !q || k.indexOf(q) >= 0; }).sort(function(a, b){
  return ((OFF[b] ? 1 : 0) - (OFF[a] ? 1 : 0)) || (map[b].c - map[a].c) || map[a].n.localeCompare(map[b].n);
  });
@@ -452,35 +520,59 @@ function drawSheet(){
  var of = !!OFF[k];
  return '<button type="button" class="' + (of ? 'off' : '') + '" data-k="' + X(k) + '">' + (of ? '⛔ ' : '✅ ') + X(map[k].n) + (map[k].c ? '<small>🍕 ' + map[k].c + '</small>' : '') + '</button>';
  }).join('');
+ }
  $('#bp58Sync').textContent = shared ? 'Salvato su Supabase: vale per tutti i dispositivi.' : 'Salvato solo su questo dispositivo.';
 }
 function openSheet(){
  var o = mkOv('bp58Sheet');
  if(!o.firstChild){
- o.innerHTML = '<div class="bp58-sh"><div class="bp58-h"><b>⛔ Ingredienti esauriti</b><button type="button" data-x>✕</button></div>' +
- '<div class="bp58-note">Tocca un ingrediente per segnarlo esaurito. Ogni ordine che lo contiene ti avvisa prima di procedere.</div>' +
+ o.innerHTML = '<div class="bp58-sh"><div class="bp58-h"><b>⛔ Esauriti</b><button type="button" data-x>✕</button></div>' +
  '<div class="bp58-sec">Esauriti adesso</div><div id="bp58OffChips" class="bp58-chips"></div>' +
- '<input id="bp58Q" type="search" placeholder="🔍 Cerca ingrediente..." autocomplete="off">' +
- '<div class="bp58-sec">Tutti gli ingredienti</div><div id="bp58List" class="bp58-grid"></div>' +
- '<div class="bp58-add"><input id="bp58New" type="text" placeholder="➕ Aggiungi ingrediente non in lista..." autocomplete="off"><button type="button" data-add>Aggiungi</button></div>' +
- '<div id="bp58Sync" class="bp58-note"></div>' +
- '<button type="button" class="secondary" data-all>🔄 Riattiva tutti</button></div>';
+ '<div id="bp58Pick"></div>' +
+ '<div id="bp58Tabs" class="bp58-tabs hp"></div><div id="bp58Note" class="bp58-note hp"></div>' +
+ '<div id="bp58Cats" class="bp58-cats hp"></div>' +
+ '<input id="bp58Q" class="hp" type="search" placeholder="🔍 Cerca..." autocomplete="off">' +
+ '<div id="bp58Sec2" class="bp58-sec hp">Tutti gli ingredienti</div><div id="bp58List" class="bp58-grid hp"></div>' +
+ '<div class="bp58-add hp"><input id="bp58New" type="text" placeholder="➕ Aggiungi ingrediente non in lista..." autocomplete="off"><button type="button" data-add>Aggiungi</button></div>' +
+ '<div id="bp58Sync" class="bp58-note hp"></div>' +
+ '<button type="button" class="secondary hp" data-all>🔄 Riattiva tutti</button></div>';
  $('#bp58Q', o).oninput = drawSheet;
  o.onclick = function(e){
  var b = e.target.closest('button');
- if(e.target === o || (b && b.hasAttribute('data-x'))){ o.classList.remove('on'); sheetOpen = false; return; }
+ if(e.target.id === 'bp58Pick'){ pick = null; drawSheet(); return; }
+ if(e.target === o || (b && b.hasAttribute('data-x'))){ pick = null; o.classList.remove('on'); sheetOpen = false; return; }
  if(!b) return;
+ if(b.hasAttribute('data-pback')){ pick = null; drawSheet(); return; }
+ if(b.hasAttribute('data-pk')){
+ var kk = b.getAttribute('data-pk'), nn = b.getAttribute('data-n') || kk.slice(2); vib();
+ if(OFF[kk]){ setProd(OFF[kk].n, false); toast('✅ ' + nn + ' di nuovo disponibile'); }
+ else { setProd(nn, true); toast('🚫 ' + nn + ' esaurito', true); S(function(){ if(scanCart().length) openCartAlert(); }); pick = null; drawSheet(); }
+ return;
+ }
+ if(b.hasAttribute('data-pick')){ pick = b.getAttribute('data-pick'); drawSheet(); return; }
+ if(b.hasAttribute('data-tab')){ pick = null; tab = b.getAttribute('data-tab'); var qq = $('#bp58Q', o); if(qq) qq.value = ''; drawSheet(); return; }
+ if(b.hasAttribute('data-cat')){ pcat = b.getAttribute('data-cat'); drawSheet(); return; }
  if(b.hasAttribute('data-all')){
- if(offList().length && confirm('Segnare tutti gli ingredienti come disponibili?')){ OFF = {}; push(); refreshAll(); }
+ var isP = tab === 'prod', ks = Object.keys(OFF).filter(function(k){ return (k.indexOf('p:') === 0) === isP; });
+ if(ks.length && confirm(isP ? 'Segnare tutti i prodotti come disponibili?' : 'Segnare tutti gli ingredienti come disponibili?')){ ks.forEach(function(k){ delete OFF[k]; }); push(); refreshAll(); }
  return;
  }
  if(b.hasAttribute('data-add')){
  var inp = $('#bp58New', o), v = inp.value.trim(); if(!v) return;
+ if(tab === 'prod'){
+ if(OFF[pk(v)]){ toast('Già in lista: ' + OFF[pk(v)].n, true); return; }
+ setProd(v, true); inp.value = ''; toast('🚫 ' + cap(v) + ' esaurito', true); S(function(){ if(scanCart().length) openCartAlert(); }); return;
+ }
  if(isOff(v)){ toast('Già in lista: ' + OFF[canon(v)].n, true); return; }
  setOff(v, true); inp.value = ''; toast('⛔ ' + cap(v) + ' esaurito'); return;
  }
  var k = b.getAttribute('data-k'); if(!k) return;
  vib();
+ if(k.indexOf('p:') === 0){
+ if(OFF[k]){ var pn = OFF[k].n; setProd(pn, false); toast('✅ ' + pn + ' di nuovo disponibile'); }
+ else { var pn2 = b.getAttribute('data-n') || k.slice(2); setProd(pn2, true); toast('🚫 ' + pn2 + ' esaurito', true); S(function(){ if(scanCart().length) openCartAlert(); }); }
+ return;
+ }
  if(OFF[k]){ var nm = OFF[k].n; setOff(nm, false); toast('✅ ' + nm + ' di nuovo disponibile'); }
  else {
  var map = allIngs(), nm2 = (map[k] && map[k].n) || k; setOff(nm2, true);
@@ -489,7 +581,7 @@ function openSheet(){
  }
  };
  }
- o.classList.add('on'); sheetOpen = true; drawSheet();
+ pick = null; o.classList.add('on'); sheetOpen = true; drawSheet();
 }
 document.addEventListener('click', function(e){ /* il vecchio pulsante «Esauriti» ora apre gli ingredienti */
  var b = e.target.closest && e.target.closest('#b52Out'); if(!b) return;
@@ -551,6 +643,17 @@ function rowIssues(row){ /* riga di order_items (ordini online / salvati) */
  }
  var seen = {}; return out.filter(function(x){ if(seen[x.key]) return false; seen[x.key] = 1; return true; });
 }
+var _ci0 = cartIssues, _ri0 = rowIssues;
+cartIssues = function(it){
+ var out = _ci0(it); if(!it || bpIsSvc(it.name)) return out;
+ var names = [it.name], parts = partsOf(it.name); if(parts) parts.forEach(function(pt){ names.push(pt.n); });
+ return wholeIssues(names, it.name).concat(out);
+};
+rowIssues = function(row){
+ var out = _ri0(row), nm = String((row && row.product_name) || ''); if(!nm || bpIsSvc(nm)) return out;
+ var sp = splitProductAndMods(nm), names = [sp.baseName], parts = partsOf(sp.baseName); if(parts) parts.forEach(function(pt){ names.push(pt.n); });
+ return wholeIssues(names, sp.baseName).concat(out);
+};
 function scanCart(){
  var list = [];
  cart.forEach(function(it, key){
@@ -566,11 +669,17 @@ function drawCartAlert(){
  var o = $('#bp58Alert'); if(!o) return;
  var list = scanCart();
  if(!list.length){ closeCartAlert(); return; }
- var h = '<div class="bp58-sh"><div class="bp58-h"><b>⛔ Ingrediente esaurito</b><button type="button" data-x>✕</button></div>' +
- '<div class="bp58-note">Avvisa il cliente: può cambiare ingrediente, ordinare senza oppure accettare così com\'è.</div><div style="overflow:auto">';
+ var h = '<div class="bp58-sh"><div class="bp58-h"><b>⛔ Esaurito</b><button type="button" data-x>✕</button></div>' +
+ '<div class="bp58-note">Avvisa il cliente: può cambiare, ordinare senza oppure accettare così com\'è.</div><div style="overflow:auto">';
  list.forEach(function(x){
  h += '<div class="bp58-it"><b>' + X(x.it.name) + '</b> <span class="muted">' + X(x.it.size || '') + ' × ' + x.it.qty + '</span>';
  x.iss.forEach(function(g){
+ if(g.whole){
+ h += '<div class="bp58-ing"><div>🚫 ' + X(g.name) + ' esaurito</div><div class="bp58-btns">' +
+ '<button type="button" class="bp58-b3" data-a="ok" data-k="' + X(x.key) + '" data-i="' + X(g.key) + '">✅ Il cliente accetta / lo prepariamo</button>' +
+ '<button type="button" class="bp58-b4" data-a="togli" data-k="' + X(x.key) + '">🗑️ Togli il prodotto</button></div></div>';
+ return;
+ }
  h += '<div class="bp58-ing"><div>⛔ ' + X(g.name) + ' esaurito' + (g.src && g.src !== x.it.name ? ' · ' + X(g.src) : '') + '</div><div class="bp58-btns">' +
  '<button type="button" class="bp58-b1" data-a="senza" data-k="' + X(x.key) + '" data-i="' + X(g.key) + '">' + (g.extra ? '🚫 Togli l\'extra' : '🚫 Senza ' + X(g.name)) + '</button>' +
  '<button type="button" class="bp58-b2" data-a="sost" data-k="' + X(x.key) + '" data-i="' + X(g.key) + '">🔁 Sostituisci ' + X(g.name) + ' <small>(gratis)</small></button>' +
@@ -713,7 +822,7 @@ function orderIssues(items){
 function openOnlineAlert(o, iss, mode, btn){
  var ov = mkOv('bp58Online');
  var tel = o.phone ? '<a href="tel:' + X(o.phone) + '"><button type="button" class="bp58-b2">📞 Chiama ' + X(o.phone) + '</button></a>' : '';
- ov.innerHTML = '<div class="bp58-sh"><div class="bp58-h"><b>⚠️ Ordine online con ingredienti esauriti</b><button type="button" data-x>✕</button></div>' +
+ ov.innerHTML = '<div class="bp58-sh"><div class="bp58-h"><b>⚠️ Ordine online con articoli esauriti</b><button type="button" data-x>✕</button></div>' +
  '<div class="bp58-note">Ordine #' + X(o.id) + ' · ' + X(o.customer_name || 'Cliente') + '</div><div style="overflow:auto">' +
  iss.map(function(x){ return '<div class="bp58-it"><b>' + X(x.row.product_name) + '</b><div class="bp58-ing"><div>⛔ ' + X(x.g.name) + ' esaurito</div></div></div>'; }).join('') +
  '</div><div class="bp58-note">Chiama il cliente: può cambiare ingrediente o accettare così com\'è. Poi scegli.</div>' +
@@ -758,7 +867,7 @@ S(function(){
  var _gp = gemBuildPrompt;
  gemBuildPrompt = function(){
  var s = _gp.apply(this, arguments), l = offList();
- return l.length ? s + '\n\nINGREDIENTI ESAURITI OGGI (non disponibili): ' + l.map(function(x){ return x.n; }).join(', ') + '.' : s;
+ return l.length ? s + '\n\nESAURITI OGGI (ingredienti e prodotti non disponibili): ' + l.map(function(x){ return x.n; }).join(', ') + '.' : s;
  };
 });
 
@@ -766,7 +875,7 @@ function refreshAll(){
  S(function(){ var b = $('#b52OutN'); if(b){ var n = offList().length; b.textContent = n ? '(' + n + ')' : ''; } });
  S(drawSheet); S(renderCart);
 }
-window.BPING = {openSheet: openSheet, count: function(){ return offList().length; }, isOff: isOff, list: offList, setOff: setOff, canon: canon, dedupe: dedupe};
+window.BPING = {setProd: setProd, openSheet: openSheet, count: function(){ return offList().length; }, isOff: isOff, list: offList, setOff: setOff, canon: canon, dedupe: dedupe};
 
 /* ---------- editor traduzioni del menu (nomi, categorie, ingredienti) ---------- */
 var TR = {}; try{ TR = JSON.parse(localStorage.getItem(LS_TR) || '{}') || {}; }catch(e){ TR = {}; }

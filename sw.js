@@ -1,6 +1,54 @@
 /* Service worker del POS (index.html).
- * v380: demo b38.92 (guida: icone del diagramma): nuovo nome cache.
- * v379: demo sync con il negozio b38.91 (src/, traduzione araba, guida IT/AR): nuovo nome cache.
+ * v381: demo b38.164 (sync con il negozio b38.93-164: prestazioni, sala, cassa PRO).
+ * v427: b38.140 (Carrello PRO: Ripeti + categorie).
+ * v426: b38.139 (Carrello PRO: tutta l'area).
+ * v425: b38.138 (Carrello PRO: piede + orizzontale).
+ * v424: b38.137 (Carrello PRO: scroll + Vista).
+ * v423: b38.136 (Carrello PRO).
+ * v422: b38.135 (Strumenti: tessere grandi con nome).
+ * v421: b38.134 (recensioni: invio con immagine).
+ * v420: b38.133 (Automazioni nuovo look, Indietro chiude la finestra).
+ * v419: b38.132 (scheda numero e QR rifatta).
+ * v418: b38.131 (campagna recensioni: nuovo look).
+ * v417: b38.130 (pagina recensione rifatta).
+ * v416: b38.129 (messaggio recensione con scheda).
+ * v415: b38.128 (Reclami: n° ordine apre lo Storico).
+ * v414: b38.127 (Esauriti: finestra flottante ingredienti).
+ * v413: b38.126 (Esauriti: scroll + scelta prodotto/ingrediente).
+ * v412: b38.125 (Esauriti: prodotti interi, non solo ingredienti).
+ * v411: b38.124 (preset 3 volti nella campagna recensioni).
+ * v410: b38.123 (campagna recensioni: nuovo script nel POS).
+ * v409: b38.122 (avviso reclami online: 3 giorni).
+ * v408: b38.121 (fascia reclamo apribile).
+ * v407: b38.120 (allineamento versione).
+ * v406: b38.119 (festa in Ordini: lega, slega, riporta).
+ * v405: b38.118 (scheda chiusa in Ordini, comandi della festa, barra richiudibile).
+ * v404: b38.117 (festa: Chiama/Richiama sempre presente in Ordini).
+ * v403: b38.116 (Richiama in fondo alla scheda; segni della festa sempre presenti).
+ * v402: b38.115 (insieme a track.html: Richiama risuona).
+ * v401: b38.114 (Richiama nella scheda in Ordini).
+ * v400: b38.113 (config: chiave pubblica delle notifiche cliente).
+ * v399: b38.112 (tagliando compatto, aggiungi alla festa attivo).
+ * v398: b38.111 (festa <-> ordine normale dalla scheda).
+ * v397: b38.110 (fascia degli ordini della festa in Ordini e Storico).
+ * v396: b38.109 (tagliando cliente staccato, MAXI/BABY in barra, modifiche distinte, nome festa).
+ * v395: b38.108 (WhatsApp: scelte ricordate, solo ordini di oggi).
+ * v394: b38.107 (Cassa: ridisegno solo se cambia qualcosa, niente ombre, sala ferma).
+ * v393: b38.106 (penna leggera in Ibrido 1, touchmove bloccante solo durante il trascinamento).
+ * v392: b38.105 (ingredienti sulla TV a scelta, pulsante QR sulla scheda sala).
+ * v391: b38.104 (musica della TV caricata dalla cassa; tolto il brano generato).
+ * v390: b38.103 (sala: QR recensione come immagine, sulla TV usciva bianco).
+ * v389: b38.102 (sala: musica, scena dolci, QR recensione, tasto 🎵 nei modi).
+ * v388: b38.101 (sala.html: nuove scene d'attesa).
+ * v387: b38.100 (sala: voce più lenta, legge l'ordine, tempo dalla prima chiamata, foto grandi sulla TV; config/brand/voice usata solo dalla TV, non in precache).
+ * v386: b38.99 (sala.html: voce registrata in sounds/it, menu TV senza prezzi a zero). Le voci non sono in precache: le usa solo la TV.
+ * v385: b38.98 (sala silenziosa nello Storico).
+ * v384: b38.97 (modi sala: tutto/nessuno e filtro categorie; sala.html a schermo intero).
+ * v383: b38.96 (cassa rapida sul menu normale, slega numeri).
+ * v382: b38.95 (cassa rapida sala, modi salvati, TV con menu e giochi).
+ * v381: b38.94 (modalità evento unica per tutti i dispositivi).
+ * v380: b38.93 (modalità sala: numeri di chiamata, sala.html).
+ * v379: b38.92 (guida: le icone del diagramma aprono la sezione): solo nuovo nome cache.
  * v378: b38.91 (guida: nuove sezioni, blocco titolo, pagina docs/guide): solo nuovo nome cache.
  * v377: b38.90 (traduzione araba: voci mancanti delle funzioni b38.16-b38.88): solo nuovo nome cache.
  * v376: b38.89 (index.html diviso in src/ + tools/bpsrc.py, nessun cambio di comportamento): solo nuovo nome cache.
@@ -63,14 +111,14 @@
  *       rete lenta: pagina (6 s) e file (4 s) con timeout e copia in cache, pagina "offline" leggibile invece della schermata bianca.
  * v272: @supabase/supabase-js@2.119.2 fissato (uguale a index.html).
  * Il nome della cache deve cambiare a ogni modifica di questo file: è così che i telefoni prendono la versione nuova. */
-const CACHE = 'bp-pos-v380';
+const CACHE = 'bp-pos-v381';
 /* b38.38 (v313): le foto sono file in img/ (nome = impronta del contenuto, non cambiano mai). Stanno in una cache a parte
  * che NON viene cancellata a ogni versione: si scarica solo quello che manca. */
 const IMG_CACHE = 'bpimg-v1';
 const PREFIX = 'bp-pos-';
 const CDN = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2';
 const ASSETS = [
-  './', 'index.html',
+  './', 'index.html', 'sala.html',
   'images.js?v=b38', 'manifest.json', 'apple-touch-icon.png', 'icon-192.png',
   'config/template.config.js', 'config/tenant.js', 'config/tenant.sample.js',
   'config/brand/logo.png', 'config/brand/favicon.png',

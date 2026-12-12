@@ -47,7 +47,7 @@ function shrink(blob,S,crop){return new Promise(function(res,rej){var im=new Ima
 function cacheUrl(u){if(URLC[u]||PEND[u]||navigator.onLine===false)return;PEND[u]=1;READY.then(function(){return fetch(u,{mode:'cors',referrerPolicy:'no-referrer'});}).then(function(r){if(!r.ok)throw 0;return r.blob();}).then(function(b){if(!/image/.test(b.type))throw 0;return shrink(b,640);}).then(function(b){setMap(URLC,u,b);idbPut('u:'+u,b).catch(function(){});decorate(true);}).catch(function(){}).then(function(){delete PEND[u];});}
 window.BP_EMB=(function(L,M){var o={};for(var k in M)o[k]=L[M[k]];return o})([__BPI[0],__BPI[1],__BPI[2],__BPI[3],__BPI[4],__BPI[5],__BPI[6],__BPI[7],__BPI[8],__BPI[9],__BPI[10],__BPI[11]],{"piadina kebab":0,"piadina falafel":1,"piadina kebab champignon":2,"piadina tonno":3,"piadina cotto brie":4,"piadina hot dog":5,"vaschetta kebab (piccola)":6,"vaschetta kebab (grande)":7,"vaschetta falafel (piccola)":8,"vaschetta falafel (grande)":9,"doner box":10,"donner box":10,"falafel box":11});
 (function(L,M){for(var k in M)window.BP_EMB[k]=L[M[k]]})([__BPI[12],__BPI[13],__BPI[14],__BPI[15],__BPI[16],__BPI[17],__BPI[18],__BPI[19],__BPI[20],__BPI[21],__BPI[22],__BPI[23],__BPI[24],__BPI[25],__BPI[26],__BPI[27]],{"patatine fritte":0,"patatine grigliate":1,"american fries":2,"crocchette di patate":3,"anelli di cipolla":4,"calamari":5,"cheddar al peperone":6,"cheddar fries":7,"cheddar stikes":8,"chicken tender":9,"formaggio al peperone":10,"fritto misto":11,"mozzarelline":12,"nuggets":13,"panzerotto":14,"verdure miste":15,"cheddar stiks":8,"cheddar sticks":8});
-(function(L,M){for(var k in M)window.BP_EMB[k]=L[M[k]]})([__BPI[28],__BPI[29],__BPI[30],__BPI[31],__BPI[32],__BPI[33],__BPI[34],__BPI[35],__BPI[36],__BPI[37],__BPI[38],__BPI[39],__BPI[40],__BPI[41],__BPI[42],__BPI[43],__BPI[44],__BPI[45],__BPI[46],__BPI[47]],{"prosciutto":0,"genovese":1,"gamberetti":2,"pantera rosa (gamberetti)":2,"funghi":3,"frutti di mare":4,"focaccia liscia":5,"focaccia":6,"ortolana":7,"diavola":8,"sfiziosa":9,"nocino":10,"sei stagioni":11,"capricciosa":12,"campagnola":13,"buona pizza":14,"bufala":15,"bomba atomica":16,"boscaiola":17,"margherita":18,"quattro stagioni":19});
+(function(L,M){for(var k in M)window.BP_EMB[k]=L[M[k]]})([__BPI[28],__BPI[29],__BPI[30],__BPI[31],__BPI[32],__BPI[33],__BPI[34],__BPI[35],__BPI[36],__BPI[37],__BPI[38],__BPI[39],__BPI[40],__BPI[41],__BPI[42],__BPI[43],__BPI[44],__BPI[45],__BPI[46],__BPI[47]],{"prosciutto":0,"genovese":1,"gamberetti":2,"pantera rosa (gamberetti)":2,"funghi":3,"frutti di mare":4,"focaccia liscia":5,"focaccia":6,"ortolana":7,"diavola":8,"sfiziosa":9,"nocino":10,"sei stagioni":11,"capricciosa":12,"campagnola":13,"bufala":15,"bomba atomica":16,"boscaiola":17,"margherita":18,"quattro stagioni":19});
 (function(L,M){for(var k in M)window.BP_EMB[k]=L[M[k]]})([__BPI[48],__BPI[49],__BPI[50],__BPI[51],__BPI[52],__BPI[53],__BPI[54],__BPI[55],__BPI[56],__BPI[57],__BPI[58],__BPI[59],__BPI[60],__BPI[61],__BPI[62],__BPI[63],__BPI[64],__BPI[65]],{"bismark":0,"body":1,"patatosa":2,"bianca":3,"regina":4,"wurstel":5,"wurstel e patatine":6,"tonno e cipolla":7,"tonno patatine":8,"trevisana":9,"speck brie":10,"super ortolana":11,"tonno":12,"cleopatra":13,"napoli":14,"simpatia":15,"salsiccia friarielli":16,"pazza":17});
 (function(L,M){for(var k in M)window.BP_EMB[k]=L[M[k]]})([__BPI[66],__BPI[67],__BPI[68],__BPI[69],__BPI[70],__BPI[71],__BPI[72],__BPI[73],__BPI[74],__BPI[75],__BPI[76],__BPI[77],__BPI[78],__BPI[79],__BPI[80]],{"quattro stagioni":0,"valdostana":1,"romana":2,"siciliana":2,"quattro salumi":3,"quattro formaggi":4,"pugliese":5,"piramidi":6,"pizza kebab":7,"gigi":8,"parmigiana":9,"patatosa":10,"mangia e taci":11,"bufala d'oro":12,"pantera rosa (gamberetti)":13,"contadina":14});
 (function(L,M){for(var k in M)window.BP_EMB[k]=L[M[k]]})([__BPI[81],__BPI[82],__BPI[83],__BPI[84],__BPI[85],__BPI[86],__BPI[87],__BPI[88]],{"mare e monti":0,"egiziana":1,"paradiso":2,"cinque stagioni":3,"mimo":4,"miami beach":5,"zigzag":6,"marinara":7});
@@ -136,10 +136,17 @@ function decorate(force){
   var p=by[t.getAttribute('data-id')];if(!p)return;
   var sig=[p.id,p.name,p.category,p.description,p.image_url,CUS[String(p.id)]?1:0,URLC[p.image_url]?1:0].join('|');
   if(!force&&t.__pa===sig&&t.querySelector('.bpm-bg'))return;
-  t.__pa=sig;var o=t.querySelector('.bpm-bg');if(o)o.remove();
-  var s=document.createElement('span');s.className='bpm-bg';s.innerHTML=bgHtml(p);t.insertBefore(s,t.firstChild);t.classList.add('pa');
+  /* b38.144: نفس الصورة بالظبط = ما نعيدش بناء الخلفية (كان decorate(true) عند load بيشيل ويرجّع كل البلاطات) */
+  var h=bgHtml(p),o=t.querySelector('.bpm-bg');t.__pa=sig;
+  /* b38.155: الخلفية اتبنت مع البلاطة (bpTileBg) وفيها نفس الصورة = نتبناها من غير ما نغيّر DOM */
+  if(o&&o.parentNode===t&&t.__paH===undefined){var im=o.querySelector('img.f'),ph0=photoSrc(p);if((!ph0&&!im)||(im&&im.getAttribute('src')===ph0)){t.__paH=h;if(!t.classList.contains('pa'))t.classList.add('pa');return;}}
+  if(o&&t.__paH===h&&o.parentNode===t){if(!t.classList.contains('pa'))t.classList.add('pa');return;}
+  if(o)o.remove();t.__paH=h;
+  var s=document.createElement('span');s.className='bpm-bg';s.innerHTML=h;t.insertBefore(s,t.firstChild);if(!t.classList.contains('pa'))t.classList.add('pa');
  });
 }
+window.bpTileBg=function(p){try{if(localStorage.getItem('bp_bg_inline')==='0')return '';return '<span class="bpm-bg">'+bgHtml(p)+'</span>';}catch(e){return '';}};
+try{ if(localStorage.getItem('bp_grid_early')!=='0' && window.__bpMenuRender) window.__bpMenuRender(); }catch(e){} /* b38.161: أول بناء للشبكة كان قبل bpTileBg/bpCatColor؛ نعيده دلوقتي (قبل الجاهزية) بدل ما يستنى وصول الأوردرات */
 var obs=null,obsEl=null;
 function watch(){var g=$('#bpmGrid');if(g&&g!==obsEl){if(obs)obs.disconnect();obsEl=g;obs=new MutationObserver(function(){try{decorate();}catch(e){console.warn(e);}});obs.observe(g,{childList:true});decorate();}}
 setInterval(watch,700);watch();[60,200,450,900,1600,3000].forEach(function(t){setTimeout(watch,t);});document.addEventListener('DOMContentLoaded',watch);window.addEventListener('load',function(){watch();try{decorate(true);}catch(e){}});
@@ -194,7 +201,7 @@ function addUi(){
  f.appendChild(d);
  var st=function(t){var e=document.getElementById('bpTaSt');if(e)e.textContent=t;};
  var pid=function(){var e=document.getElementById('prodId');return e&&e.value;};
- var prev=function(){var im=document.getElementById('bpTaPrev'),id=pid();if(!im)return;var src=id&&CUS[String(id)];if(src){im.src=src;im.classList.remove('hidden');}else im.classList.add('hidden');};
+ var prev=function(){var im=document.getElementById('bpTaPrev'),id=pid();if(!im)return;var src=id&&CUS[String(id)];if(src){if(im.getAttribute('src')!==src)im.src=src;bpW.cls(im,'hidden',false);}else bpW.cls(im,'hidden',true);};
  $$('[data-f]',d).forEach(function(inp){inp.onchange=function(e){var fl=e.target.files[0];e.target.value='';if(!fl)return;if(!isMgr()){alert('Solo il responsabile può cambiare le foto.');return;}var id=pid();if(!id){window.__bpTaPending=fl;st('✅ foto pronta: verrà salvata con il prodotto (premi Salva)');return;}st('⏳ ...');savePhoto(String(id),fl,function(t){st(t);prev();}).catch(function(){st('⚠️ foto non valida');});};});
  setInterval(prev,1500);
  d.querySelector('#bpTaDel').onclick=function(){if(!isMgr()){alert('Solo il responsabile.');return;}var id=pid();window.__bpTaPending=null;if(id)delPhoto(String(id),st);};

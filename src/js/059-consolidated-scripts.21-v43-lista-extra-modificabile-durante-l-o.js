@@ -360,7 +360,7 @@ function recog(){if(editingOrderId)return;var k=pk(el('phone').value);
  if(lo&&lo.order_type==='Asporto')setSel('type','Asporto');else if(ad)setSel('type','Consegna');
  S(hideAllAutoSuggest);S(checkAndShowLastOrderBanner);S(rdAccRefresh);toast('✅ Cliente riconosciuto · '+(nm||el('phone').value))}
 function paintCust(){var box=$('#b52Cust');if(!box)return;var list=(!editingOrderId&&CU.key)?custOrders(CU.key):[];
- if(!list.length){box.style.display='none';document.body.classList.remove('b52-cu');box.removeAttribute('data-s');return}
+ if(!list.length){box.style.display='none';bpW.cls(document.body,'b52-cu',false);box.removeAttribute('data-s');return}
  var s=CU.key+'|'+list.length+'|'+list[0].id+'|'+off().length;if(box.getAttribute('data-s')===s)return;box.setAttribute('data-s',s);
  var lo=list[0],g={},ls=sig(lo);list.forEach(function(o){var k=sig(o);(g[k]=g[k]||{n:0,o:o}).n++});
  var fr=Object.keys(g).filter(function(k){return g[k].n>=2&&k!==ls}).sort(function(a,b){return g[b].n-g[a].n}).slice(0,3);
@@ -370,7 +370,7 @@ function paintCust(){var box=$('#b52Cust');if(!box)return;var list=(!editingOrde
  box.innerHTML='<div class="r">✅ <b>'+esc(nm)+'</b> · '+list.length+' ordini · '+(lo.address?'📍 '+esc(lo.address):'🛍️ Asporto')+'</div>'+
  '<div class="r"><span>🕒 Ultimo:</span><button type="button" data-i="0"'+(hasOff(lo)?' class="off"':'')+'>🔄 '+(hasOff(lo)?'⛔ ':'')+esc(lbl(lo))+'</button></div>'+
  (fr.length?'<div class="r"><span>⭐ Spesso:</span>'+fr.map(function(k,i){var o=g[k].o;return'<button type="button" class="f'+(hasOff(o)?' off':'')+'" data-i="'+(i+1)+'">×'+g[k].n+' · '+esc(lbl(o))+'</button>'}).join('')+'</div>':'');
- box.style.display='flex';document.body.classList.add('b52-cu')}
+ box.style.display='flex';bpW.cls(document.body,'b52-cu',true)}
 
 /* ---- 5) orario consigliato secondo il carico forno ---- */
 function cap(){return+(localStorage.getItem('bp52_cap')||8)}
@@ -428,6 +428,10 @@ document.addEventListener('keydown',function(e){var t=e.target;if(t&&t.id==='b52
 document.addEventListener('input',function(e){if(e.target&&e.target.id==='phone')S(recog)});
 if(typeof bpAddTabLayer==='function')bpAddTabLayer(40,function(n,next){var r=next(n);if(n==='new'&&window.matchMedia&&matchMedia('(pointer:fine)').matches)setTimeout(function(){var i=$('#b52Line');if(i)i.focus()},160);return r});else console.error('[bp] bpAddTabLayer mancante: focus #b52Line non attivo');
 setInterval(function(){if(document.hidden)return;var a=el('app');if(a&&a.classList.contains('hidden'))return;S(mount);S(placeTools);S(recog);S(paintCust);S(paintTime);S(paint)},700);
+/* b38.164: ⚡/⛔ وشريط الكتابة السريعة بيتركّبوا عند الجاهزية وأول ما #app يظهر (كانوا بعد ~0.45 ث على دورة المؤقت) */
+try{ if(localStorage.getItem('bp_ql_early')!=='0'){ (function(){ var __mo=null; function __go(){ var a=el('app'); if(a&&a.classList.contains('hidden'))return; S(mount);S(placeTools); if($('#bp52Bar')&&$('#bpQlBtn')&&__mo){ __mo.disconnect(); __mo=null; } }
+ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',__go); else __go();
+ var __a=el('app'); if(__a&&!$('#bpQlBtn')){ __mo=new MutationObserver(__go); __mo.observe(__a,{attributes:true,attributeFilter:['class']}); } })(); } }catch(e){}
 })()}catch(e){console.error('[bp] v52',e)}
 
 /* --- script --- */

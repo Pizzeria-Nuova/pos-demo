@@ -320,6 +320,7 @@
  /* b38.63: riga SENZA / EXTRA / NOTE a penna con icona (cerchio barrato, +, =, !) come piccola immagine raster, larga quanto serve. true = stampata */
  Doc.prototype.penSign = function(tag, text){
  try{
+ if(PEN_LIGHT && tag === 'EXTRA') return false; /* b38.106: ordine lungo = penna solo per SENZA e note, gli EXTRA restano in testo grande */
  if(!PEN.ready || PEN_CAP <= 0 || (this._penB || 0) > PEN_CAP){ this._penFail = true; return false; } /* b38.70: budget piccolo per ricevuta (la stampante perde byte sui lavori lunghi) */ /* b38.68: tetto sulle immagini per ricevuta (oltre = testo grande come Ibrido 2), cosi' il lavoro resta piccolo */
  var W = Number(cfg.dots) || 576, fz = 36, lh = 42, ic = 30, pad = 8, plain = (tag === 'PLAIN'), ind = plain ? pad : ic + pad * 2 + 2, t = this.c(String(text == null ? '' : text));
  var c = document.createElement('canvas'), x = c.getContext('2d');
@@ -340,8 +341,13 @@
  x.font = fz + 'px ' + PEN.fam; x.textBaseline = 'alphabetic'; x.lineWidth = 1.1;
  lines.forEach(function(l, k){ var y = 4 + lh * k + Math.round(fz * 0.92); x.fillText(l, ind, y); x.strokeText(l, ind, y); });
  var d = x.getImageData(0, 0, w, h).data, bpr = w >> 3, out = new Array(bpr * h), r, cc, b, k2;
- for(r = 0; r < h; r++) for(cc = 0; cc < bpr; cc++){ b = 0; for(k2 = 0; k2 < 8; k2++){ var o = ((r * w) + cc * 8 + k2) * 4; if(d[o] * 0.3 + d[o + 1] * 0.59 + d[o + 2] * 0.11 < 150) b |= (0x80 >> k2); } out[r * bpr + cc] = b; }
- if((this._penB || 0) + out.length > PEN_CAP + 1200){ this._penFail = true; return false; } this._penB = (this._penB || 0) + out.length; this.st({}); this.raw([0x1D, 0x76, 0x30, 0x00, bpr & 255, bpr >> 8, h & 255, h >> 8].concat(out)); this.raw([0x0A]);
+  for(r = 0; r < h; r++) for(cc = 0; cc < bpr; cc++){ b = 0; for(k2 = 0; k2 < 8; k2++){ var o = ((r * w) + cc * 8 + k2) * 4; if(d[o] * 0.3 + d[o + 1] * 0.59 + d[o + 2] * 0.11 < 150) b |= (0x80 >> k2); } out[r * bpr + cc] = b; }
+ /* b38.106: immagine leggera (meno di meta' dei byte): via le righe bianche sopra e sotto, due righe unite in una e la stampante raddoppia l'altezza (GS v 0, m = 2) */
+ var ink = function(y){ for(var q = 0; q < bpr; q++) if(out[y * bpr + q]) return true; return false; }, y0 = 0, y1 = h - 1;
+ while(y0 < y1 && !ink(y0)) y0++; while(y1 > y0 && !ink(y1)) y1--;
+ var hh = Math.ceil((y1 - y0 + 1) / 2), half = new Array(bpr * hh);
+ for(r = 0; r < hh; r++) for(cc = 0; cc < bpr; cc++){ var ya = y0 + r * 2; half[r * bpr + cc] = out[ya * bpr + cc] | (ya + 1 <= y1 ? out[(ya + 1) * bpr + cc] : 0); }
+ if((this._penB || 0) + half.length > PEN_CAP + 1200){ this._penFail = true; return false; } this._penB = (this._penB || 0) + half.length; this.st({}); this.raw([0x1D, 0x76, 0x30, 0x02, bpr & 255, bpr >> 8, hh & 255, hh >> 8].concat(half)); this.raw([0x0A]);
  var self = this, pre = {SENZA: '(/) ', EXTRA: '++ ', SOLO: '= ', PLAIN: ''}[tag] || '! ';
  lines.forEach(function(l, k){ self.pv.push((k ? '    ' : pre) + l); });
  return true;
@@ -1103,6 +1109,7 @@ try{
  var IBR2 = false; /* b38.49: true mentre si costruisce Ibrido 2 (testo, vicino al Classico, segni grandi) */
  function ibrStyle(){ return receiptStyle(); }
  function PEN_DISABLED_NOW(){ return !PEN.ready; }
+ var PEN_LIGHT = false; /* b38.106 */
  var PEN_CAP = 7000; /* b38.74: budget byte dei righe a penna per documento; orderDoc lo abbassa se ricevuta + comanda superano ~15 KB (oltre 16 KB l'invio viene spezzato e la stampante sgorbia) */
  function ibrPenOff(){ try{ return localStorage.getItem('bp_ibr1_pen') === '0'; }catch(e){ return false; } } /* emergenza: localStorage.bp_ibr1_pen='0' = Ibrido 1 senza penna (uguale a Ibrido 2) */
  var IBR_ALG = /glutin|celiac|lattos|latte|nocc|noci|guscio|arachid|uov|sesam|soia|pesce|mollusch|crostace|sedano|senape|lupin|solfit/i;
@@ -1126,6 +1133,7 @@ try{
   var sm = base.match(/\s+(maxi|baby|xl|piccola|media|grande)\s*$/i); if(sm){ size = sm[1].toUpperCase(); base = base.slice(0, sm.index); }
   return {base: base.trim(), desc: [menu, size].concat(par).filter(Boolean).join(' ')};
  }
+ function ibrEvent(o){ try{ var t = window.bpSala && window.bpSala.tag(o); return t ? ' (' + t + ')' : ''; }catch(e){ return ''; } }
  function ibrItem(B, i, o2){
   o2 = o2 || {}; var inf = itemInfo(i), hd, lab = '';
   if(inf.service){ if(!o2.kit) B.push({k: 'lr', l: inf.title, r: money(i.line_total)}); return inf; }
@@ -1133,7 +1141,9 @@ try{
   if(o2.kit) hd = [inf.title, lab ? '(' + lab + ')' : '', inf.tag, inf.vol].filter(Boolean).join(' ');
   else { hd = inf.head; if(inf.menuRow && !/^men[uù]\b/i.test(hd)) hd = 'Menu ' + hd; if(lab) hd += ' (' + lab + ')'; }
   var sp = IBR2 ? ibrSplitName(hd) : {base: hd, desc: ''};
-  B.push({k: 'item', qty: inf.qty, name: sp.base, desc: sp.desc, price: o2.kit ? '' : money(i.line_total)});
+  var desc = sp.desc, szTag = IBR2 && (inf.tag === 'MAXI' || inf.tag === 'BABY') ? inf.tag : '';
+  if(szTag){ B.push({k: 'size', s: szTag}); desc = String(desc || '').replace(new RegExp('\\b' + szTag + '\\b'), '').trim(); } /* b38.109: formato in una barra grande sopra il nome */
+  B.push({k: 'item', qty: inf.qty, name: sp.base, desc: desc, price: o2.kit ? '' : money(i.line_total)});
   if(!o2.kit && inf.qty > 1) B.push({k: 'sub', s: inf.qty + ' x ' + money(bpUnitPrice(i))});
   ibrMods(B, inf, o2.noFry);
   return inf;
@@ -1236,7 +1246,7 @@ try{
   try{ if(window.bpShop.popt('shop')){ var c0 = window.bpShop.cfg(); B.push({k: 'center', s: String(c0.name || bpBrandName()).toUpperCase(), sz: 'l'}); } }catch(e){}
   B.push({k: 'center', s: 'DOCUMENTO NON FISCALE - uso interno', sz: 's'});
   try{ if(window.bpIsOnlineOrder && bpIsOnlineOrder(o)) B.push({k: 'center', s: '>>> ONLINE <<<', sz: 'l'}); }catch(e){}
-  B.push({k: 'bar', l: tl, c: 1, sz: 'l'});
+  B.push({k: 'bar', l: tl + ibrEvent(o), c: 1, sz: 'l'});
   ibrTimeBlock(B, pn);
   var sq = ''; try{ sq = window.bpShop.seq(o); }catch(e){}
   B.push({k: 'id', id: sq ? 'N.' + sq : '#' + o.id, right: sq ? '#' + o.id : ''});
@@ -1290,7 +1300,7 @@ try{
   try{ if(window.bpIsOnlineOrder && bpIsOnlineOrder(o)) B.push({k: 'center', s: '>>> ONLINE <<<', sz: 'l'}); }catch(e){}
   var tm = pn.time ? String(pn.time) : '', tt = tm ? (/^\d/.test(tm) ? 'ORE ' + tm : tm.toUpperCase()) : '';
   var kl = isCons ? 'CONSEGNA' : (tblNo ? 'TAVOLO ' + tblNo : (/tavolo/i.test(String(o.order_type || '')) ? 'TAVOLO' : 'RITIRO'));
-  if(IBR2){ B.push({k: 'bar', l: kl, c: 1, sz: 'l'}); ibrTimeBlock(B, pn); } else B.push({k: 'bar', l: kl, r: tt, sz: 'l'});
+  if(IBR2){ B.push({k: 'bar', l: kl + ibrEvent(o), c: 1, sz: 'l'}); ibrTimeBlock(B, pn); } else B.push({k: 'bar', l: kl, r: tt, sz: 'l'});
   var sq = ''; try{ sq = window.bpShop.seq(o); }catch(e){}
   if(IBR2) B.push({k: 'id', id: sq ? 'N.' + sq : '#' + o.id, right: sq ? '#' + o.id : ''}); else B.push({k: 'id', id: '#' + o.id, right: sq ? 'N.' + sq : ''});
   try{ var pr = bpPromoNames(items); if(pr.length) B.push({k: 'center', s: 'PROMO: ' + pr.join(' + '), sz: 'm'}); }catch(e){}
@@ -1356,6 +1366,23 @@ try{
       var ptxt = String(b.s).replace(/^(SENZA|SOLO)\s+/, function(m, a){ return a.charAt(0) + a.slice(1).toLowerCase() + ' '; });
       d.gap(2); if(d.penSign(b.tag, ptxt)) break; /* penna pronta: riga a mano con icona */
      }
+     if(!b.dng && b.mk !== '`'){ /* b38.109: Senza / Extra / Note diversi dal nome: rientrati, piu' stretti; SENZA in negativo, note sottolineate */
+      (function(){
+       var inv = b.tag === 'SENZA' || b.tag === 'SOLO', und = b.tag === 'NOTA', mk = b.mk, w = Math.max(10, cols - 4 - mk.length - 3), LL = wrapText(d.c(String(b.s).toUpperCase().replace(/[`~]/g, "'")), w, w, 0), k;
+       d.gap(4);
+       for(k = 0; k < LL.length; k++){
+        d.st({b: 1, h: 2}); d.put('    ', true);
+        if(inv) rv(1);
+        ibrPutMarks(d, ' ' + (k ? rep(' ', mk.length) : mk) + ' ', true);
+        if(und) d.st({b: 1, h: 2, u: 1});
+        d.put(LL[k], true);
+        if(und) d.st({b: 1, h: 2});
+        if(inv){ d.put(' ', true); rv(0); }
+        d.put('');
+       }
+      })();
+      break;
+     }
      (function(){
       var W2 = Math.floor(cols / 2), mk = b.mk, ml = (mk === '`' || mk === '~') ? 1 : mk.length, txt = (b.dng ? '` ' : '') + String(b.s).toUpperCase().replace(/[`~]/g, "'"), tc = d.c(txt), inner = Math.max(6, W2 - 2 * (ml + 1)), LL = wrapText(tc, inner, inner, 0), k, ln, both = LL.length === 1;
       if(!both){ inner = Math.max(6, W2 - ml - 1); LL = wrapText(tc, inner, inner, 0); }
@@ -1389,9 +1416,10 @@ try{
     case 'box':
      if(!wasBox){ d.gap(4); d.rule('='); }
      if(b.head) d.bar(b.head, '', {c: 1, b: 1});
-     (b.lines || []).forEach(function(ln){ d.p(ln.s, Object.assign({a: ln.c ? 'c' : 'l'}, SZ[ln.sz || 'm']), 0); });
+     (b.lines || []).forEach(function(ln){ if(IBR1 && b.head === 'NOTE' && !PEN_LIGHT && !PEN_DISABLED_NOW() && d.penSign('NOTA', ln.s)) return; /* b38.106: anche la nota dell'ordine a penna */ d.p(ln.s, Object.assign({a: ln.c ? 'c' : 'l'}, SZ[ln.sz || 'm']), 0); });
      d.rule('='); d.gap(3);
      break;
+    case 'size': d.raw([0x1B, 0x32]); curLs = -1; d.gap(6); d.bar('>>> ' + b.s + ' <<<', '', {c: 1, b: 1, w: 3, h: 3}); break;
     case 'item':
      (function(){
       var W2 = Math.floor(cols / 2), pr = String(b.price || '').trim(), bd = ' ' + b.qty + ' ', ind = bd.length + 1;
@@ -1466,15 +1494,18 @@ try{
  function hasKitchen(items){ try{ return bpHasKitchenItems(items); }catch(e){ return false; } }
  /* v46: separate print jobs */
  function orderDoc(o, items, kitchenOnly){
- var kit = hasKitchen(items) && (!!kitchenOnly || cfg.kitchen !== 0);
- var rc = null, kt = null, tries = (receiptStyle() === 'ibrido1') ? [14000, 0] : [PEN_CAP], ti, tot;
+ /* b38.93: ruolo stampante del dispositivo ('' = tutto, 'rc' = solo ricevuta, 'kit' = solo comanda) per una seconda stampante */
+ var role = ''; try{ role = localStorage.getItem('bp_print_role') || ''; }catch(e){}
+ if(role === 'kit') kitchenOnly = true;
+ var kit = hasKitchen(items) && (!!kitchenOnly || (cfg.kitchen !== 0 && role !== 'rc'));
+ var rc = null, kt = null, tries = (receiptStyle() === 'ibrido1') ? [[14000, false], [14000, true], [0, false]] : [[PEN_CAP, false]], ti, tot;
  for(ti = 0; ti < tries.length; ti++){
-  PEN_CAP = tries[ti]; rc = null; kt = null; tot = 0;
+  PEN_CAP = tries[ti][0]; PEN_LIGHT = tries[ti][1]; rc = null; kt = null; tot = 0;
   try{
-   if(!kitchenOnly){ var d = newDoc(); receiptDoc(d, o, items); if(kit && receiptStyle() === 'legacy'){ try{ window.bpShop.docCutLine(d); }catch(e){} } d.cut(); rc = d; tot += d.buf.length; }
+   if(!kitchenOnly){ var d = newDoc(); receiptDoc(d, o, items); try{ if(window.bpSala) window.bpSala.escFoot(d, o); }catch(e){} if(kit && receiptStyle() === 'legacy'){ try{ window.bpShop.docCutLine(d); }catch(e){} } d.cut(); rc = d; tot += d.buf.length; }
    if(kit){ var d2 = newDoc(); kitchenDoc(d2, o, items); d2.cut(); kt = d2; tot += d2.buf.length; }
-  }finally{ PEN_CAP = 7000; }
-  if(tot <= 14500 && !(rc && rc._penFail) && !(kt && kt._penFail)) break; /* b38.75: tutto a penna oppure niente (stesso aspetto per tutte le aggiunte); b38.74: ricevuta + comanda viaggiano insieme: restano sotto 16 KB = un solo invio */
+  }finally{ PEN_CAP = 7000; PEN_LIGHT = false; }
+  if(tot <= 15800 && !(rc && rc._penFail) && !(kt && kt._penFail)) break; /* b38.75: tutto a penna oppure niente (stesso aspetto per tutte le aggiunte); b38.74: ricevuta + comanda viaggiano insieme: restano sotto 16 KB = un solo invio */
  }
  var docs = [rc, kt].filter(Boolean);
  return {
@@ -1840,9 +1871,11 @@ try{
  b.style.cssText = 'font-weight:900;margin-left:6px;cursor:pointer'; b.onclick = openModal;
  }
  if(anchor.nextSibling !== b) anchor.insertAdjacentElement('afterend', b);
+ try{ if(cfg.transport === 'rawbt' && enabled() && !C && localStorage.getItem('bp_dp_early') !== '0') C = {type: 'rawbt', name: 'RawBT (testo)'}; }catch(e){} /* b38.160: RawBT = جاهز من أول رسم، من غير ما يستنى 1.5 ث */
  paint();
  }
  [300, 1000, 2500, 5000, 8000, 12000].forEach(function(ms){ setTimeout(place, ms); });
+ if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', place); else place(); /* b38.151: الزرار من أول رسم */
  setTimeout(function(){ if(enabled()) ensureConn().then(paint); }, 1500);
  try{ if(navigator.usb) navigator.usb.addEventListener('disconnect', function(){ C = null; paint(); }); }catch(e){}
 

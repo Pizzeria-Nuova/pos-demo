@@ -28,7 +28,7 @@ try{(function(){
   var html = parts().map(function(p){ return '<span class="fh-pill ' + p[1] + '">' + esc(p[0]) + '</span>'; }).join('');
   if(html !== last){ last = html; h.querySelector('.fh-sum').innerHTML = html; }
  }
- function apply(){ document.body.classList.toggle('bp-filt-fold', folded); var h = document.getElementById('bpFiltHead'); if(h) h.setAttribute('data-open', folded ? '0' : '1'); }
+ function apply(){ bpW.cls(document.body, 'bp-filt-fold', folded); var h = document.getElementById('bpFiltHead'); if(h) bpW.attr(h, 'data-open', folded ? '0' : '1'); }
  function ensure(){
   var tab = document.getElementById('ordersTab'); if(!tab) return;
   var anchor = tab.querySelector('.sort-toggle-bar') || tab.querySelector('.bpf-bar') || document.getElementById('bpShiftBar');
@@ -47,4 +47,11 @@ try{(function(){
   if(t.closest(ALL)) setTimeout(function(){ folded = true; apply(); render(); }, 350);
  }, true);
  setInterval(ensure, 600); ensure();
+ /* b38.164: الكلاس bp-filt-fold + رأس الفلاتر بيتركّبوا أول ما تاب Ordini يجهز (مش على دورة المؤقت) */
+ try{ if(localStorage.getItem('bp_fold_early') !== '0'){
+  var __ot = document.getElementById('ordersTab'), __mo = null, __q = false;
+  var __go = function(){ if(__q) return; __q = true; Promise.resolve().then(function(){ __q = false; try{ ensure(); if(document.getElementById('bpFiltHead') && __mo){ __mo.disconnect(); __mo = null; } }catch(e){} }); };
+  if(__ot && !document.getElementById('bpFiltHead')){ __mo = new MutationObserver(__go); __mo.observe(__ot, {childList: true, subtree: true}); }
+  document.addEventListener('DOMContentLoaded', function(){ try{ ensure(); }catch(e){} });
+ }}catch(e){}
 })();}catch(e){ console.error('[bp] filtri comprimibili', e); }

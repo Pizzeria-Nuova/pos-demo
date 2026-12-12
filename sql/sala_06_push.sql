@@ -1,5 +1,4 @@
 -- sala_06: إشعار حقيقي لتليفون الزبون لما أوردره يبقى Pronto (أو Richiama). إضافة فقط. اتنفّذ 8/12 بموافقة صاحب المحل.
--- مفيش أسرار في الملف: سر الـwebhook بيتقري من دالة notify_new_order الموجودة وقت التنفيذ.
 -- الرجوع: drop trigger trg_bp_cust_push on public.orders; drop function public.bp_cust_push_notify(); drop function public.bp_push_sub(text,text,text,text); drop table public.bp_cust_push;
 create table if not exists public.bp_cust_push(
   order_id integer not null references public.orders(id) on delete cascade,
@@ -33,27 +32,27 @@ end $$;
 revoke all on function public.bp_push_sub(text,text,text,text) from public;
 grant execute on function public.bp_push_sub(text,text,text,text) to anon, authenticated;
 
-do $do$
-declare s text;
+-- النسخة العامة (القالب): ما فيهاش رابط مشروع ولا سر. الدالة بتقرأ وقت التشغيل من bp_hooks:
+--   notify_secret (نفس سر order-notify) و cust_notify_url (رابط وظيفة cust-notify بتاعة الفرع).
+-- لو cust_notify_url مش موجود: الإشعار بيتخطّى بهدوء. الإدراج: insert into bp_hooks(key,value) values ('cust_notify_url','https://<PROJECT_REF>.supabase.co/functions/v1/cust-notify');
+create or replace function public.bp_cust_push_notify() returns trigger
+language plpgsql security definer set search_path = public, extensions as $b$
+declare u text; s text;
 begin
-  s := substring(pg_get_functiondef('public.notify_new_order()'::regprocedure) from '''x-webhook-secret'',''([^'']+)''');
-  if s is null then raise exception 'webhook secret not found'; end if;
-  execute format($f$
-    create or replace function public.bp_cust_push_notify() returns trigger
-    language plpgsql security definer set search_path = public, extensions as $b$
-    begin
-      if exists (select 1 from bp_cust_push where order_id = new.id) then
-        perform net.http_post(
-          url := 'https://<PROJECT_REF>.supabase.co/functions/v1/cust-notify',
-          headers := jsonb_build_object('Content-Type','application/json','x-webhook-secret', %L),
-          body := jsonb_build_object('id', new.id));
-      end if;
-      return new;
-    exception when others then
-      return new;  -- عمره ما يوقف حفظ الأوردر
-    end $b$
-  $f$, s);
-end $do$;
+  if exists (select 1 from bp_cust_push where order_id = new.id) then
+    select value into u from bp_hooks where key = 'cust_notify_url';
+    select value into s from bp_hooks where key = 'notify_secret';
+    if coalesce(u,'') <> '' and coalesce(s,'') <> '' then
+      perform net.http_post(
+        url := u,
+        headers := jsonb_build_object('Content-Type','application/json','x-webhook-secret', s),
+        body := jsonb_build_object('id', new.id));
+    end if;
+  end if;
+  return new;
+exception when others then
+  return new;  -- عمره ما يوقف حفظ الأوردر
+end $b$;
 revoke all on function public.bp_cust_push_notify() from public, anon, authenticated;
 
 drop trigger if exists trg_bp_cust_push on public.orders;

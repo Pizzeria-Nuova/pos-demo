@@ -275,6 +275,7 @@ try{(function(){
   if(a==='chip')return openAlert();
   if(a==='adm')return admOpen('all');
   if(a==='admr'){admOpen('reasons');return loadAllReasons()}
+  if(a==='gostor')return goStor(t.getAttribute('data-oid-cc'));
   if(a==='onopen'||a==='onseen'){var el=$('bpCcOnline');if(el){setSeen(el._ids||[]);el.remove()}return a==='onopen'?admOpen('online'):undefined}
   if(t.closest('#bpCcModal'))close();
   if(a==='shut')return;
@@ -367,12 +368,25 @@ try{(function(){
   el.classList.toggle('bpcc-prio',!h&&!!prioIds[id]);
  }
  function idOf(t){var m=/#(\d+)/.exec(t||'');return m?m[1]:null}
+ /* b38.121: in Ordini e Storico la fascia del reclamo e' un pulsante che apre il reclamo di quell'ordine */
+ function tag(c,id){
+  var h=hasIds[id], b=c.querySelector(':scope>.bpcc-tag');
+  if(!h||!allowed()){if(b)b.remove();c.classList.remove('bpcc-tagged');return}
+  if(!b){b=document.createElement('button');b.type='button';b.className='bpcc-tag no-print';b.setAttribute('data-noar','1');c.insertBefore(b,c.firstChild)}
+  b.setAttribute('data-oid-cc',id);
+  var t=h.label+' \u203A';if(b.textContent!==t)b.textContent=t;
+  c.classList.add('bpcc-tagged');
+ }
+ window.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('.bpcc-tag');if(!b)return;
+  e.preventDefault();e.stopPropagation();admOpen('all',Number(b.getAttribute('data-oid-cc')));
+ },true);
  function decorate(){
   var each=function(l,f){for(var i=0;i<l.length;i++)f(l[i])};
   each(document.getElementsByClassName('k35-th'),function(h){var b=h.querySelector('b');if(b)mark(b.closest('.k35-t'),idOf(b.textContent))});
   each(document.getElementsByClassName('pz-pill'),function(b){mark(b.closest('.pz-card,.pz-row'),idOf(b.textContent))});
   /* b38.39: solo la lista che e' sullo schermo */
-  ['openOrders','allOrders'].forEach(function(id){var x=document.getElementById(id);if(x&&x.offsetParent)each(x.getElementsByClassName('order'),function(c){mark(c,bpOrderKey(c))})});
+  ['openOrders','allOrders'].forEach(function(id){var x=document.getElementById(id);if(x&&x.offsetParent)each(x.getElementsByClassName('order'),function(c){var k=bpOrderKey(c);mark(c,k);tag(c,k)})});
   document.querySelectorAll('.route-stop-item').forEach(function(c){mark(c,idOf(c.textContent))});
  }
 
@@ -383,7 +397,7 @@ try{(function(){
  function beep(){try{var C=window.AudioContext||window.webkitAudioContext,a=new C();[0,.28,.56].forEach(function(t){var o=a.createOscillator(),g=a.createGain();o.frequency.value=880;g.gain.value=.25;o.connect(g);g.connect(a.destination);o.start(a.currentTime+t);o.stop(a.currentTime+t+.18)});setTimeout(function(){a.close()},1200)}catch(e){}}
  function pollOnline(){
   if(!allowed()||!navigator.onLine)return;
-  sb.from('customer_complaints').select('id,order_id,note,phone,reason_id').eq('source','track_online').eq('status','open').gte('created_at',new Date(Date.now()-86400000).toISOString()).order('created_at',{ascending:false}).limit(10).then(function(r){
+  sb.from('customer_complaints').select('id,order_id,note,phone,reason_id').eq('source','track_online').eq('status','open').gte('created_at',new Date(Date.now()-3*86400000).toISOString()).order('created_at',{ascending:false}).limit(10).then(function(r){
    if(r.error||!r.data)return;var old=seen(),list=r.data.filter(function(x){return old.indexOf(x.id)<0}),el=$('bpCcOnline');
    if(!list.length){if(el)el.remove();return}
    if(!el){el=document.createElement('div');el.id='bpCcOnline';el.setAttribute('data-noar','1');document.body.appendChild(el)}
@@ -398,9 +412,9 @@ try{(function(){
  /* ---------- gestione reclami: filtri, analisi, motivi ---------- */
  var adm={tab:'all',days:90,rows:[],err:'',loading:false};
  var DOW=[['Lun','الاثنين'],['Mar','الثلاثاء'],['Mer','الأربعاء'],['Gio','الخميس'],['Ven','الجمعة'],['Sab','السبت'],['Dom','الأحد']];
- function admOpen(tab){
+ function admOpen(tab,order){
   if(!allowed())return toast(L('Solo cassa o responsabile.','للكاشير أو المدير فقط.'));
-  admClose();adm.tab=tab||'all';
+  admClose();adm.tab=tab||'all';adm.order=order||null;
   var m=document.createElement('div');m.id='bpCcAdm';m.setAttribute('data-noar','1');m.className='no-print';
   document.body.appendChild(m);
   m.addEventListener('click',admClick);
@@ -408,16 +422,35 @@ try{(function(){
   loadReasons().then(admPaint);admLoad();
  }
  function admClose(){var m=$('bpCcAdm');if(m)m.remove()}
+ /* b38.128: dal reclamo apre l'ordine nello Storico (cerca il n° e lo evidenzia) */
+ function goStor(id){
+  id=String(id||'');if(!/^\d+$/.test(id))return;
+  admClose();
+  try{if(typeof switchTab==='function')switchTab('all')}catch(e){console.warn('[cc]',e)}
+  var n=0;(function w(){
+   var q=document.getElementById('storQ');
+   if(!q){if(n++<25)setTimeout(w,150);return}
+   q.value=id;q.dispatchEvent(new Event('input',{bubbles:true}));
+   try{q.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}))}catch(e){}
+   var k=0;(function f(){
+    var box=document.getElementById('allOrders'),cs=box?box.getElementsByClassName('order'):[];
+    for(var i=0;i<cs.length;i++){var h=cs[i].querySelector('h3'),m=h&&/#(\d+)/.exec(h.textContent);
+     if(m&&m[1]===id){cs[i].scrollIntoView({block:'start',behavior:'smooth'});cs[i].classList.add('cc-flash');(function(c){setTimeout(function(){c.classList.remove('cc-flash')},3000)})(cs[i]);return}}
+    if(k++<30)setTimeout(f,200);
+   })();
+  })();
+ }
  function admLoad(){
   adm.loading=true;admPaint();
   var q=sb.from('customer_complaints').select('*,complaint_reasons(label_it,label_ar,emoji)').order('created_at',{ascending:false}).limit(1000);
   /* aperti e in attesa si vedono sempre, anche se vecchi */
-  if(adm.days)q=q.or('created_at.gte.'+new Date(Date.now()-adm.days*86400000).toISOString()+',status.in.(open,compensated_pending)');
+  if(adm.order)q=q.eq('order_id',adm.order);
+  else if(adm.days)q=q.or('created_at.gte.'+new Date(Date.now()-adm.days*86400000).toISOString()+',status.in.(open,compensated_pending)');
   q.then(function(r){adm.loading=false;adm.err=r.error?r.error.message:'';adm.rows=r.data||[];admPaint()},function(e){adm.loading=false;adm.err=String(e&&e.message||e);admPaint()});
  }
  function reasonOf(c){return c.complaint_reasons||reasons.filter(function(r){return r.id===c.reason_id})[0]||{label_it:'?',label_ar:'؟'}}
  function card(c){
-  var p=key(c.phone),h='<div class="cc-card st-'+c.status+'"><div class="cc-top"><b>'+esc(reasonLabel(reasonOf(c)))+'</b><span>'+esc(stLabel(c.status))+'</span></div><div class="cc-sub">'+date(c.created_at)+(c.order_id?' · #'+c.order_id:'')+(c.phone?' · '+esc(c.phone):'')+(c.source==='track_online'?' · 🌐 online':'')+(c.delivery_zone?' · '+esc(c.delivery_zone):'')+'</div>';
+  var p=key(c.phone),h='<div class="cc-card st-'+c.status+'"><div class="cc-top"><b>'+esc(reasonLabel(reasonOf(c)))+'</b><span>'+esc(stLabel(c.status))+'</span></div><div class="cc-sub">'+date(c.created_at)+(c.order_id?' · <button type="button" class="cc-oid" data-cc="gostor" data-oid-cc="'+esc(c.order_id)+'" title="'+L('Apri nello Storico','افتح في السجل')+'">#'+esc(c.order_id)+' ↗</button>':'')+(c.phone?' · '+esc(c.phone):'')+(c.source==='track_online'?' · 🌐 online':'')+(c.delivery_zone?' · '+esc(c.delivery_zone):'')+'</div>';
   if(c.note)h+='<div>«'+esc(c.note)+'»</div>';
   if(c.comp_type)h+='<div>🎁 '+esc(compLabel(c))+(c.comp_order_id?' → #'+c.comp_order_id:'')+'</div>';
   if(window.bpCcPhoto)h+=window.bpCcPhoto.cardThumb(c);
@@ -495,7 +528,7 @@ try{(function(){
   else if(adm.tab==='freq')body=frequent();
   else if(adm.tab==='stats')body=stats();
   else{var rows=adm.tab==='open'?openRows:adm.tab==='online'?adm.rows.filter(function(c){return c.source==='track_online'}):adm.rows;
-   body=rows.length?rows.slice(0,200).map(card).join(''):'<p class="cc-empty">'+L('Nessun reclamo.','لا توجد شكاوى.')+'</p>';body=add+body}
+   body=rows.length?rows.slice(0,200).map(card).join(''):'<p class="cc-empty">'+L('Nessun reclamo.','لا توجد شكاوى.')+'</p>';body=(adm.order?'<p class="cc-empty"><b>#'+adm.order+'</b> · '+L('tocca «Tutti» per vedere gli altri','دوس «الكل» علشان تشوف الباقي')+'</p>':add)+body}
   var old=m.querySelector('.cc-body'),top=old?old.scrollTop:0;
   m.innerHTML='<div class="cc-head"><b>⚠️ '+L('Reclami','الشكاوى')+'</b><select id="bpCcDays">'+[[30,L('30 giorni','30 يوماً')],[90,L('90 giorni','90 يوماً')],[0,L('Tutto','الكل')]].map(function(o){return '<option value="'+o[0]+'"'+(adm.days===o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select><button type="button" data-a="x">✕</button></div><div class="cc-tabs">'+tabs.map(function(t){return '<button type="button" data-t="'+t[0]+'"'+(adm.tab===t[0]?' class="on"':'')+'>'+t[1]+'</button>'}).join('')+'</div><div class="cc-body">'+body+'</div>';
   m.querySelector('.cc-body').scrollTop=top;
@@ -505,7 +538,7 @@ try{(function(){
  function admClick(e){
   e.stopPropagation();
   var b=e.target.closest('button');if(!b)return;
-  if(b.hasAttribute('data-t')){adm.tab=b.getAttribute('data-t');adm.editing=null;admPaint();if(adm.tab==='reasons')loadAllReasons();return}
+  if(b.hasAttribute('data-t')){adm.tab=b.getAttribute('data-t');adm.editing=null;if(adm.order){adm.order=null;admLoad()}admPaint();if(adm.tab==='reasons')loadAllReasons();return}
   var a=b.getAttribute('data-a'),id=Number(b.getAttribute('data-id'));
   if(a==='x')return admClose();
   if(a==='new'){var q=prompt(L('Telefono del cliente o numero ordine:','رقم هاتف العميل أو رقم الطلب:'));if(!q)return;var d=q.replace(/\D+/g,'');

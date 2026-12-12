@@ -9,7 +9,7 @@ window.BP_TIMER_ON = window.BP_TIMER_ON || {s13_badge: true, s16_wake: true, s19
    BP_TIMER_SLOW = معامل التبطيء. 3 = أبطأ 3 مرات، 1 = زي b6 بالظبط (للرجوع غيّر 3 لـ 1). */
 window.BP_TIMER_SLOW = window.BP_TIMER_SLOW || 3;
 window.bpSlowMs = function(ms, w){ var k = +window.BP_TIMER_SLOW; if(!(k >= 1)) k = 1; if(w) k = 1 + (k - 1) * w; return ms * k; };
-window.bpSlow = function(fn, ms, w){ return setInterval(fn, window.bpSlowMs(ms, w)); };
+window.bpSlow = function(fn, ms, w){ var d = window.bpSlowMs(ms, w), id = setInterval(fn, d); if(d > 1000 && ms <= 2000 && window.__bpFirstTick) window.__bpFirstTick(fn, id); return id; }; /* b38.148: أول دورة بدري (المؤقتات ≤1 ث بتاخدها من 010 أصلاً) */
 window.bpSlow2 = function(fn, ms){ return window.bpSlow(fn, ms, 0.5); }; /* الدفعة التانية: نص التبطيء (3 => x2) */
 window.bpTimerFor = function(k){ return (window.BP_TIMER_ON && window.BP_TIMER_ON[k] === false) ? function(){ return 0; } : setInterval; };
 
@@ -133,7 +133,7 @@ function bpStLabel(o, s){
  }
  return {ico: ico, lab: lab, hide: hide};
 }
-const euro=n=>new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(Number(n||0));
+const __bpEurF=new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'});const euro=n=>__bpEurF.format(Number(n||0)); /* b38.151: منسّق واحد بدل واحد جديد مع كل سعر (نفس النتيجة) */
 
 function toLocalDateStr(d){
  let dt = d ? new Date(d) : new Date();
@@ -188,7 +188,7 @@ async function startEditOrder(o){
 
  let parsedNotes = splitTimeAndNotes(o.notes);
  setDeliveryTimeDropdown(parsedNotes.time || 'Prima possibile');
- el('notes').value = (parsedNotes.cleanNotes || '') + (parsedNotes.paid ? ' [✅ PAGATO]' : ''); /* b38.35 */
+ el('notes').value = (parsedNotes.cleanNotes || '') + (parsedNotes.salaTag ? ' ' + parsedNotes.salaTag : '') + (parsedNotes.paid ? ' [✅ PAGATO]' : ''); /* b38.35 */
  window.__bpEditPaidId = null;
  bpFillSchedule(o);
 

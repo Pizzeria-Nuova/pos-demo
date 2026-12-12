@@ -1,5 +1,17 @@
 <!DOCTYPE html>
-<!-- BUILD: voice-v2026-12-07-b38.92 (guida: 10 sezioni nuove IT/AR + pagina docs/guide) -->
+<!-- BUILD: voice-v2026-12-12-b38.164 (foto tessere aggiornate sul posto, filtri Ordini e barra ⚡/⛔ montati al DOMContentLoaded, il sipario ignora elementi nascosti; resto invariato) -->
+<!-- BUILD: voice-v2026-12-11-b38.152 (?curtainlog: ultimo cambiamento visibile che ha ritardato il sipario, con tempo dopo DCL; diagnosi, nessun altro cambiamento) -->
+<!-- BUILD: voice-v2026-12-11-b38.151 (pulsanti stampa termica/diretta montati a DOMContentLoaded; euro() con un solo Intl.NumberFormat; sipario ~0.1-0.15 s prima) -->
+<!-- BUILD: voice-v2026-12-11-b38.150 (?curtainlog: riquadro in Shadow DOM, numeri completi + media; nessun altro cambiamento) -->
+<!-- BUILD: voice-v2026-12-11-b38.149 (mentre la pagina si carica i timer periodici non girano: un solo giro dopo DOMContentLoaded; DCL su CPU lenta x4 da ~4.8 a ~2.6 s) -->
+<!-- BUILD: voice-v2026-12-11-b38.148 (apertura piu' rapida: foto ingredienti tagliate in idle + cache IndexedDB; prima esecuzione dei timer UI subito dopo DOMContentLoaded; tab Piano/Chiamate e bottone allarme montati prima del primo disegno) -->
+<!-- BUILD: voice-v2026-12-11-b38.147 (controllo prima del merge: tools/predeploy (statico + browser) e auto-merge solo con tutti i controlli verdi; nessun cambio nell'app) -->
+<!-- BUILD: voice-v2026-12-11-b38.146 (impostazioni salvate (carrello PRO, piastrelle, impulso, ruolo manager) applicate in testa prima del primo disegno + ordine fisso delle icone in alto. Ritorno: localStorage.bp_early_ui='0') -->
+<!-- BUILD: voice-v2026-12-11-b38.145 (bpW: i timer riscrivono il DOM solo se il valore cambia davvero; a riposo 0 scritture inutili) -->
+<!-- BUILD: voice-v2026-12-11-b38.144 (sipario: conta solo i cambi visibili e reali, non le riscritture uguali o dentro schermate nascoste; tileart non ricostruisce piu' le tessere identiche; Promo/Automazioni/Carrello PRO montati prima della rivelazione. Ritorno: localStorage.bp_curtain_strict='1') -->
+<!-- BUILD: voice-v2026-12-11-b38.143 (CSS in testa al <body>: i 115 blocchi <style> che stavano dopo #app ora sono subito dopo <body>, stesso ordine e stessa cascata finale; lo stile vale dal primo disegno. Ritorno: localStorage.bp_css_early='0') -->
+<!-- BUILD: voice-v2026-12-11-b38.142 (sipario di apertura: copre la pagina col colore di sfondo e il logo finché gli script finiscono e l'interfaccia è ferma, max 3,5 s; meta viewport spostato in cima a <head>; spegnere: localStorage.bp_curtain='0') -->
+<!-- BUILD: voice-v2026-12-11-b38.140 (Carrello PRO: Ripeti ordine + raggruppa per categoria) -->
 <!-- BUILD: voice-v2026-12-07-b38.81 (admin menu: bottone «وحّد المكونات» Pom->Pomodoro, mozz->Mozzarella su tutto il menu, con anteprima, conferma e backup JSON) -->
 <!-- BUILD: voice-v2026-12-07-b38.79 (bpRecipeSwap: confronto ingredienti in forma canonica (Pom/mozz = Pomodoro/Mozzarella, prosciutto cotto = prosciutto, wurstel/würstel); ora Prosciutto + Wurstel / Wurstel + Prosciutto cotto = Miami Beach anche dalla voce) -->
 <!-- BUILD: voice-v2026-12-07-b38.78 (lettore vocale arParse livello 46: «prosciutto wurstel» = una pizza Miami Beach; «beach/bich» senza «bacio» non aggiunge Bacio) -->

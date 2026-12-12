@@ -1,0 +1,224 @@
+/* b38.136 · Carrello PRO (struttura). Attivo con html.bpcp (default). Solo presentazione: id, handler e layer restano invariati. */
+html.pos64.bpcp body #p64Head{gap:6px!important}
+/* 1) barra alta slim */
+html.pos64.bpcp body #p64Head>.topline h2,html.pos64.bpcp body #p64Head .bp-sec-tg{display:none!important}
+html.pos64.bpcp body #p64Head>.topline{display:flex!important;align-items:center;gap:8px!important;flex-wrap:nowrap!important}
+html.pos64.bpcp body #p64Head>.topline #p64Back{flex:0 0 auto!important;min-height:38px!important;height:38px!important;padding:0 14px!important;font-size:14px!important;border-radius:12px!important;background:#1d1209!important;color:#fff!important}
+html.pos64.bpcp body #p64Head #bpPlanBtn{min-width:0;height:38px!important;min-height:0!important;padding:0 10px!important;overflow:hidden}
+html.pos64.bpcp body #p64Head #bpPlanBtn .pb-tx{flex-direction:row!important;align-items:center;gap:8px!important;overflow:hidden;white-space:nowrap}
+html.pos64.bpcp body #p64Head #bpPlanBtn .pb-tx b{font-size:13px!important}
+html.pos64.bpcp body #p64Head #bpPlanBtn .pb-tx b i{display:none}
+html.pos64.bpcp body #p64Head #bpPlanBtn .pb-sum{font-size:11.5px!important;overflow:hidden;text-overflow:ellipsis}
+html.pos64.bpcp body #p64Head>.topline .btn-sm{flex:0 0 auto!important;width:42px!important;min-width:42px!important;height:38px!important;padding:0!important;font-size:18px!important;border-radius:12px!important}
+/* 2) tipo ordine + pagamento = due righe segmentate compatte */
+html.pos64.bpcp body #bpOrder{display:flex!important;flex-direction:column!important;gap:6px!important}
+html.pos64.bpcp body #bpOrder .bpo-seg{display:grid!important;gap:6px!important}
+html.pos64.bpcp body #bpOrder .bpo-seg.type-seg{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html.pos64.bpcp body #bpOrder .bpo-seg.four{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+html.pos64.bpcp body #newTab #bpOrder .bpo-seg button{height:42px!important;min-height:0!important;padding:0 4px!important;border-radius:14px!important;gap:5px!important;font-size:13px!important;margin:0!important;flex-direction:row!important;justify-content:center!important;overflow:hidden}
+html.pos64.bpcp body #bpOrder .bpo-seg button b{font-size:13px!important;font-weight:800!important;white-space:nowrap;overflow:hidden;text-overflow:clip}
+html.pos64.bpcp body #bpOrder .bpo-seg.four button[data-v="Contanti"] b{font-size:12px!important}
+html.pos64.bpcp body #bpOrder .bpo-seg button .uxi{flex:0 0 auto;transform:scale(.8)}
+html.pos64.bpcp body #bpoTime,html.pos64.bpcp body #b52Time{display:none!important}
+/* 3) riga di chip (Cliente / Orario / Note / Extra / Resto / Sconto / Pagamento) */
+html.pos64.bpcp body #p64Bar{display:flex!important;gap:6px!important;overflow-x:auto;flex-wrap:nowrap!important;padding:2px 0 4px;scrollbar-width:none}
+html.pos64.bpcp body #p64Bar::-webkit-scrollbar{display:none}
+html.pos64.bpcp body #p64Bar>button{flex:0 0 auto!important;display:inline-flex!important;flex-direction:row!important;align-items:center;gap:6px;height:38px!important;min-height:0!important;padding:0 13px!important;border-radius:99px!important;font-size:13px!important;border:1.5px solid #e4d6c0!important;background:#fffaf1!important;box-shadow:0 2px 6px -3px #5a3a1a66!important}
+html.pos64.bpcp body #p64Bar>button span{font-size:16px!important}
+html.pos64.bpcp body #p64Bar>button b{font-size:13px!important;font-weight:800!important}
+html.pos64.bpcp body #p64Bar>button.bpcp-on{background:#16794b!important;border-color:#16794b!important;color:#fff!important}
+html.pos64.bpcp body #p64Bar>button.bpcp-on b{color:#fff!important}
+/* 4) piede: totale grande + salva sempre visibile */
+html.pos64.bpcp body #p64Foot{display:flex!important;flex-direction:column;gap:7px;padding-top:6px!important;background:var(--bp-bg,#fffdf8);border-top:1px solid #0001}
+html.pos64.bpcp body #p64Foot .total{margin:0!important;min-height:0!important;padding:10px 16px!important;border-radius:16px!important}
+html.pos64.bpcp body #p64Foot .total #total{font-size:30px!important;line-height:1}
+html.pos64.bpcp body #p64Foot #bpRestoStrip{margin:0!important;gap:6px!important}
+html.pos64.bpcp body #p64Foot #bpRestoStrip button{min-height:0!important;height:46px!important;padding:2px 4px!important;border-radius:12px!important}
+html.pos64.bpcp body #p64Foot #bpRestoStrip button b{font-size:14px!important}
+html.pos64.bpcp body #p64Foot #bpRestoStrip button small{font-size:10.5px!important}
+html.pos64.bpcp body #p64Foot .actions{display:grid!important;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) 52px;gap:8px!important;margin:0!important}
+html.pos64.bpcp body #p64Foot .actions>button{margin:0!important;min-height:56px!important;height:56px!important;border-radius:16px!important;font-size:15px!important;font-weight:900!important;padding:0 6px!important;line-height:1.15}
+html.pos64.bpcp body #p64Foot .actions>#cancelEditBtn.hidden{display:none!important}
+html.pos64.bpcp body #p64Foot .actions>#savePrintOrderBtn{font-size:12.5px!important}
+html.pos64.bpcp body #p64Foot .actions>button.secondary:last-child{font-size:0!important;position:relative}
+html.pos64.bpcp body #p64Foot .actions>button.secondary:last-child::before{content:"🗑️";font-size:22px}
+/* 5) Sconto e Pagamento rapido = fogli a comparsa (aperti dalle chip) */
+html.pos64.bpcp body #p64Foot #bpCartVou,html.pos64.bpcp body #p64Foot #bpCartPaid{display:none!important}
+html.pos64.bpcp.bpcp-vou body #p64Foot #bpCartVou,html.pos64.bpcp.bpcp-paid body #p64Foot #bpCartPaid{display:flex!important;position:fixed!important;left:10px;right:10px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:100000;margin:0!important;padding:16px 14px 14px!important;border-radius:22px!important;background:#fff!important;box-shadow:0 -10px 50px #0006!important;gap:8px!important;flex-wrap:nowrap;max-width:560px;margin-inline:auto!important}
+html.pos64.bpcp.bpcp-vou body #p64Foot #bpCartVou input{flex:1 1 auto;min-width:0;height:52px!important;font-size:17px!important}
+html.pos64.bpcp.bpcp-vou body #p64Foot #bpCartVou button,html.pos64.bpcp.bpcp-paid body #p64Foot #bpCartPaid button{height:52px!important;min-height:0!important;flex:0 0 auto}
+html.pos64.bpcp.bpcp-paid body #p64Foot #bpCartPaid button{flex:1 1 0!important;font-size:16px!important;font-weight:900!important}
+#bpcpBk{display:none;position:fixed;inset:0;z-index:99999;background:#10182880}
+html.bpcp-vou #bpcpBk,html.bpcp-paid #bpcpBk{display:block}
+/* 6) telefono in orizzontale: ancora più compatto */
+@media (orientation:landscape) and (max-height:560px){
+ html.pos64.bpcp body #p64Head>.topline #p64Back{display:none!important}
+ html.pos64.bpcp body #p64Head{gap:4px!important}
+ html.pos64.bpcp body #p64Head #bpPlanBtn{height:32px!important}
+ html.pos64.bpcp body #p64Head>.topline .btn-sm{height:32px!important}
+ html.pos64.bpcp body #bpOrder .bpo-seg button{height:34px!important}
+ html.pos64.bpcp body #p64Bar>button{height:32px!important;padding:0 10px!important}
+ html.pos64.bpcp body #p64Foot{gap:5px}
+ html.pos64.bpcp body #p64Foot .total{padding:6px 14px!important}
+ html.pos64.bpcp body #p64Foot .total #total{font-size:24px!important}
+ html.pos64.bpcp body #p64Foot #bpRestoStrip button{height:36px!important}
+ html.pos64.bpcp body #p64Foot .actions>button{min-height:46px!important;height:46px!important}
+}
+/* interruttore Carrello Pro / Classico nel pannello Strumenti */
+@media (max-width:899px){
+ html.pos64:not(.bp-shut) header #userBar #bpCpTog{--t1:#34d399;--t2:#0f766e;--tc:#fff}
+ html.pos64:not(.bp-shut) header #userBar #bpCpTog.off{--t1:#f1ebe3;--t2:#d9cfc2;--tc:#6b5f52}
+ html.pos64:not(.bp-shut) header #userBar #bpCpTog::before{content:"🛒"}
+ html.pos64:not(.bp-shut) header #userBar #bpCpTog::after{content:"Carrello · PRO"}
+ html.pos64:not(.bp-shut) header #userBar #bpCpTog.off::after{content:"Carrello · Classico"}
+}
+/* riga alta del biglietto (vince sulle regole p64-ticket con altezza 88px) */
+html.pos64.bpcp.p64-ticket body #p64Head > .topline{align-items:center!important}
+html.pos64.bpcp.p64-ticket body #p64Head > .topline > #p64Back{flex:0 0 auto!important;height:42px!important;min-height:0!important;max-height:42px!important;padding:0 14px!important}
+html.pos64.bpcp.p64-ticket body #p64Head > .topline > #bpPlanBtn:not(#p64Back){flex:1 1 0!important;height:42px!important;min-height:0!important;max-height:42px!important;padding:0 10px!important}
+html.pos64.bpcp.p64-ticket body #p64Head > .topline > button:not(#p64Back):not(#bpPlanBtn){flex:0 0 44px!important;height:42px!important;min-height:0!important;max-height:42px!important;padding:0!important}
+/* ===== schede articolo ===== */
+html.pos64.bpcp body #newTab #cart{overflow-x:clip!important}
+html.pos64.bpcp body #newTab #cart .cartrow{position:relative;touch-action:pan-y;display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center;gap:8px 10px!important;background:#fff!important;border:1px solid #eadfce!important;border-left:5px solid #16794b!important;border-radius:18px!important;padding:12px 12px 10px 14px!important;margin:0 0 10px!important;box-shadow:0 6px 16px -10px #5a3a1a88!important;transition:transform .18s ease,opacity .18s ease}
+html.pos64.bpcp body #newTab #cart .cartrow.bpcp-drag{transition:none}
+html.pos64.bpcp body #newTab #cart .cartrow::before{content:"🗑️  Elimina";position:absolute;top:0;bottom:0;left:calc(100% + 6px);width:140px;display:flex;align-items:center;justify-content:flex-start;padding-left:18px;box-sizing:border-box;border-radius:18px;background:linear-gradient(90deg,#f04438,#b42318);color:#fff;font:800 15px system-ui,sans-serif;white-space:pre}
+html.pos64.bpcp body #newTab #cart .cartrow.bpcp-out{transform:translateX(-110%)!important;opacity:0}
+html.pos64.bpcp body #newTab #cart .cartrow>div:first-child>strong:first-child{font-size:17px!important;font-weight:900!important;line-height:1.2;color:#1d1209}
+html.pos64.bpcp body #newTab #cart .cartrow .pill{font-size:11px!important;padding:2px 9px!important;border-radius:99px}
+html.pos64.bpcp body #newTab #cart .cartrow .muted{font-size:12.5px!important;margin:3px 0 4px!important}
+html.pos64.bpcp body #newTab #cart .cartrow .muted strong{font-size:14px!important;padding:2px 10px!important}
+html.pos64.bpcp body #newTab #cart .cartrow .p-ing-badges{display:none!important}
+html.pos64.bpcp body #newTab #cart .cartrow .cart-mods{display:flex!important;gap:6px;flex-wrap:wrap;margin-top:6px!important}
+html.pos64.bpcp body #newTab #cart .cartrow .cart-mod-btn::before{content:none!important;display:none!important}
+html.pos64.bpcp body #newTab #cart .cartrow .cart-mod-btn{position:static!important;transform:none!important;display:inline-flex!important;align-items:center;white-space:nowrap!important;width:auto!important;max-width:none!important;flex:0 0 auto!important;margin:0!important;font-size:0!important;min-height:0!important;height:34px!important;padding:0 12px!important;border-radius:99px!important;border:1.5px solid #b2ddff!important;background:#eff8ff!important;color:#175cd3!important}
+html.pos64.bpcp body #newTab #cart .cartrow .cart-mod-btn::after{font-size:12.5px!important;font-weight:800;white-space:nowrap;position:static!important;content:"✏️ Personalizza"!important}
+html.pos64.bpcp body #newTab #cart .cartrow .cart-mod-btn.b62menu{border-color:#fdc67a!important;background:#fff6e5!important;color:#b54708!important}
+html.pos64.bpcp body #newTab #cart .cartrow .cart-mod-btn.b62menu::after{content:"🍟🥤 Menu +3 €"!important}
+html.pos64.bpcp body #newTab #cart .cartrow .qty{display:flex;align-items:center;gap:2px;background:#f4ede1!important;border-radius:99px!important;padding:4px!important}
+html.pos64.bpcp body #newTab #cart .cartrow .qty button{width:44px!important;height:44px!important;min-width:0!important;min-height:0!important;font-size:22px!important;border-radius:50%!important;background:#fff!important;box-shadow:0 2px 6px #1018281f!important}
+html.pos64.bpcp body #newTab #cart .cartrow .qty strong{min-width:28px;text-align:center;font-size:20px!important}
+/* toast Annulla */
+#bpcpUndo{position:fixed;left:12px;right:12px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:100001;display:none;align-items:center;justify-content:space-between;gap:12px;max-width:520px;margin-inline:auto;padding:12px 14px 12px 18px;border-radius:16px;background:#1d1209;color:#fff;font:700 15px system-ui,sans-serif;box-shadow:0 10px 30px #0006}
+#bpcpUndo.on{display:flex}
+#bpcpUndo span{min-width:0}
+#bpcpUndo button{flex:0 0 auto;white-space:nowrap;min-height:40px;padding:0 18px;border-radius:12px;border:0;background:#ffb020;color:#1d1209;font-weight:900;font-size:15px}
+html.pos64.bpcp body #newTab #cart .cartrow .cart-mod-btn{height:30px!important}
+html.pos64.bpcp body #newTab #cart .cartrow .cart-mod-btn::after{font-size:12px!important}
+@media (orientation:landscape) and (max-height:560px){
+ html.pos64.bpcp body #newTab #cart .cartrow{padding:7px 8px 6px 11px!important;margin-bottom:6px!important;gap:4px 8px!important;border-radius:14px!important}
+ html.pos64.bpcp body #newTab #cart .cartrow>div:first-child>strong:first-child{font-size:15px!important}
+ html.pos64.bpcp body #newTab #cart .cartrow .qty button{width:36px!important;height:36px!important;font-size:19px!important}
+ html.pos64.bpcp body #newTab #cart .cartrow .cart-mods{margin-top:3px!important}
+ html.pos64.bpcp body #newTab #cart .cartrow .cart-mod-btn{height:26px!important;padding:0 9px!important}
+ html.pos64.bpcp body #newTab #cart .cartrow .muted{margin:1px 0 2px!important}
+}
+html.pos64.bpcp.bpcp-vou body #p64Foot,html.pos64.bpcp.bpcp-paid body #p64Foot{z-index:100000!important;background:transparent!important;border-top:0!important}
+html.pos64.bpcp.bpcp-vou body #p64Foot>:not(#bpCartVou),html.pos64.bpcp.bpcp-paid body #p64Foot>:not(#bpCartPaid){visibility:hidden}
+/* b38.137 · scorrimento: la lista articoli scorre da sola, testa e piede restano fermi */
+html.pos64.bpcp.p64-ticket body #newTab>.grid>section.panel:nth-child(2){display:flex!important;flex-direction:column!important;overflow:hidden!important}
+@media (orientation:landscape) and (max-height:560px){
+ html.pos64.bpcp body #newTab>.grid>section.panel:nth-child(2){display:flex!important;flex-direction:column!important;overflow:hidden!important}
+}
+html.pos64.bpcp.p64-ticket body #newTab>.grid>section.panel:nth-child(2)>#p64Head,
+html.pos64.bpcp.p64-ticket body #newTab>.grid>section.panel:nth-child(2)>#p64Foot{flex:0 0 auto!important;position:relative!important;bottom:auto!important}
+html.pos64.bpcp.p64-ticket body #newTab>.grid>section.panel:nth-child(2)>#p64Mid{flex:1 1 0!important;min-height:0!important;height:auto!important;display:block!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+@media (orientation:landscape) and (max-height:560px){
+ html.pos64.bpcp body #newTab>.grid>section.panel:nth-child(2)>#p64Head,
+ html.pos64.bpcp body #newTab>.grid>section.panel:nth-child(2)>#p64Foot{flex:0 0 auto!important;position:relative!important;bottom:auto!important}
+ html.pos64.bpcp body #newTab>.grid>section.panel:nth-child(2)>#p64Mid{flex:1 1 0!important;min-height:0!important;height:auto!important;display:block!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+}
+html.pos64.bpcp body #p64Mid>#bpAccCart{height:auto!important;max-height:none!important;overflow:visible!important}
+html.pos64.bpcp body #newTab #cart{padding-bottom:14px}
+/* ===== personalizzazione ===== */
+html.pos64.bpcp.bpcp-compact body #newTab #cart .cartrow{padding:7px 10px 6px 12px!important;margin-bottom:6px!important;border-radius:14px!important;gap:3px 8px!important}
+html.pos64.bpcp.bpcp-compact body #newTab #cart .cartrow .qty button{width:36px!important;height:36px!important;font-size:19px!important}
+html.pos64.bpcp.bpcp-compact body #newTab #cart .cartrow .cart-mods{margin-top:3px!important}
+html.pos64.bpcp.bpcp-compact body #newTab #cart .cartrow .cart-mod-btn{height:26px!important;padding:0 9px!important}
+html.pos64.bpcp.bpcp-compact body #newTab #cart .cartrow .muted{margin:1px 0 2px!important}
+html.pos64.bpcp.bpcp-fs-s body #newTab #cart .cartrow>div:first-child>strong:first-child{font-size:15px!important}
+html.pos64.bpcp.bpcp-fs-l body #newTab #cart .cartrow>div:first-child>strong:first-child{font-size:20px!important}
+html.pos64.bpcp.bpcp-fs-l body #newTab #cart .cartrow .muted,html.pos64.bpcp.bpcp-fs-l body #newTab #cart .cartrow .muted strong{font-size:15px!important}
+html.pos64.bpcp.bpcp-fs-s body #newTab #cart .cartrow .muted,html.pos64.bpcp.bpcp-fs-s body #newTab #cart .cartrow .muted strong{font-size:11.5px!important}
+html.pos64.bpcp.bpcp-no-menu body #newTab #cart .cartrow .cart-mod-btn.b62menu{display:none!important}
+html.pos64.bpcp.bpcp-no-size body #newTab #cart .cartrow>div:first-child>.pill:first-of-type{display:none!important}
+html.pos64.bpcp.bpcp-no-unit body #newTab #cart .cartrow .muted{font-size:0!important}
+html.pos64.bpcp.bpcp-no-unit body #newTab #cart .cartrow .muted strong{font-size:14px!important}
+.bpcp-x{display:none}
+html.pos64.bpcp.bpcp-del-btn body #newTab #cart .cartrow .bpcp-x{display:flex!important;position:absolute;top:-9px;right:-5px;width:28px;height:28px;box-shadow:0 2px 6px #0003;min-width:0!important;min-height:0!important;padding:0!important;align-items:center;justify-content:center;border-radius:50%;border:0;background:#fee4e2;color:#b42318;font-size:14px;font-weight:900;z-index:2}
+html.pos64.bpcp.bpcp-del-btn body #newTab #cart .cartrow::before{display:none}
+html.pos64.bpcp body #p64Bar #bpcpGear{border-style:dashed!important}
+/* foglio impostazioni */
+#bpcpSet{position:fixed;inset:0;z-index:100002;background:#10182880;display:flex;align-items:flex-end;justify-content:center}
+#bpcpSet .sh{width:100%;max-width:560px;max-height:86vh;display:flex;flex-direction:column;background:#fffdf8;border-radius:24px 24px 0 0;box-shadow:0 -12px 50px #0006;color:#1d1209;font-family:system-ui,-apple-system,Roboto,sans-serif}
+#bpcpSet .hd{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 10px;font-size:18px}
+#bpcpSet .fine{min-height:42px;padding:0 18px;border-radius:14px;border:0;background:#16794b;color:#fff;font-weight:900;font-size:15px}
+#bpcpSet .sc{overflow-y:auto;padding:0 16px calc(18px + env(safe-area-inset-bottom,0px))}
+#bpcpSet .lb{font-weight:800;font-size:13px;color:#7a5b3a;margin:16px 2px 8px;text-transform:uppercase;letter-spacing:.4px}
+#bpcpSet .sg{display:flex;gap:6px;background:#f4ede1;border-radius:14px;padding:4px}
+#bpcpSet .sg button{flex:1;min-height:44px;border:0;border-radius:11px;background:transparent;font-weight:800;font-size:14px;color:#5a3a1a}
+#bpcpSet .sg button.on{background:#fff;box-shadow:0 2px 8px #0002;color:#16794b}
+#bpcpSet .tg{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 4px;border-bottom:1px solid #eee3d2;font-weight:700;font-size:15px}
+#bpcpSet .tg input{position:absolute;opacity:0;pointer-events:none}
+#bpcpSet .tg i{flex:0 0 auto;width:50px;height:30px;border-radius:99px;background:#d8cfc0;position:relative;transition:background .15s}
+#bpcpSet .tg i::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0004;transition:transform .15s}
+#bpcpSet .tg input:checked+i{background:#16a34a}
+#bpcpSet .tg input:checked+i::after{transform:translateX(20px)}
+#bpcpSet .cr{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #eee3d2}
+#bpcpSet .cr label{flex:1;display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px}
+#bpcpSet .cr input{width:22px;height:22px;accent-color:#16a34a}
+#bpcpSet .cr button{display:flex!important;align-items:center;justify-content:center;width:42px;height:42px;min-height:0!important;padding:0!important;border-radius:12px;border:1.5px solid #e4d6c0;background:#fff!important;color:#1d1209!important;font-size:20px!important;line-height:1;font-weight:900}
+#bpcpSet .cr button:disabled{opacity:.3}
+#bpcpSet .rs{margin-top:16px;width:100%;min-height:46px;border-radius:14px;border:1.5px solid #e4d6c0;background:#fff;font-weight:800;font-size:14px;color:#7a5b3a}
+/* b38.138 · piede chiaro: pulsanti contrastati, separazione netta, e in orizzontale il pannello entra nello schermo */
+html.pos64.bpcp body #p64Foot{background:#fffdf8!important;border-top:1px solid #0002!important;box-shadow:0 -10px 22px -12px #1d120966;padding:8px 0 calc(5px + env(safe-area-inset-bottom,0px))!important}
+html.pos64.bpcp body #p64Foot .actions>#saveOrder{background:linear-gradient(180deg,#16a34a,#0f7a37)!important;color:#fff!important;font-size:18px!important;font-weight:900!important;text-shadow:0 1px 2px #0004;box-shadow:0 8px 16px -8px #0f7a37cc!important;border:0!important}
+html.pos64.bpcp body #p64Foot .actions>#savePrintOrderBtn{background:linear-gradient(180deg,#2b2118,#1d1209)!important;color:#fff!important;font-size:13px!important;border:0!important;box-shadow:0 8px 16px -10px #1d1209cc!important}
+html.pos64.bpcp body #p64Foot .actions>button.secondary:last-child{background:#fde7e4!important;border:1.5px solid #f3b4ad!important;color:#b42318!important}
+@media (orientation:landscape) and (max-height:560px){
+ html.pos64.bpcp body #newTab>.grid>section.panel:nth-child(2){z-index:6}
+ html.pos64.bpcp body #p64Bar{flex-wrap:wrap!important;overflow:visible!important}
+ html.pos64.bpcp body #p64Bar>button{height:30px!important;padding:0 9px!important}
+ html.pos64.bpcp body #p64Bar>button span{font-size:14px!important}
+}
+/* orizzontale: tutto più basso per dare spazio agli articoli */
+@media (orientation:landscape) and (max-height:560px){
+ html.pos64.bpcp body #p64Head #bpPlanBtn{height:28px!important}
+ html.pos64.bpcp body #p64Head>.topline .btn-sm{height:28px!important;width:38px!important;font-size:15px!important}
+ html.pos64.bpcp body #newTab #bpOrder .bpo-seg button{height:30px!important;font-size:12px!important}
+ html.pos64.bpcp body #bpOrder{gap:4px!important}
+ html.pos64.bpcp body #p64Bar>button{height:28px!important}
+ html.pos64.bpcp body #p64Foot #bpRestoStrip{display:none!important}
+ html.pos64.bpcp body #p64Foot{gap:4px!important;padding:5px 0 calc(3px + env(safe-area-inset-bottom,0px))!important}
+ html.pos64.bpcp body #p64Foot .total{padding:4px 14px!important}
+ html.pos64.bpcp body #p64Foot .total #total{font-size:22px!important}
+ html.pos64.bpcp body #p64Foot .actions>button{min-height:42px!important;height:42px!important}
+ html.pos64.bpcp body #p64Foot .actions>#saveOrder{font-size:16px!important}
+}
+
+/* b38.139 · tutta l'area: dal bordo sotto la barra rossa fino in fondo (telefono e tablet in orizzontale), con safe-area iPhone */
+@media (orientation:landscape){
+ html.pos64.bpcp body #newTab>.grid>section.panel:nth-child(2){display:flex!important;flex-direction:column!important;overflow:hidden!important;height:calc(var(--bpcp-h,100%) - env(safe-area-inset-bottom,0px) / var(--bpcp-z,1))!important;max-height:calc(var(--bpcp-h,100vh) - env(safe-area-inset-bottom,0px) / var(--bpcp-z,1))!important;margin-top:calc(-1 * var(--bpcp-up,0px))!important}
+ html.pos64.bpcp body #newTab>.grid>section.panel:nth-child(2)>#p64Head,
+ html.pos64.bpcp body #newTab>.grid>section.panel:nth-child(2)>#p64Foot{flex:0 0 auto!important;position:relative!important;bottom:auto!important}
+ html.pos64.bpcp body #newTab>.grid>section.panel:nth-child(2)>#p64Mid{flex:1 1 0!important;min-height:0!important;height:auto!important;display:block!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+ html.pos64.bpcp body #p64Bar{flex-wrap:wrap!important;overflow:visible!important}
+}
+/* ===== raggruppa per categoria ===== */
+html.pos64.bpcp body #newTab #cart .cartrow.bpcp-hide{display:none!important}
+html.pos64.bpcp body #newTab #cart .bpcp-gh{display:flex!important;align-items:center;gap:8px;width:100%;min-height:38px!important;height:38px;margin:6px 0 8px!important;padding:0 12px!important;border:0!important;border-radius:12px!important;background:linear-gradient(90deg,#fff1d6,#fff8ea)!important;color:#7a4a10!important;text-align:left;font-size:13px;box-shadow:inset 0 0 0 1.5px #f0dcb4}
+html.pos64.bpcp body #newTab #cart .bpcp-gh .ch{width:14px;color:#b54708;font-size:13px}
+html.pos64.bpcp body #newTab #cart .bpcp-gh b{flex:1;font-size:14px;font-weight:900;text-transform:uppercase;letter-spacing:.4px}
+html.pos64.bpcp body #newTab #cart .bpcp-gh em{font-style:normal;background:#b54708;color:#fff;border-radius:99px;min-width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;padding:0 7px}
+html.pos64.bpcp body #newTab #cart .bpcp-gh i{font-style:normal;font-weight:900;color:#16794b;font-size:14px}
+html.pos64.bpcp body #newTab #cart .bpcp-gh.off{opacity:.8}
+/* ===== ripeti ordine ===== */
+#bpcpRep{position:fixed;inset:0;z-index:100002;background:#10182880;display:flex;align-items:flex-end;justify-content:center}
+#bpcpRep .sh{width:100%;max-width:560px;max-height:82vh;display:flex;flex-direction:column;background:#fffdf8;border-radius:24px 24px 0 0;box-shadow:0 -12px 50px #0006;color:#1d1209;font-family:system-ui,-apple-system,Roboto,sans-serif}
+#bpcpRep .hd{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 10px;font-size:18px}
+#bpcpRep .fine{min-height:42px;padding:0 18px;border-radius:14px;border:0;background:#1d1209;color:#fff;font-weight:900;font-size:15px}
+#bpcpRep .sc{overflow-y:auto;padding:0 14px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px}
+#bpcpRep .rr{display:grid;grid-template-columns:1fr auto;gap:2px 10px;text-align:left;min-height:0!important;padding:12px 14px!important;border-radius:16px!important;border:1.5px solid #eadfce!important;background:#fff!important;color:#1d1209!important}
+#bpcpRep .rr b{font-size:15px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bpcpRep .rr i{font-style:normal;font-weight:900;color:#16794b;font-size:15px}
+#bpcpRep .rr span{grid-column:1/-1;font-size:13px;color:#6b5f52;line-height:1.35}
+#bpcpRep .em{padding:24px;text-align:center;color:#6b5f52;font-weight:700}

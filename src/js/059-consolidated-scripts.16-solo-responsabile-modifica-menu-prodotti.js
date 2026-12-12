@@ -134,7 +134,7 @@
  var b=document.createElement('button');b.type='button';b.id='bpThemeBtn';b.className='secondary bp-theme-btn';b.onclick=function(){window.toggleDarkMode();};w.appendChild(b);
  syncBtns(document.body.classList.contains('dark-mode'));
  }
- mount();
+ mount(); document.addEventListener('DOMContentLoaded', function(){ try{ mount(); }catch(e){} }); /* b38.156 */
  var on0=false;try{on0=localStorage.getItem('bp_dark_mode')==='1';}catch(e){}
  if(on0)apply(true,false);else syncBtns(false);
  window.addEventListener('load',function(){if(document.body.classList.contains('dark-mode'))buildSheets();});
@@ -181,7 +181,11 @@
  });
  var moreBtn = '<button type="button" class="bpn-more' + (secActive ? ' on' : '') + '" data-more="1" title="Altro"><span class="i">☰</span><span class="l">Altro</span></button>';
  var sig = main + moreBtn + secCount + sheet;
- if(sig === navSig) return; navSig = sig;
+ if(sig === navSig) return;
+ try{ if(navSig){ var __p=navSig, __q=sig, __x=0; while(__x<__p.length && __p.charCodeAt(__x)===__q.charCodeAt(__x)) __x++;
+  var __t=function(t){ return t.slice(Math.max(0,__x-30),__x+50).replace(/<span class="i">.*?<\/span>/g,'').replace(/<[^>]+>/g,'|').replace(/\|+/g,'|'); };
+  window.__bpNavWhy='nav@'+Math.round(performance.now())+' '+__t(__p)+' → '+__t(__q); } }catch(e){}
+ navSig = sig;
  nav.classList.toggle('nosec', !secCount);
  nav.innerHTML = main + moreBtn;
  more.innerHTML = '<div class="sheet">' + sheet + '</div>';
@@ -198,6 +202,7 @@
  if(typeof bpAddTabLayer === 'function') bpAddTabLayer(20, function(name, next){ var r = next(name); safe(syncNav); try{ window.scrollTo({top: 0}); }catch(e){} return r; });
  else console.error('[bp] bpAddTabLayer mancante: barra nav (syncNav) non attiva');
  bpEvery(function(){ safe(syncNav); }, 600);
+ try{ if(localStorage.getItem('bp_nav_obs')!=='0'){ var __ap=document.getElementById('app'); if(__ap){ new MutationObserver(function(){ safe(syncNav); }).observe(__ap,{attributes:true,attributeFilter:['class']}); } document.addEventListener('DOMContentLoaded',function(){ safe(syncNav); }); var __tb=document.querySelector('.tabs'); if(__tb){ new MutationObserver(function(){ safe(syncNav); }).observe(__tb,{childList:true,subtree:true,attributes:true,attributeFilter:['class']}); } } }catch(e){} /* b38.157: الشريط السفلي يظهر مع #app مش بعده بدورة المؤقت · b38.158: وكمان لما تتضاف/تتخبّى تابات (Piano وChiamate) */
 
  /* ---------- 2) TITOLI E PULSANTI A ICONE ---------- */
  function retitle(){
@@ -230,6 +235,15 @@
  function topList(){
  var m = menu(), by = {}, out = [], seen = {}, freq = {};
  m.forEach(function(p){ by[p.name.toLowerCase().trim()] = p; });
+ /* b38.160: لو أصناف الأوردرات لسه ما وصلتش، نستخدم آخر ترتيب «Top» محفوظ بدل ما الشبكة تتبدّل لما توصل */
+ var __tc = false; try{ __tc = localStorage.getItem('bp_top_cache') !== '0'; }catch(e){}
+ try{
+  if(__tc && !(typeof itemsByOrder !== 'undefined' && itemsByOrder && itemsByOrder.size > 0)){
+   var __ids = JSON.parse(localStorage.getItem('bp_top_ids') || '[]'), __by = {}; m.forEach(function(p){ __by[String(p.id)] = p; });
+   var __c = []; (Array.isArray(__ids) ? __ids : []).forEach(function(id){ if(__by[String(id)] && __c.indexOf(__by[String(id)]) < 0) __c.push(__by[String(id)]); });
+   if(__c.length >= 6) return __c.slice(0, 30);
+  }
+ }catch(e){}
  try{
   var os = (orders || []).slice().sort(function(a, b){ return new Date(b.created_at) - new Date(a.created_at); });
   for(var i = 0; i < os.length && out.length < 30; i++){
@@ -242,6 +256,7 @@
   }
  }catch(e){}
  if(out.length < 30) m.filter(function(p){ return !seen[p.id]; }).sort(function(a, b){ return (freq[b.name.toLowerCase()] || 0) - (freq[a.name.toLowerCase()] || 0); }).slice(0, 30 - out.length).forEach(function(p){ out.push(p); });
+ try{ if(__tc && typeof itemsByOrder !== 'undefined' && itemsByOrder && itemsByOrder.size > 0 && out.length >= 6) localStorage.setItem('bp_top_ids', JSON.stringify(out.map(function(p){ return p.id; }))); }catch(e){}
  return out;
  }
  function bpPrepRow(p){ try{ var a = (window.bpPreFo ? bpPreFo.badge(p) : '') + (window.bpPB ? bpPB.badge(p) : ''); return a ? '<div class="bp-prep' + (a.split('<span class="pp-t">').length > 2 ? ' two' : '') + '">' + a + '</div>' : ''; }catch(e){ return ''; } }
@@ -249,9 +264,12 @@
   var __h = tile0(p); if(!bpmMenuIntent(p)) return __h;
   return __h.split('<b>' + esc(p.name) + '</b>').join('<b>🍟🥤 Menu ' + esc(p.name) + '</b>').split('<i>' + euro(p.price_normal) + '</i>').join('<i>' + euro(Number(p.price_normal) + 3) + '</i>');
  }
+ function bpBgPre(p){ try{ return window.bpTileBg ? window.bpTileBg(p) : ''; }catch(e){ return ''; } }
+ function bpCcAttr(c){ try{ if(localStorage.getItem('bp_cc_inline')==='0') return ''; var v=window.bpCatColor&&window.bpCatColor(c); return v?' style="--cc:'+v+'"':''; }catch(e){ return ''; } }
  function tile0(p){
  var n = qtyInCart(p), maxi = p.price_maxi != null && Number(p.price_maxi) > 0, id = String(p.id);
- return '<div class="bpm-tile' + (n ? ' has' : '') + (M.pop === id ? ' pop' : '') + '" data-id="' + esc(id) + '" data-cat="' + esc(p.category || 'Menu') + '" title="' + esc(parseIngredients(p.description).join(', ')) + '">' +
+ return '<div class="bpm-tile' + (window.bpTileBg && localStorage.getItem('bp_bg_inline') !== '0' ? ' pa' : '') + (n ? ' has' : '') + (M.pop === id ? ' pop' : '') + '" data-id="' + esc(id) + '" data-cat="' + esc(p.category || 'Menu') + '"' + bpCcAttr(p.category || 'Menu') + ' title="' + esc(parseIngredients(p.description).join(', ')) + '">' +
+ bpBgPre(p) +
  (n ? '<span class="bpm-n">' + n + '</span>' : '') +
  '<span class="bpm-grip" title="Trascina · اسحب">⠿</span>' +
  '<button type="button" class="bpm-main" data-a="Normale"><b>' + esc(p.name) + '</b><small class="bpm-desc">' + esc(parseIngredients(p.description).join(' · ')) + '</small><i>' + euro(p.price_normal) + '</i></button>' +
@@ -311,7 +329,32 @@
  else list = all.filter(function(p){ return (p.category || 'Menu') === M.cat; });
  if(!M.q) list = applyOrder(list, M.cat);
  var g = $('#bpmGrid'), st = g.scrollTop;
- g.innerHTML = list.length ? list.map(tile).join('') : '<div class="bpm-empty">🔎</div>';
+ var __gh = list.length ? list.map(tile).join('') : '<div class="bpm-empty">🔎</div>';
+ /* b38.157: نفس الـHTML بالظبط = ما نبدّلش البلاطات (كان بيتبنى 4 مرات أول ما التطبيق يفتح) */
+ /* b38.164: لو الفرق في روابط الصور بس (صورة مرفوعة اتحمّلت من IndexedDB) نحدّث src في مكانه من غير ما نبدّل البلاطات */
+ if(g.__bpH && g.firstChild && g.__bpH !== __gh && localStorage.getItem('bp_grid_same') !== '0' && localStorage.getItem('bp_src_inplace') !== '0'){
+  try{
+   var __ns = function(h){ return h.replace(/ src="[^"]*"/g, ' src=""'); };
+   if(__ns(g.__bpH) === __ns(__gh)){
+    var __im = g.querySelectorAll('.bpm-bg img.f'), __rs = [], __m, __re = /<img class="f"[^>]* src="([^"]*)"/g;
+    while((__m = __re.exec(__gh))) __rs.push(__m[1]);
+    if(__im.length === __rs.length && __rs.join('').indexOf('&') < 0){
+     for(var __j = 0; __j < __im.length; __j++){ if(__im[__j].getAttribute('src') !== __rs[__j]) __im[__j].setAttribute('src', __rs[__j]); }
+     g.__bpH = __gh; window.__bpGridWhy = 'grid@' + Math.round(performance.now()) + ' src-inplace'; g.scrollTop = st; M.pop = null; $('#bpmX').classList.toggle('hidden', !M.q); M.sig = sigNow(); return;
+    }
+   }
+  }catch(e){}
+ }
+ if(!(g.__bpH === __gh && g.firstChild && localStorage.getItem('bp_grid_same') !== '0')){
+ try{ if(g.__bpH){ /* b38.159: تشخيص: ليه الشبكة اتبنت تاني؟ (بيظهر في ?curtainlog) */
+ var __r=/data-id="([^"]*)"/g, __o=g.__bpH.match(__r)||[], __n=__gh.match(__r)||[], __sa=String(M.sig).split('|'), __sb=sigNow().split('|'), __w='', __i;
+ for(__i=0;__i<5;__i++){ if(__sa[__i]!==__sb[__i]) __w+='maocq'.charAt(__i); }
+ var __k = __o.length!==__n.length ? 'count '+__o.length+'>'+__n.length : (__o.join()===__n.join() ? 'content' : 'order');
+ window.__bpGridWhy='grid@'+Math.round(performance.now())+' '+__k+' sig:'+(__w||'-');
+ if(__k==='content'){ var __a=g.__bpH, __b=__gh, __x=0; while(__x<__a.length && __a.charCodeAt(__x)===__b.charCodeAt(__x)) __x++;
+  var __s=function(t){ return t.slice(Math.max(0,__x-12),__x+26).replace(/[\n\r]/g,' '); };
+  window.__bpGridWhy2='Δ '+__s(__a)+' → '+__s(__b); } } }catch(e){}
+ g.innerHTML = __gh; g.__bpH = __gh; }
  g.scrollTop = st; M.pop = null;
  $('#bpmX').classList.toggle('hidden', !M.q);
  M.sig = sigNow();
@@ -350,7 +393,8 @@
  var P = null, D = null;
  function zEff(){ try{ return (window.bpZoom && window.bpZoom.supported) ? window.bpZoom.get() : 1; }catch(e){ return 1; } }
  function cancelPending(){ if(P && P.wait) clearTimeout(P.wait); P = null; }
- function unbind(){ document.removeEventListener('pointermove', onMove, true); document.removeEventListener('pointerup', onUp, true); document.removeEventListener('pointercancel', onUp, true); }
+ var TM = null; function stopTouch(e){ if(D && e.cancelable) e.preventDefault(); }
+ function unbind(){ if(TM){ TM.removeEventListener('touchmove', stopTouch); TM = null; } document.removeEventListener('pointermove', onMove, true); document.removeEventListener('pointerup', onUp, true); document.removeEventListener('pointercancel', onUp, true); }
  function dragStart(p){
  var g = $('#bpmGrid'); if(!g || !p.t.isConnected) return;
  if(!bpIsMgr()) return;
@@ -417,6 +461,7 @@
  P = {t: t, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, touch: touch, wait: null};
  unbind();
  document.addEventListener('pointermove', onMove, true); document.addEventListener('pointerup', onUp, true); document.addEventListener('pointercancel', onUp, true);
+ if(touch){ TM = t; TM.addEventListener('touchmove', stopTouch, {passive: false}); }
  if(grip){ e.preventDefault(); begin(); }
  else if(M.edit && !touch){ /* il mouse parte dopo 5px di movimento */ }
  else P.wait = setTimeout(begin, M.edit ? 200 : 550);
@@ -433,7 +478,7 @@
  function initSortUI(){
  var g = $('#bpmGrid'); if(!g || g.__bpSort) return; g.__bpSort = 1;
  g.addEventListener('pointerdown', onDown);
- g.addEventListener('touchmove', function(e){ if(D && e.cancelable) e.preventDefault(); }, {passive: false});
+ /* b38.106: niente touchmove bloccante sulla griglia: solo sulla piastrella, in modalita' riordino (onDown) */
  g.addEventListener('contextmenu', function(e){ if(M.edit || P || D) e.preventDefault(); });
  var sb = $('#bpmSort'); if(sb) sb.onclick = function(){ if(!bpIsMgr()) return; setEdit(!M.edit); vib(); };
  var dn = $('#bpmSortDone'); if(dn) dn.onclick = function(){ setEdit(false); };
@@ -552,6 +597,7 @@
  initSortUI(); safe(padInit);
  renderMenu(); return true;
  }
+ window.__bpMenuRender = function(){ safe(function(){ if($('#bpMenu')) renderMenu(); }); }; /* b38.161: يتنادى لما لون/خلفية البلاطة يتعرّفوا */
  bpCartAfter(function(){  sched(); });
  bpEvery(function(){ safe(function(){ if(!$('#bpMenu')) buildMenu(); else if(M.sig !== sigNow()) renderMenu(); }); }, 900);
  safe(buildMenu);

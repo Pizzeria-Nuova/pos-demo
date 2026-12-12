@@ -1,6 +1,36 @@
 /* Service worker dell'ordine online (order.html): pagina, config, foto e script restano sul telefono del cliente (anche offline).
- * v116: demo b38.92: nuovo nome cache.
- * v115: demo sync con il negozio b38.91: nuovo nome cache.
+ * v117: demo b38.164: nuovo nome cache.
+ * v151: b38.128 (allineamento versione).
+ * v150: b38.127 (allineamento versione).
+ * v149: b38.126 (allineamento versione).
+ * v148: b38.125 (allineamento versione).
+ * v147: b38.124 (rate.html: voto a 1 tocco da link ?r=, look colorato).
+ * v146: b38.123 (rate.html: segnalazione con foto; allineamento versione).
+ * v145: b38.122 (allineamento versione).
+ * v144: b38.121 (track.html: foto nel reclamo).
+ * v143: b38.120 (track.html: istruzioni per il cliente).
+ * v142: b38.119 (allineamento versione).
+ * v141: b38.118 (allineamento versione).
+ * v140: b38.117 (allineamento versione).
+ * v139: b38.116 (track.html / sw-track.js: squilli ripetuti).
+ * v138: b38.115 (track.html / sw-track.js: suona ad ogni Richiama).
+ * v137: insieme a b38.114: solo nuovo nome cache.
+ * v136: insieme a b38.113 (track.html: notifica push; config aggiornata).
+ * v135: insieme a b38.112 (track.html: suoneria «Avvisami»).
+ * v134: insieme a b38.111: solo nuovo nome cache.
+ * v133: insieme a b38.110: solo nuovo nome cache.
+ * v132: insieme a b38.109: solo nuovo nome cache.
+ * v131: insieme a b38.108: solo nuovo nome cache.
+ * v130: insieme a b38.107: solo nuovo nome cache.
+ * v129: insieme a b38.106: solo nuovo nome cache.
+ * v128: insieme a b38.105: solo nuovo nome cache.
+ * v127: insieme a b38.104: solo nuovo nome cache.
+ * v126: insieme a b38.103: solo nuovo nome cache.
+ * v125: insieme a b38.102: solo nuovo nome cache.
+ * v124: insieme a b38.101: solo nuovo nome cache.
+ * v123: insieme a b38.100: solo nuovo nome cache.
+ * v122: insieme a b38.99: solo nuovo nome cache.
+ * v115: insieme a b38.92: solo nuovo nome cache.
  * v114: insieme a b38.91: solo nuovo nome cache.
  * v113: insieme a b38.90: solo nuovo nome cache.
  * v112: insieme a b38.89: solo nuovo nome cache.
@@ -42,7 +72,7 @@
  * v15: registrato solo per order.html (scope ./order.html) così non prende il posto di sw.js della cassa;
  *      config/ in cache (template.config.js, tenant.js, brand/logo.png, brand/favicon.png);
  *      rete lenta: pagina e config con timeout e copia salvata; solo cache bp-order-* cancellate all'attivazione. */
-var V='bp-order-v116',
+var V='bp-order-v117',
     CDN='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2',
     SHELL=['order.html','img/foto-menu.js?v=b38.83','manifest-order.json',
            'config/template.config.js','config/tenant.js','config/brand/logo.png','config/brand/favicon.png',

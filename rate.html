@@ -4,25 +4,110 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
+<!-- b38.125: anteprima ricca in WhatsApp (un solo link, il cliente vede la scheda e non l'URL lungo). Per l'anteprima con immagine: aggiungi og:image con l'indirizzo assoluto di img/rate-card2.jpg (1200x630) del tuo locale -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="Com’è andata con il tuo ordine? 🍕⭐">
+<meta property="og:description" content="Tocca le stelle: bastano 3 secondi e per noi vale tantissimo 🧡">
+<meta name="twitter:card" content="summary_large_image">
 <title>Come è andata?</title>
 <script src="config/template.config.js" data-mode="public"></script>
 <script src="config/tenant.js"></script>
 <script>/* rete di sicurezza: se config/template.config.js manca la pagina non si rompe */window.TemplateConfig||(window.TemplateConfig={mode:'missing',get:function(p,f){return f},feature:function(){return true},fmt:function(t){return String(t==null?'':t)},brand:function(f){return f==null?'':f},bind:function(){},applyBranding:function(){},supabase:function(){console.warn('[config] template.config.js non caricato');var r={data:null,error:{message:'NO_BACKEND',code:'NO_BACKEND'}},s=new Proxy(function(){},{get:function(t,p){if(typeof p==='symbol')return undefined;if(p==='then')return function(a,b){return Promise.resolve(r).then(a,b)};return s},apply:function(){return s}});return s}});</script>
 <style>
-:root{--bg:#f6f4ef;--card:#fff;--ink:#1f2328;--mut:#6b7280;--line:#e5e7eb;--ok:#16794b;--st:#f5a524}
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1f2328;--mut:#6b7280;--line:#e5e7eb;--ok:#16794b;--st:#f5a524;--bad:#e8590c}
 @media(prefers-color-scheme:dark){:root{--bg:#16181b;--card:#202327;--ink:#f1f3f5;--mut:#9aa3ad;--line:#333840}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px 24px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:max(16px,env(safe-area-inset-top)) 16px 28px}
 .wrap{max-width:480px;margin:0 auto}.brand{text-align:center;font-weight:800;font-size:20px;margin:6px 0 16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;text-align:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 18px;text-align:center;box-shadow:0 6px 24px #0000000d;animation:rin .35s ease-out}
+@keyframes rin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 h1{font-size:22px;margin:0 0 6px}.mut{color:var(--mut);font-size:14px}
-.stars{display:flex;justify-content:center;gap:6px;margin:18px 0}
-.stars button{background:none;border:0;font-size:44px;line-height:1;color:var(--line);cursor:pointer;padding:2px}
+.face{font-size:68px;line-height:1;height:78px;margin:2px 0 4px}
+.face.pop{animation:pop .4s}
+@keyframes pop{0%{transform:scale(.55)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+.lbl{font-weight:800;min-height:24px;color:var(--st)}
+.stars{display:flex;justify-content:center;gap:4px;margin:10px 0 6px}
+.stars button{background:none;border:0;font-size:46px;line-height:1;color:var(--line);cursor:pointer;padding:2px 3px;transition:transform .12s,color .12s}
+.stars button:active{transform:scale(1.3)}
 .stars button.on{color:var(--st)}
 textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;margin-top:12px}
-.btn{display:block;width:100%;border:0;border-radius:12px;background:var(--ok);color:#fff;font-weight:800;font-size:16px;padding:14px;margin-top:12px;text-decoration:none;text-align:center}
+.btn{display:block;width:100%;border:0;border-radius:14px;background:var(--ok);color:#fff;font:800 16px inherit;font-family:inherit;padding:14px;margin-top:12px;text-decoration:none;text-align:center;cursor:pointer}
+.btn[disabled]{opacity:.55}
+.btn.warn{background:var(--bad)}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0 2px}
+.chips button{border:2px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:10px 14px;font:700 15px inherit;font-family:inherit;cursor:pointer}
+.chips button.on{border-color:var(--bad);background:var(--bad);color:#fff}
+.ph{display:flex;gap:8px;margin-top:12px}
+.ph label{flex:1;border:2px dashed #b9bfca;border-radius:14px;padding:13px 6px;font-weight:800;cursor:pointer}
+.pv{max-width:100%;max-height:230px;border-radius:14px;margin-top:10px}
+.err{color:#d92d20;font-size:14px;margin-top:8px}
+.tick{width:74px;height:74px;border-radius:50%;background:var(--ok);color:#fff;font-size:42px;line-height:74px;margin:0 auto 10px;animation:pop .45s}
+.lnk{background:none;border:0;color:var(--mut);text-decoration:underline;font:600 14px inherit;font-family:inherit;margin-top:14px;cursor:pointer}
+
+/* b38.124: look caldo e colorato, cambia umore col voto */
+body{background:linear-gradient(160deg,#fff1e6 0%,#ffe0d1 45%,#ffd1dc 100%) fixed;transition:background .6s}
+@media(prefers-color-scheme:dark){body{background:linear-gradient(160deg,#2a1a14,#3a1c1f 60%,#2a1626) fixed}}
+body.m5{background:linear-gradient(160deg,#fff3c4,#ffd6e0 55%,#ffb3c7) fixed}
+body.m4{background:linear-gradient(160deg,#e6f7d4,#fff3c4 60%,#ffe0b8) fixed}
+body.m2,body.m1{background:linear-gradient(160deg,#e3ecff,#efe4ff 60%,#ffe4ec) fixed}
+.brand{font-size:22px;color:#c8102e;text-shadow:0 2px 0 #fff8}
+.card{border:0;border-radius:26px;box-shadow:0 14px 40px #c8102e26;position:relative;overflow:hidden}
+.card:before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,#c8102e,#e8590c,#f5a524,#16794b)}
+h1{background:linear-gradient(90deg,#c8102e,#e8590c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stars button{font-size:50px;text-shadow:0 2px 0 #0000000f}
+.stars button.on{color:#f5a524;filter:drop-shadow(0 3px 6px #f5a52477)}
+.stars button:nth-child(1).on{color:#ef6a4a}.stars button:nth-child(2).on{color:#f08a3c}.stars button:nth-child(3).on{color:#f5a524}.stars button:nth-child(4).on{color:#9ccc3c}.stars button:nth-child(5).on{color:#2fb86a}
+.face{font-size:76px;filter:drop-shadow(0 6px 10px #0002)}
+.btn{background:linear-gradient(135deg,#16794b,#2fb86a);box-shadow:0 8px 18px #16794b44}
+.btn.warn{background:linear-gradient(135deg,#e8590c,#c8102e);box-shadow:0 8px 18px #c8102e44}
+.chips button.on{background:linear-gradient(135deg,#e8590c,#c8102e);border-color:transparent}
+.cf{position:fixed;top:-20px;font-size:26px;pointer-events:none;z-index:9;animation:cf 2.6s linear forwards}
+@keyframes cf{to{transform:translateY(110vh) rotate(540deg);opacity:.9}}
+
+/* b38.130: look premium */
+.bg{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.bg i{position:absolute;font-style:normal;opacity:.18;animation:fl 14s ease-in-out infinite}
+.bg i:nth-child(1){left:6%;top:12%;font-size:46px}.bg i:nth-child(2){left:82%;top:8%;font-size:34px;animation-delay:-3s}.bg i:nth-child(3){left:12%;top:70%;font-size:40px;animation-delay:-6s}.bg i:nth-child(4){left:86%;top:62%;font-size:44px;animation-delay:-9s}.bg i:nth-child(5){left:48%;top:90%;font-size:34px;animation-delay:-4s}.bg i:nth-child(6){left:70%;top:36%;font-size:30px;animation-delay:-7s}.bg i:nth-child(7){left:24%;top:40%;font-size:28px;animation-delay:-11s}
+@keyframes fl{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-26px) rotate(10deg)}}
+.wrap{position:relative;z-index:1}
+.brand{display:flex;align-items:center;justify-content:center;gap:10px;margin:4px 0 16px}
+.brand .lg{width:44px;height:44px;border-radius:13px;box-shadow:0 6px 16px #c8102e44;border:2px solid #fff}
+.card{background:#ffffffeb;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);padding:26px 16px 22px}
+@media(prefers-color-scheme:dark){.card{background:#202327ee}}
+.hero{position:relative;width:128px;height:128px;margin:-2px auto 6px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#ffe8c9 60%,#ffd1a1);box-shadow:0 12px 30px #e8590c44,inset 0 -6px 12px #e8590c22;display:flex;align-items:center;justify-content:center}
+.hero:after{content:"";position:absolute;inset:-8px;border-radius:50%;border:3px dashed #e8590c55;animation:sp 18s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.hero .face{font-size:74px;height:auto;margin:0;animation:bob 2.6s ease-in-out infinite}
+.hero .face.pop{animation:pop .45s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+.faces{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:16px 0 6px}
+.faces button{border:2px solid transparent;background:#f4f1ec;border-radius:18px;padding:10px 0 7px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:inherit;color:inherit;transition:transform .15s,background .2s,box-shadow .2s,opacity .2s;-webkit-tap-highlight-color:transparent}
+@media(prefers-color-scheme:dark){.faces button{background:#2c3035}}
+.faces .fe{font-size:34px;line-height:1;transition:transform .2s;filter:grayscale(.55) opacity(.85)}
+.faces .fl{font-size:11px;font-weight:800;color:var(--mut)}
+.faces button:active{transform:scale(.92)}
+.faces button.on{background:linear-gradient(160deg,#fff7d6,#ffe0a3);border-color:#f5a524;box-shadow:0 8px 18px #f5a52466;transform:translateY(-4px) scale(1.07)}
+.faces button.on .fe{transform:scale(1.25);filter:none}
+.faces button.on .fl{color:#c8102e}
+.faces.sel button:not(.on){opacity:.45}
+.faces button:nth-child(1).on{background:linear-gradient(160deg,#ffe3dc,#ffc4b4);border-color:#ef6a4a}
+.faces button:nth-child(2).on{background:linear-gradient(160deg,#ffe9d6,#ffd2ac);border-color:#f08a3c}
+.faces button:nth-child(5).on{background:linear-gradient(160deg,#ffe0ec,#ffb9d1);border-color:#ec4899}
+.lbl{font-size:20px;min-height:30px;margin-top:8px;color:#c8102e}
+.sec{margin-top:18px;padding-top:16px;border-top:1px dashed var(--line)}
+.sec h2{font-size:16px;margin:0 0 4px}
+.tags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+.tags button{border:2px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:9px 14px;font:800 14px inherit;font-family:inherit;cursor:pointer;transition:all .15s}
+.tags button.on{background:linear-gradient(135deg,#f5a524,#e8590c);border-color:transparent;color:#fff;transform:scale(1.05);box-shadow:0 6px 14px #e8590c44}
+.saved{height:18px;font-size:12px;color:var(--ok);font-weight:800;margin-top:6px}
+.btn.g{background:linear-gradient(135deg,#1a73e8,#4285f4);box-shadow:0 10px 22px #1a73e855;font-size:17px;padding:16px;position:relative;overflow:hidden}
+.btn.g:after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,#fff6,transparent);animation:sh 2.8s infinite}
+@keyframes sh{to{left:130%}}
+.pr{display:flex;justify-content:center;gap:4px;margin:0 0 6px;font-size:26px}
+.trust{margin-top:14px;font-size:12px;color:var(--mut)}
 </style>
 </head>
-<body><div class="wrap"><div class="brand">🍕 <span data-tpl="restaurant.name"></span></div><div class="card" id="c"><p class="mut">Caricamento…</p></div></div>
+<body><div class="wrap"><div class="bg" aria-hidden="true"><i>🍕</i><i>⭐</i><i>🍅</i><i>🧀</i><i>🌿</i><i>🍕</i><i>⭐</i></div><div class="brand"><img class="lg" src="config/brand/logo.png" alt="" onerror="this.remove()"><span data-tpl="restaurant.name"></span></div><div class="card" id="c"><p class="mut">Caricamento…</p></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2"></script>
 <script>
 /* connessione e dati del locale: config/template.config.js + config/tenant.js */
@@ -30,35 +115,125 @@ var TPL=window.TemplateConfig;
 var GOOGLE=String(TPL.get('restaurant.reviewUrl','')||'');
 var sb=TPL.supabase();
 TPL.applyBranding({title:'Come è andata?'});
-var token=new URLSearchParams(location.search).get('t')||'',c=document.getElementById('c'),rating=0,name='';
+var token=new URLSearchParams(location.search).get('t')||'',c=document.getElementById('c');
+var rating=0,name='',info=null,canPhoto=false,probed=false,pic=null,sel='',busy=false;
+var FACE=['😋','😞','😕','😐','😊','😍'],LBL=['','Pessimo','Così così','Ok','Buono','Fantastico!'];
+
+function mood(n){document.body.className=n?'m'+n:''}
+function confetti(){var e=['🍕','⭐','🎉','❤️','✨','🍅'];for(var i=0;i<22;i++){var d=document.createElement('span');d.className='cf';d.textContent=e[i%e.length];d.style.left=Math.random()*100+'vw';d.style.animationDelay=(Math.random()*.9)+'s';d.style.fontSize=(18+Math.random()*18)+'px';document.body.appendChild(d);setTimeout(function(x){x.remove()},4000,d)}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(x){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]})}
 /* link Google per tutti, qualunque sia il voto (regole Google: niente selezione delle recensioni) */
 function gLink(){return GOOGLE?'<a class="btn" style="background:#1a73e8" target="_blank" rel="noopener" href="'+esc(GOOGLE)+'">📍 Lascia una recensione su Google</a>':''}
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(x){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]})}
-function stars(){return '<div class="stars">'+[1,2,3,4,5].map(function(i){return '<button data-r="'+i+'" aria-label="'+i+' stelle">★</button>'}).join('')+'</div>'}
-async function init(){
-  if(!token){c.innerHTML='<p class="mut">Link non valido.</p>';return}
-  try{var r=await sb.rpc('get_order_tracking',{p_token:token}); if(r.error||!r.data){c.innerHTML='<p class="mut">Ordine non trovato. Controlla il link.</p>';return} name=r.data.first_name||'';}
-  catch(e){c.innerHTML='<p class="mut">Impossibile caricare. Riprova tra poco.</p>';return}
-  c.innerHTML='<h1>Com’è andata'+(name?', '+esc(name):'')+'?</h1><p class="mut">Tocca le stelle per votare il tuo ordine.</p>'+stars();
+function stars(){return '<div class="stars">'+[1,2,3,4,5].map(function(i){return '<button type="button" data-r="'+i+'" aria-label="'+i+' stelle">★</button>'}).join('')+'</div>'}
+function canReport(){return !!(info&&info.show&&info.can_send&&info.reasons&&info.reasons.length)}
+function reportBtn(txt){return canReport()?'<button type="button" class="lnk" data-a="report">'+txt+'</button>':''}
+
+/* segnalazioni: stesse funzioni della pagina di tracking (get_track_complaint / submit_track_complaint / cc-photo) */
+async function loadInfo(){
+  try{var r=await sb.rpc('get_track_complaint',{p_token:token}); if(!r.error&&r.data) info=r.data}catch(_){}
+  var h=document.getElementById('rp'); if(h&&!rating) h.innerHTML=reportBtn('⚠️ Hai un problema con l’ordine? Segnalalo, anche con una foto');
+}
+function probe(){ if(probed) return; probed=true;
+  try{ sb.functions.invoke('cc-photo',{body:{ping:true}}).then(function(r){ canPhoto=!!(r&&r.data&&r.data.ok); var p=document.getElementById('phBox'); if(canPhoto&&p) photoBox(); },function(){}); }catch(_){} }
+function shrink(file){ return new Promise(function(ok,ko){
+  var u=URL.createObjectURL(file), i=new Image();
+  i.onerror=function(){ URL.revokeObjectURL(u); ko(); };
+  i.onload=function(){ URL.revokeObjectURL(u);
+    var side=[1024,800,640], q=[0.75,0.6];
+    for(var a=0;a<side.length;a++){ var k=Math.min(1,side[a]/Math.max(i.width,i.height)), cv=document.createElement('canvas');
+      cv.width=Math.max(1,Math.round(i.width*k)); cv.height=Math.max(1,Math.round(i.height*k));
+      cv.getContext('2d').drawImage(i,0,0,cv.width,cv.height);
+      for(var b=0;b<q.length;b++){ var d=cv.toDataURL('image/webp',q[b]); if(d.indexOf('data:image/webp')!==0) d=cv.toDataURL('image/jpeg',q[b]);
+        if(d.length<200000) return ok(d); } }
+    ko(); };
+  i.src=u; }); }
+function photoBox(){
+  var p=document.getElementById('phBox'); if(!p||!canPhoto) return;
+  p.innerHTML='<div class="mut" style="margin-top:12px">📷 Aggiungi una foto (facoltativa)</div><div class="ph"><label>📸 Scatta<input type="file" accept="image/*" capture="environment" hidden></label><label>🖼️ Galleria<input type="file" accept="image/*" hidden></label></div><img class="pv" alt="" hidden>';
+  var im=p.querySelector('img'); if(pic){im.src=pic;im.hidden=false}
+  p.onchange=function(e){ var f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return; var m=document.getElementById('em'); m.textContent='Preparo la foto…';
+    shrink(f).then(function(x){ pic=x; im.src=x; im.hidden=false; m.textContent=''; },function(){ m.textContent='Foto non leggibile, prova un’altra.' }); };
+}
+
+/* schermate */
+var SHORT=['','Male','Così così','Ok','Bene','Top!'],FB=['','😞','😕','😐','😊','😍'];
+function faces(){return '<div class="faces" id="fcs">'+[1,2,3,4,5].map(function(i){return '<button type="button" data-r="'+i+'" aria-label="'+LBL[i]+'"><span class="fe">'+FB[i]+'</span><span class="fl">'+SHORT[i]+'</span></button>'}).join('')+'</div>'}
+function buzz(n){try{navigator.vibrate&&navigator.vibrate(n)}catch(_){}}
+function home(){
+  rating=0;
+  c.innerHTML='<div class="hero"><div class="face" id="fc">😋</div></div><h1>Com’è andata'+(name?', '+esc(name):'')+'?</h1><p class="mut">Scegli la faccia che ti somiglia: ci vogliono 3 secondi e per noi vale tantissimo 🧡</p>'+faces()+'<div class="lbl" id="lb">&nbsp;</div><div id="rp">'+reportBtn('⚠️ Hai un problema con l’ordine? Segnalalo, anche con una foto')+'</div><div class="trust">🔒 Il tuo voto arriva direttamente a noi</div>';
+}
+function paintStars(n){mood(n);var fs=document.getElementById('fcs');if(fs)fs.classList.toggle('sel',!!n);document.querySelectorAll('.faces button').forEach(function(b){b.classList.toggle('on',+b.getAttribute('data-r')===n)});
+  var f=document.getElementById('fc'),l=document.getElementById('lb'); if(f){f.textContent=FACE[n]||FACE[0];f.classList.remove('pop');void f.offsetWidth;f.classList.add('pop')} if(l) l.textContent=LBL[n]||''; if(n) buzz(n>=4?[18,40,18]:30)}
+var TAGS=[['🍕','Pizza'],['😊','Servizio'],['⚡','Velocità'],['📦','Confezione'],['💰','Prezzo'],['🔥','Ben calda']],picked={},tmr=0;
+function shareUrl(){return location.href.replace(/rate\.html.*$/,'order.html')}
+function tagSave(){clearTimeout(tmr);tmr=setTimeout(async function(){var k=Object.keys(picked).filter(function(x){return picked[x]});var m=document.getElementById('sv');try{await save(rating,k.length?'Piaciuto: '+k.join(', '):'');if(m)m.textContent=k.length?'✓ Grazie, segnato!':''}catch(_){}},500)}
+function thanks(){
+  var hi=rating>=4;
+  if(hi){ confetti(); buzz([30,60,30,60,90]); }
+  c.innerHTML='<div class="hero"><div class="face pop">'+(hi?'🥰':'🙏')+'</div></div><div class="pr">'+[1,2,3,4,5].map(function(i){return '<span style="color:'+(i<=rating?'#f5a524':'#d9d4cc')+'">★</span>'}).join('')+'</div><h1>Grazie di cuore! 🎉</h1><p class="mut">'+(hi?'Il tuo voto ci rende felici. Un’ultima cosa che per un piccolo locale vale oro:':'Grazie per la sincerità, ci aiuta a migliorare.')+'</p>'+
+   (GOOGLE?'<a class="btn g" target="_blank" rel="noopener" href="'+esc(GOOGLE)+'">⭐ Scrivi una recensione su Google</a><div class="mut" style="margin-top:6px;font-size:12px">Ci vuole un minuto, ma per noi cambia tutto.</div>':'')+
+   (hi?'<div class="sec"><h2>Cosa ti è piaciuto di più?</h2><div class="tags" id="tg">'+TAGS.map(function(t){return '<button type="button" data-tg="'+t[1]+'">'+t[0]+' '+t[1]+'</button>'}).join('')+'</div><div class="saved" id="sv"></div></div>':'')+
+   (hi&&navigator.share?'<button class="btn ghost" type="button" data-a="share">🎁 Fai conoscere il locale a un amico</button>':'')+
+   reportBtn('Qualcosa non va con l’ordine? Segnalalo');
+}
+function form(low){
+  sel=canReport()&&info.reasons.length===1?info.reasons[0].code:sel;
+  var chips=canReport()?'<div class="chips">'+info.reasons.map(function(r){return '<button type="button" data-ccr="'+esc(r.code)+'"'+(r.code===sel?' class="on"':'')+'>'+esc((r.emoji?r.emoji+' ':'')+r.label)+'</button>'}).join('')+'</div>':'';
+  c.innerHTML=(low?'<div class="face">😔</div><h1>Ci dispiace davvero 💛</h1><p class="mut">Raccontaci cosa non è andato: lo leggiamo noi, di persona, e rimediamo.</p>':'<div class="face">🆘</div><h1>Cosa è successo?</h1><p class="mut">Dillo prima a noi: rimediamo subito.</p>')+
+    chips+'<textarea id="t" rows="4" maxlength="'+(canReport()?300:500)+'" placeholder="'+(low?'Cosa possiamo migliorare?':'Dettagli (facoltativo)')+'"></textarea><div id="phBox"></div><div class="err" id="em"></div><button class="btn'+(low?'':' warn')+'" id="s" type="button">Invia</button>'+
+    (low?'':'<button class="btn ghost" type="button" data-a="back">Indietro</button>');
+  if(canReport()){probe();photoBox()}
+}
+function done(photoFail,sentComplaint){
+  c.innerHTML='<div class="tick">✓</div><h1>Grazie per avercelo detto 🙏</h1><p class="mut">Abbiamo ricevuto tutto e ti contatteremo presto, promesso.'+(photoFail?'<br>La foto non è partita: puoi mostrarcela al banco.':'')+'</p>'+gLink();
 }
 async function save(r,comment){
   var x=await sb.rpc('submit_feedback',{p_token:token,p_rating:r,p_comment:comment||''});
   if(x.error) throw x.error;
 }
+async function send(low){
+  if(busy) return; var em=document.getElementById('em'),b=document.getElementById('s'),txt=(document.getElementById('t').value||'').trim();
+  if(canReport()&&!sel&&!low){ em.textContent='Scegli cosa è successo.'; return; }
+  if(!low&&!canReport()){ em.textContent='Segnalazione non disponibile per questo ordine. Chiamaci.'; return; }
+  busy=true; b.disabled=true; em.textContent='Invio…'; var photoFail=false;
+  try{
+    if(low&&rating) await save(rating,txt);
+    if(sel){
+      var r=await sb.rpc('submit_track_complaint',{p_token:token,p_reason:sel,p_note:txt.slice(0,300)||null});
+      if(r.error||!r.data||!r.data.ok){ if(!low) throw 0; }
+      else if(pic&&canPhoto){ em.textContent='Invio la foto…';
+        try{ var f=await sb.functions.invoke('cc-photo',{body:{token:token,reason:sel,image:pic}}); photoFail=!(f&&f.data&&f.data.ok); }catch(_){ photoFail=true; } }
+    }
+    done(photoFail);
+  }catch(err){ b.disabled=false; em.textContent='Invio non riuscito. Riprova o chiamaci.'; }
+  busy=false;
+}
+async function init(){
+  if(!token){c.innerHTML='<p class="mut">Link non valido.</p>';return}
+  try{var r=await sb.rpc('get_order_tracking',{p_token:token}); if(r.error||!r.data){c.innerHTML='<p class="mut">Ordine non trovato. Controlla il link.</p>';return} name=r.data.first_name||'';}
+  catch(e){c.innerHTML='<p class="mut">Impossibile caricare. Riprova tra poco.</p>';return}
+  home(); loadInfo();
+  /* link a un tocco dalla campagna: ?r=5 (😍) · 4 (🙂) · 2 (😕). Un solo voto per link. */
+  var q=+(new URLSearchParams(location.search).get('r')||0), prev=''; try{prev=localStorage.getItem('bp_rated_'+token)||''}catch(_){}
+  if(q>=1&&q<=5&&!prev) vote(q,true);
+  else if(prev&&q){ var pv=+prev; if(pv>=4) thanks(); else form(true); rating=pv; }
+}
+async function vote(v,quick){
+  rating=v; paintStars(v);
+  try{await save(v)}catch(err){rating=0;paintStars(0);var h=document.getElementById('rp');if(h)h.insertAdjacentHTML('beforeend','<p class="err">Errore: '+esc(err.message||err)+'</p>');return}
+  try{localStorage.setItem('bp_rated_'+token,String(v))}catch(_){}
+  setTimeout(function(){ if(v>=4) thanks(); else form(true); },quick?250:450);
+}
 c.onclick=async function(e){
-  var b=e.target.closest('[data-r]'); if(b&&!rating){
-    rating=+b.getAttribute('data-r');
-    document.querySelectorAll('.stars button').forEach(function(s){s.classList.toggle('on',+s.getAttribute('data-r')<=rating)});
-    try{await save(rating)}catch(err){rating=0;c.insertAdjacentHTML('beforeend','<p class="mut">Errore: '+esc(err.message||err)+'</p>');return}
-    if(rating>=4) c.innerHTML=GOOGLE?'<h1>Grazie! 🎉</h1><p class="mut">Siamo contenti che ti sia piaciuto. Ci aiuteresti con una recensione su Google? Ci vuole un minuto.</p><a class="btn" href="'+esc(GOOGLE)+'">⭐ Scrivi una recensione su Google</a>':'<h1>Grazie! 🎉</h1><p class="mut">Siamo contenti che ti sia piaciuto. A presto! 🍕</p>';
-    else c.innerHTML='<h1>Ci dispiace 😔</h1><p class="mut">Dicci cosa non è andato bene: lo leggiamo personalmente e ci facciamo sentire noi.</p><textarea id="t" rows="4" maxlength="500" placeholder="Cosa possiamo migliorare?"></textarea><button class="btn" id="s">Invia</button>'+gLink();
-    return;
-  }
-  if(e.target.id==='s'){
-    e.target.disabled=true;
-    try{await save(rating,document.getElementById('t').value); c.innerHTML='<h1>Grazie 🙏</h1><p class="mut">Abbiamo ricevuto il tuo messaggio e ti contatteremo presto.</p>'+gLink();}
-    catch(err){e.target.disabled=false;c.insertAdjacentHTML('beforeend','<p class="mut">Errore: '+esc(err.message||err)+'</p>')}
-  }
+  var b=e.target.closest('button,a'); if(!b) return;
+  if(b.hasAttribute('data-r')&&!rating){ vote(+b.getAttribute('data-r')); return; }
+  if(b.hasAttribute('data-ccr')){ sel=b.getAttribute('data-ccr'); c.querySelectorAll('[data-ccr]').forEach(function(x){x.classList.toggle('on',x===b)}); return; }
+  if(b.hasAttribute('data-tg')){var k=b.getAttribute('data-tg');picked[k]=!picked[k];b.classList.toggle('on',!!picked[k]);buzz(12);tagSave();return}
+  if(b.getAttribute('data-a')==='share'){try{navigator.share({title:document.title,text:'Prova questa pizzeria 🍕',url:shareUrl()})}catch(_){}return}
+  if(b.getAttribute('data-a')==='report'){ form(false); return; }
+  if(b.getAttribute('data-a')==='back'){ rating?thanks():home(); return; }
+  if(b.id==='s'){ send(rating>0&&rating<4); }
 };
 init();
 </script></body></html>

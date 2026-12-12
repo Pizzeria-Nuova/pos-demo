@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Buona Pizza POS: index.html <-> src/ (parti piccole).
+"""Pizzeria POS template: index.html <-> src/ (parti piccole).
   python3 tools/bpsrc.py split    # index.html -> src/ + src/manifest.json (una volta, o dopo modifiche a mano a index.html)
   python3 tools/bpsrc.py build    # src/ -> index.html (identico byte per byte a quello che e' stato diviso)
  python3 tools/bpsrc.py resplit # dopo aver modificato index.html a mano: riporta le modifiche in src/

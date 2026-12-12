@@ -1,11 +1,21 @@
 // cust-notify: avvisa il telefono del cliente quando il suo ordine in sala è Pronto (sql/sala_06_push.sql).
+// Versione template: nessun segreto nell'ambiente. Chiavi VAPID e segreto webhook stanno in bp_hooks (RLS, solo service role):
+//   notify_secret (stesso di order-notify), vapid_public, vapid_private, vapid_subject (mailto:...).
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const env = (k: string) => (Deno.env.get(k) || "").trim();
-webpush.setVapidDetails(env("VAPID_SUBJECT"), env("VAPID_PUBLIC_KEY"), env("VAPID_PRIVATE_KEY"));
-const WEBHOOK_SECRET = env("WEBHOOK_SECRET");
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+let cfg: Record<string, string> | null = null, cfgAt = 0;
+async function getCfg() {
+  if (cfg && Date.now() - cfgAt < 60_000) return cfg;
+  const { data } = await sb.from("bp_hooks").select("key,value")
+    .in("key", ["notify_secret", "vapid_public", "vapid_private", "vapid_subject"]);
+  const c: Record<string, string> = {};
+  for (const r of data || []) c[r.key] = String(r.value || "").trim();
+  if (c.vapid_public && c.vapid_private && c.vapid_subject) webpush.setVapidDetails(c.vapid_subject, c.vapid_public, c.vapid_private);
+  cfg = c; cfgAt = Date.now();
+  return c;
+}
 
 declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void };
 const TIMES = 4, GAP = 3000; // come uno squillo: 4 avvisi di seguito
@@ -41,7 +51,8 @@ async function ring(id: number) {
 }
 
 Deno.serve(async (req) => {
-  if (!WEBHOOK_SECRET || req.headers.get("x-webhook-secret") !== WEBHOOK_SECRET) {
+  const c = await getCfg();
+  if (!c.notify_secret || !c.vapid_private || req.headers.get("x-webhook-secret") !== c.notify_secret) {
     return new Response("unauthorized", { status: 401 });
   }
   const { id } = await req.json();

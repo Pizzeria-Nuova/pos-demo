@@ -59,6 +59,7 @@
     engage: { phrases: true, facts: true, quiz: true },
     // b38.8: كلمات مخصصة للتعرّف الصوتي (بتتعدّل من الإعدادات): [{phrase: 'spek bri', kind: 'product', value: 'Speck Brie'}]
     voice: { custom: [] },
+    push: { vapidPublicKey: "BJqgWUfavYvnq22_G1jn1FYAgWghglCr-D0za_W_BkwXXF4zp_fE4l57V2NbNtxKqQUG8BZMfZ6Z-ksSaQbhAe8" },   // مفتاح عام فقط (الخاص في bp_hooks على قاعدة الفرع)
     features: {
       onlineOrdering: true, tableQR: true, tableReservation: true, splitPizza: true,
       menuAddon: true, loyaltyCard: true, googleWallet: true, promotions: true,

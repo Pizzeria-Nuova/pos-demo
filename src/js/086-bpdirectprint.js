@@ -994,7 +994,7 @@ try{
    d.p('FRITTI x' + FP.total, {b: 1, u: 1});
    [['PATATINE SINGOLE', FP.single], ['PATATINE MENU', FP.menu], ['PATATINE SU PIZZA', FP.pizza], ['ALTRI FRITTI', FP.other]].forEach(function(x){
     if(!x[1] || !x[1].n) return; d.p(x[0] + ' x' + x[1].n, BIG, 2);
-    (x[1].rows || []).forEach(function(r){ d.p('- ' + r.label + (r.n > 1 ? ' x' + r.n : ''), {b: 1}, 4); });
+    (x[1].rows || []).forEach(function(r){ d.p('- ' + r.label + (r.n > 1 ? ' x' + r.n : ''), {b: 1, h: 2}, 4); });
    });
    d.rule('-');
   }
@@ -1157,7 +1157,7 @@ try{
  }
  function ibrFornoBox(B, head, G){
   if(!G || !G.length) return;
-  if(IBR2){ B.push({k: 'forno', head: head, G: G.map(function(g){ return {big: g.l.map(function(x){ return String(x).toUpperCase(); }).join(' + '), small: g.n.map(function(x){ return x.q + 'x ' + x.n; }).join(', ')}; })}); return; }
+  if(IBR2){ var nPz = 0; G.forEach(function(g){ g.n.forEach(function(x){ nPz += Number(x.q) || 0; }); }); B.push({k: 'forno', head: head, n: nPz, G: G.map(function(g){ return {big: g.l.map(function(x){ return String(x).toUpperCase(); }).join(' + ') + (g.fr ? ' x' + g.fr : ''), small: g.n.map(function(x){ return x.q + 'x ' + x.n; }).join(', ')}; })}); return; }
   var L = [];
   G.forEach(function(g){ L.push({s: g.n.map(function(x){ return x.q + 'x ' + x.n; }).join(', '), sz: 'l'}); L.push({s: '+ ' + g.l.join(', + '), sz: 'm'}); });
   B.push({k: 'box', head: head, lines: L});
@@ -1200,17 +1200,17 @@ try{
   var food = items.filter(function(i){ return !bpIsSvc(i.product_name); });
   var PRE = [], POST = []; try{ PRE = window.bpPreFo ? bpPreFo.groups(food) : []; }catch(e){} try{ POST = window.bpPB ? bpPB.groups(food) : []; }catch(e){}
   var groups = window.bpCompactGroups(items), hasPz = groups.some(function(g){ return g.title === 'PIZZE'; }), totalQty = 0;
-  if(!hasPz) ibrFornoBox(B, '1  PRIMA FORNO', PRE);
+  if(!hasPz) ibrFornoBox(B, 'PRIMA FORNO', PRE);
   groups.forEach(function(g){
-   if(g.title === 'PIZZE') ibrFornoBox(B, '1  PRIMA FORNO', PRE);
+   if(g.title === 'PIZZE') ibrFornoBox(B, 'PRIMA FORNO', PRE);
    if(g.title) B.push({k: 'sec', title: g.title, n: g.n});
    g.arr.forEach(function(i, k){
     if(k) B.push({k: 'dot'});
     var inf = ibrItem(B, i); if(!inf.service) totalQty += inf.qty;
    });
-   if(g.title === 'PIZZE') ibrFornoBox(B, '2  DOPO FORNO', POST);
+   if(g.title === 'PIZZE') ibrFornoBox(B, 'DOPO FORNO', POST);
   });
-  if(!hasPz) ibrFornoBox(B, '2  DOPO FORNO', POST);
+  if(!hasPz) ibrFornoBox(B, 'DOPO FORNO', POST);
   if(!items.length) B.push({k: 'center', s: 'Nessun prodotto registrato.', sz: 'm'});
   B.push({k: 'rule', ch: '-'});
   try{ if(!tblNo){ var bg = bpGoSummary(items); if(bg.length) B.push({k: 'borsa', arr: bg.map(function(it){ var m = String(it).replace(/Pizz[ae] Maxi/g, 'Famiglia').match(/^(\d+)\s+(.*)$/); return m ? {n: m[1], lab: m[2]} : {n: '', lab: String(it)}; })}); } }catch(e){}
@@ -1263,13 +1263,13 @@ try{
   var food = items.filter(function(i){ return !bpIsSvc(i.product_name); });
   var PRE = [], POST = []; try{ PRE = window.bpPreFo ? bpPreFo.groups(food) : []; }catch(e){} try{ POST = window.bpPB ? bpPB.groups(food) : []; }catch(e){}
   var groups = window.bpCompactGroups(items), hasPz = groups.some(function(g){ return g.title === 'PIZZE'; });
-  ibrFornoBox(B, '1  PRIMA FORNO', PRE);
+  ibrFornoBox(B, 'PRIMA FORNO', PRE);
   groups.forEach(function(g){
    if(g.title) B.push({k: 'sec', title: g.title, n: g.n});
    g.arr.forEach(function(i, k){ if(k) B.push({k: 'dot'}); ibrItem(B, i); });
-   if(g.title === 'PIZZE') ibrFornoBox(B, '2  DOPO FORNO', POST);
+   if(g.title === 'PIZZE') ibrFornoBox(B, 'DOPO FORNO', POST);
   });
-  if(!hasPz) ibrFornoBox(B, '2  DOPO FORNO', POST);
+  if(!hasPz) ibrFornoBox(B, 'DOPO FORNO', POST);
   if(!items.length) B.push({k: 'center', s: 'Nessun prodotto registrato.', sz: 'm'});
   var tot = Number(o.total || 0), paid = !!pn.paid, posDue = false; try{ posDue = bpPosDue(o); }catch(e){}
   var CL = [];
@@ -1313,7 +1313,7 @@ try{
   try{ var pr = bpPromoNames(items); if(pr.length) B.push({k: 'center', s: 'PROMO: ' + pr.join(' + '), sz: 'm'}); }catch(e){}
   try{ var ALG = bpAllergyScan(items, pn.cleanNotes); if(ALG.any) ibrAllergy(B, ALG); }catch(e){}
   if(pn.cleanNotes) B.push({k: 'box', head: 'NOTE', lines: [{s: pn.cleanNotes, sz: 'l'}]});
-  try{ ibrFornoBox(B, '1  PRIMA FORNO', window.bpPreFo ? bpPreFo.groups(food) : []); }catch(e){}
+  try{ ibrFornoBox(B, 'PRIMA FORNO', window.bpPreFo ? bpPreFo.groups(food) : []); }catch(e){}
   var sec = function(title, arr){
    if(!arr.length) return;
    B.push({k: 'sec', title: title, n: qtyOf(arr)});
@@ -1325,11 +1325,11 @@ try{
    B.push({k: 'sec', title: 'FRITTI', n: FP.total});
    [['PATATINE SINGOLE', FP.single], ['PATATINE MENU', FP.menu], ['PATATINE SU PIZZA', FP.pizza], ['ALTRI FRITTI', FP.other]].forEach(function(x){
     if(!x[1] || !x[1].n) return; B.push({k: 'big', s: x[0] + ' x' + x[1].n});
-    (x[1].rows || []).forEach(function(r){ B.push({k: 'sub', s: '- ' + r.label + (r.n > 1 ? ' x' + r.n : '')}); });
+    (x[1].rows || []).forEach(function(r){ B.push({k: 'sub', big: 1, s: '- ' + r.label + (r.n > 1 && r.label.indexOf(r.n + 'x ') !== 0 ? ' x' + r.n : '')}); });
    });
   }
   sec('DOLCI', KS.dolce);
-  try{ ibrFornoBox(B, '2  DOPO FORNO', window.bpPB ? bpPB.groups(food) : []); }catch(e){}
+  try{ ibrFornoBox(B, 'DOPO FORNO', window.bpPB ? bpPB.groups(food) : []); }catch(e){}
   B.push({k: 'right', s: 'TOT ' + (qtyOf(KS.panino) + qtyOf(KS.kebabPz) + qtyOf(KS.dolce) + (FP.total || 0)) + ' pz'});
   return B;
  }
@@ -1344,7 +1344,7 @@ try{
   var need = function(b){
    var k = b.k, m = 40;
    if(k === 'time') return b.h === 3 ? 76 : 52;
-   if(k === 'item' || k === 'sign' || k === 'gusto' || k === 'big' || k === 'forno' || k === 'id' || k === 'total' || k === 'dng') return 52;
+   if((k === 'sub' && b.big) || k === 'item' || k === 'sign' || k === 'gusto' || k === 'big' || k === 'forno' || k === 'id' || k === 'total' || k === 'dng') return 52;
    if(k === 'bar' || k === 'sec' || k === 'cbar') return (b.sz === 'l' || (IBR1 && k === 'sec')) ? 52 : 40;
    if(k === 'center' || k === 'text' || k === 'lr') return hOf(SZ[b.sz || 'm']);
    if(k === 'box' || k === 'lines'){ (b.lines || []).forEach(function(ln){ m = Math.max(m, hOf(SZ[ln.sz || 'm'])); }); if(b.head) m = Math.max(m, 52); return m; }
@@ -1362,7 +1362,9 @@ try{
     case 'text': d.p(b.s, sz, b.ind || 0); break;
     case 'rule': d.rule(b.ch || '-'); break;
     case 'dot': d.rule('.'); break;
-    case 'sub': d.p('   ' + b.s, b.b ? {b: 1} : {f: 'B'}, 3); break;
+    case 'sub':
+     if(b.big){ d.gap(3); d.p(b.s, {b: 1, w: 2, h: 2}, 2); break; } /* b38.185: nomi dei fritti leggibili in cucina */
+     d.p('   ' + b.s, b.b ? {b: 1} : {f: 'B'}, 3); break;
     case 'big': d.gap(4); d.p(b.s, {b: 1, w: 2, h: 2}); break;
     case 'dng': (function(){ var tx = '` ' + d.c(String(b.s).toUpperCase()).replace(/[`~]/g, "'") + ' `'; d.gap(4); d.st({b: 1, h: 2}); d.put(rep(' ', Math.max(0, Math.floor((cols - tx.length) / 2))), true); ibrPutMarks(d, tx); d.gap(3); })(); break;
     case 'cbar': d.gap(7); d.bar(b.l, b.r, {b: 1, pad: 1, h: 2}); d.gap(4); break;
@@ -1398,7 +1400,8 @@ try{
      })();
      break;
     case 'forno':
-     d.gap(4); d.bar(b.head, '', {c: 1, b: 1, h: 2});
+     /* b38.186: stessa barra delle sezioni (PIZZE): titolo a sinistra, numero di pizze a destra */
+     d.gap(8); d.bar(b.head, String(b.n), {b: 1, pad: 1, h: 2, w: (IBR1 && (b.head.length + String(b.n).length + 3) <= Math.floor(cols / 2)) ? 2 : 1}); d.gap(3);
      b.G.forEach(function(g){
       var bigL = d.c(g.big), sm = d.c(g.small);
       if(bigL.length * 2 + 1 + sm.length <= cols){ d.st({b: 1, w: 2, h: 2}); d.put(bigL, true); d.st({f: 'B'}); d.put(' ' + sm); }

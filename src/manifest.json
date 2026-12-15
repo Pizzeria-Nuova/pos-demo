@@ -1372,6 +1372,14 @@
    "tail": "</style>\n"
   },
   {
+   "type": "style",
+   "files": [
+    "css/349-bpcartroom.css"
+   ],
+   "open": "<style id=\"bpCartRoomCss\">",
+   "tail": "</style>\n"
+  },
+  {
    "type": "script",
    "files": [
     "js/053a-bpcssearly.js"
@@ -2766,7 +2774,10 @@
    "type": "script",
    "files": [
     "js/343-bpcashhelp.js",
-    "js/345-bpsolo.js"
+    "js/345-bpsolo.js",
+    "js/346-bpcalltodo.js",
+    "js/347-bpcalldraft.js",
+    "js/348-bpcarmode.js"
    ],
    "open": "<script id=\"bpCashHelp\">",
    "tail": "</script>\n"

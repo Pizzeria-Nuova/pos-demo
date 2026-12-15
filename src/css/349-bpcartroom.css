@@ -1,0 +1,41 @@
+/* b38.194 · لوحة الطلب على التابلت: الأصناف والأسعار أولاً.
+   المشكلة: الأزرار فوق + الإجماليات تحت كانت بتاكل الارتفاع كله فقايمة الأصناف تتضغط لشريط رفيع وما تتسكرولش.
+   الحل: قايمة الأصناف ليها حد أدنى للارتفاع، وزرار الحفظ والإجمالي ثابتين تحت، ولو الشاشة قصيرة اللوحة نفسها بتتسكرول. من غير ما نغيّر أي زرار. */
+html.pos64 body #newTab>.grid>section.panel:nth-child(2):not(#_){overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+html.pos64 body #newTab>.grid>section.panel:nth-child(2)>#p64Mid:not(#_){flex:1 1 0!important;min-height:clamp(170px,32vh,380px)!important}
+html.pos64 body #p64Mid>#bpAccCart:not(#_){height:100%!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+html.pos64 body #newTab>.grid>section.panel:nth-child(2)>#p64Foot:not(#_){position:sticky;bottom:0;z-index:4;background:#fffdf8;box-shadow:0 -8px 10px -9px rgba(16,24,40,.35);padding-top:4px}
+/* الإجماليات الصغيرة (منتجات + توصيل) في سطر واحد بدل سطرين */
+html.pos64 #p64Foot #subtotalsBox{display:flex!important;flex-wrap:wrap;gap:1px 16px}
+html.pos64 #p64Foot #subtotalsBox .subtotals-row{flex:1 1 42%}
+/* رسالة «بتعدّل الأوردر…» سطر صغير */
+html.pos64 #p64Foot #orderMsg{font-size:12px!important;line-height:1.3!important;padding:3px 8px!important;margin:2px 0 0!important;max-height:2.7em;overflow:auto}
+/* الأصناف: الاسم أكبر والسعر واضح على الجنب (أولوية أعلى من 257/339 اللي بتصغّر الخط) */
+html.pos64.bpcp body #newTab #cart .cartrow>div:first-child>strong:first-child:not(#_),html.pos64 body #newTab #cart .cartrow>div:first-child>strong:not(#_){font-size:19px!important;font-weight:900!important;line-height:1.15}
+html.pos64 body #newTab #cart .cartrow .muted:not(#_){display:flex!important;justify-content:space-between;align-items:center;gap:10px;font-size:13px!important;margin-top:2px;flex:1 1 100%}
+html.pos64.bpcp body #newTab #cart .cartrow .muted strong:not(#_),html.pos64 body #newTab #cart .cartrow .muted strong:not(#_){font-size:22px!important;font-weight:900!important;line-height:1.1;padding:2px 12px!important;white-space:nowrap}
+html.pos64 body #newTab #cart .cartrow .qty strong:not(#_){font-size:21px!important}
+
+/* b38.199 · شريط الأزرار في صف واحد: الأساسي ظاهر دايماً، والباقي تحت «⋯» (تتحكم فيه من 🎛️ Vista: 📌 ثابت / ⋯ المزيد، إخفاء، ترتيب، رجوع للافتراضي) */
+html.pos64.bpcp-row body #p64Bar:not(#_){display:flex!important;flex-wrap:nowrap;gap:5px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x;overscroll-behavior-x:contain;scrollbar-width:none;align-items:stretch}
+html.pos64.bpcp-row body #p64Bar:not(#_)::-webkit-scrollbar{display:none}
+html.pos64.bpcp-row body #p64Bar:not(#_) button{flex:1 1 0;min-width:0;height:40px;padding:0 3px!important;display:flex;align-items:center;justify-content:center;gap:4px;flex-direction:row}
+html.pos64.bpcp-row body #p64Bar:not(#_) button span{font-size:17px}
+html.pos64.bpcp-row body #p64Bar:not(#_) button b{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+html.pos64.bpcp-row body #p64Bar:not(#_) [data-w=cust]{flex:2.2 1 0}
+html.pos64.bpcp-row body #p64Bar:not(#_) #bpcpGear,html.pos64.bpcp-row body #p64Bar:not(#_) #bpcpMore{flex:0 0 44px}
+html.pos64.bpcp-row body #p64Bar:not(#_) #bpcpGear b,html.pos64.bpcp-row body #p64Bar:not(#_) #bpcpMore b{display:none}
+html.pos64.bpcp-row:not(.bpcp-mo) body #p64Bar:not(#_) .bpcp-m{display:none!important}
+html.pos64.bpcp-row.bpcp-mo body #p64Bar:not(#_){flex-wrap:wrap}
+html.pos64.bpcp-row.bpcp-mo body #p64Bar:not(#_) .bpcp-m{flex:1 1 30%}
+html.pos64.bpcp-row.bpcp-mo body #p64Bar:not(#_) #bpcpMore{background:var(--bp-brand,#d92d20)!important;color:#fff!important}
+#bpcpSet .cr [data-pin]{min-height:36px;padding:0 10px;border:0;border-radius:10px;background:#f4ede1;font-weight:800;font-size:12px;color:#5a3a1a}
+#bpcpSet .cr [data-pin].on{background:#d1fadf;color:#067647}
+
+/* b38.199 · على الموبايل الأزرار ما بتتضغطش لحد ما تتقطع: كل زرار بعرضه الطبيعي والشريط بيتسحب بالصباع يمين وشمال */
+@media (max-width:700px){
+html.pos64.bpcp-row body #p64Bar:not(#_) button{flex:0 0 auto;padding:0 12px!important;min-width:44px}
+html.pos64.bpcp-row body #p64Bar:not(#_) [data-w=cust]{flex:0 0 auto}
+html.pos64.bpcp-row body #p64Bar:not(#_) button b{max-width:none;overflow:visible}
+html.pos64.bpcp-row body #p64Bar:not(#_) #bpcpGear,html.pos64.bpcp-row body #p64Bar:not(#_) #bpcpMore{flex:0 0 44px;padding:0!important}
+}

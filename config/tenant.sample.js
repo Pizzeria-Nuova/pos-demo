@@ -39,7 +39,7 @@
       lat: 0,
       lng: 0
     },
-    locale: { currency: "€", language: "it", timezone: "" },   // timezone فاضي = توقيت الجهاز
+    locale: { currency: "€", language: "it", timezone: "", carLang: "it" },   // carLang: لغة شاشة 🚗 الافتراضية "it" أو "ar" (فاضي = السواق إيطالي والباقي عربي)   // timezone فاضي = توقيت الجهاز
     backend: { supabaseUrl: "", supabaseAnonKey: "" },
     ops: {
       tables: 10,
@@ -77,7 +77,8 @@
       onlineOrdering: true, tableQR: true, tableReservation: true, splitPizza: true,
       menuAddon: true, loyaltyCard: true, googleWallet: true, promotions: true,
       voiceExtraction: true, multiStopRouting: true, kitchenDisplay: true,
-      voiceAnnouncements: true, dayCash: true, purchases: true, translation: true, salaQueue: true
+      voiceAnnouncements: true, dayCash: true, purchases: true, translation: true, salaQueue: true,
+      callDrafts: false
     }
   };
   window.TEMPLATE_TENANT = {

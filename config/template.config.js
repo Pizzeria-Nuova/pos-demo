@@ -48,7 +48,7 @@
       // v4 (index.html): المحافظة (اختصار)، واتساب، رقم ضريبي، المواعيد، رابط الموقع العام
       province: '', whatsapp: '', vatNumber: '', hours: '', siteUrl: ''
     },
-    locale: { currency: '€', language: 'it', timezone: '' },
+    locale: { currency: '€', language: 'it', timezone: '', carLang: '' },
     receipt: {
       paperWidth: 80, showIngredients: true, compactFooter: true,
       kitchenOnlyPrint: false, showBabyBadge: true
@@ -97,7 +97,8 @@
       onlineOrdering: true, tableQR: true, tableReservation: true, splitPizza: true,
       menuAddon: true, loyaltyCard: true, googleWallet: true, promotions: true,
       voiceExtraction: true, multiStopRouting: true, kitchenDisplay: true,
-      voiceAnnouncements: true, dayCash: true, purchases: true, translation: true, salaQueue: true
+      voiceAnnouncements: true, dayCash: true, purchases: true, translation: true, salaQueue: true,
+      callDrafts: false   /* مسودات المكالمات (MacroDroid + call-draft): مقفولة في القالب */
     },
     backend: { supabaseUrl: '', supabaseAnonKey: '' },
     secrets: { geminiKey: '', mapsKey: '', pin: '' }

@@ -2,7 +2,7 @@
 (function () {
   var PACK = {
     setupDone: true,             // true = index.html ما يفتحش معالج الإعداد أول مرة
-    rev: 1,
+    rev: 2,
     enforce: ['ops.tables', 'features', 'backend.supabaseUrl', 'backend.supabaseAnonKey'],   // مثال: نفس عدد الطاولات والميزات في الكاشير وصفحة الطلب
     restaurant: {
       name: "Pizzeria Nuova",   // اسم النشاط (العنوان، الشعار، الرسائل)
@@ -27,7 +27,7 @@
       lat: 0,
       lng: 0
     },
-    locale: { currency: "€", language: "it", timezone: "Europe/Rome" },   // timezone فاضي = توقيت الجهاز
+    locale: { currency: "€", language: "it", timezone: "Europe/Rome", carLang: "it" },   // timezone فاضي = توقيت الجهاز
     backend: { supabaseUrl: "https://akccnbccdiznrbxbhpqe.supabase.co", supabaseAnonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFrY2NuYmNjZGl6bnJieGJocHFlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzMjYzOTksImV4cCI6MjExMTkwMjM5OX0.38c0PhKlNNqF4QRYQEAiEVqTnfRPtEWU_G9UiDlQWZ4" },
     ops: {
       tables: 10,
@@ -64,7 +64,8 @@
       onlineOrdering: true, tableQR: true, tableReservation: true, splitPizza: true,
       menuAddon: true, loyaltyCard: true, googleWallet: true, promotions: true,
       voiceExtraction: true, multiStopRouting: true, kitchenDisplay: true,
-      voiceAnnouncements: true, dayCash: true, purchases: true, translation: true
+      voiceAnnouncements: true, dayCash: true, purchases: true, translation: true,
+      callDrafts: false
     }
   };
   window.TEMPLATE_TENANT = {

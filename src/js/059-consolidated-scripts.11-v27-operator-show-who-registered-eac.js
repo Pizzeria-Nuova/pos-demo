@@ -54,17 +54,21 @@ function bpApplyRole(role){
  if(!BP_TABS[role]) role = 'cashier';
  BP_ROLE = role; document.body.setAttribute('data-role', role);
  try{ if(window.bpW) bpW.cls(document.documentElement, 'bp-mgr', role === 'manager'); }catch(e){} /* b38.146: نفس شرط bp-v81-mgr بس فوراً بدل التك الجاي */
- document.querySelectorAll('.tabs [data-tab]').forEach(function(b){ b.classList.toggle('hidden', BP_TABS[role].indexOf(b.getAttribute('data-tab')) < 0); });
+ /* b38.178: chi cucina vede solo la sua schermata (account pizzaiolo* = Pizzaiolo, altri cucina = Cucina) */
+ var solo = (role === 'kitchen' || role === 'pizzaiolo') ? ((role === 'pizzaiolo' || /^pizzaiolo/.test(window.BP_EMAIL || '')) ? 'pz' : 'k') : '', tabs = solo ? ['kitchen'] : BP_TABS[role];
+ var cl = document.documentElement.classList; cl.toggle('bp-solo', !!solo); cl.toggle('bp-solo-k', solo === 'k'); cl.toggle('bp-solo-pz', solo === 'pz');
+ document.querySelectorAll('.tabs [data-tab]').forEach(function(b){ b.classList.toggle('hidden', tabs.indexOf(b.getAttribute('data-tab')) < 0); });
  var u = el('userEmail'); if(u){ var base = u.getAttribute('data-base'); if(base !== null) u.textContent = base + ' · ' + role; }
  try{
  var h1 = document.querySelector('#allTab .topline h1'); if(h1){ if(!h1.hasAttribute('data-orig')) h1.setAttribute('data-orig', h1.textContent); h1.textContent = role === 'viewer' ? '👁️ Ordini di oggi · sola lettura' : h1.getAttribute('data-orig'); }
  }catch(e){ bpWarn(e); }
  var act = document.querySelector('.tabs [data-tab].active'), cur = act ? act.getAttribute('data-tab') : 'new';
- if(BP_TABS[role].indexOf(cur) < 0 || (!window.__bpHomed && (role === 'kitchen' || role === 'driver' || role === 'viewer'))){ window.__bpHomed = true; switchTab(BP_HOME[role]); }
+ if(tabs.indexOf(cur) < 0 || (!window.__bpHomed && (role === 'kitchen' || role === 'driver' || role === 'viewer'))){ window.__bpHomed = true; switchTab(BP_HOME[role]); }
 }
 function bpAfterLogin(user){
  var email = ((user && user.email) || '').toLowerCase(), u = el('userEmail');
  if(u) u.setAttribute('data-base', u.textContent);
+ window.BP_EMAIL = email;
  var ck = 'bp_role_' + email, cached = null; try{ cached = localStorage.getItem(ck); }catch(e){ bpWarn(e); }
  bpApplyRole(cached || 'cashier');
  if(!sb || !email) return;
@@ -521,6 +525,7 @@ el('kitchenTab').addEventListener('click', function(e){
  </section>
  </div>
 
+ <button type="button" class="bp-rep-only" data-noar="1" onclick="bpReportOpen()" style="width:100%;margin:12px 0;background:#1e7f4f;color:#fff;font-weight:900;min-height:52px">📊 Report Excel · صمّم تقريرك</button>
  <details class="ux-more">
  <summary>📊 Statistiche del giorno e storico chiusure</summary>
  <div id="cassaCards" class="cassa-grid" style="margin:10px 0"></div>
@@ -738,14 +743,25 @@ el('kitchenTab').addEventListener('click', function(e){
  return 'ok';
  };
  window.csAddMove = async function(){
+ if(CS.adding) return; /* b38.180: doppio tocco = un solo movimento */
+ CS.adding = true;
+ try{
  var D = CS.D; if(D.closed) return;
  var type = el('csMvType').value, amt = num(el('csMvAmt').value), reason = el('csMvReason').value.trim();
  if(!(amt > 0)){ alert('Inserisci un importo valido.'); return; }
  if(!reason){ alert('Indica il motivo del movimento.'); return; }
+ var note = el('csMvNote').value.trim();
+ var L = function(it, ar){ try{ return bpL(it, ar); }catch(e){ return it; } };
+ var twin = (D.moves || []).some(function(m){ return m.type === type && Math.round(m.amount * 100) === Math.round(amt * 100) && m.reason === reason && String(m.note || '').trim().toLowerCase() === note.toLowerCase(); });
+ var twinOk = window.bpTwinOk; window.bpTwinOk = 0;
+ if(twin && !twinOk && !confirm(L('Già registrato oggi: ', 'ده متسجل قبل كده في اليوم ده: ') + reason + ' ' + note + ' ' + euro(amt) + L('\nRegistrarlo di nuovo?', '\nتسجله تاني؟'))) return;
+ var day = new Date(Date.now() - 6 * 3600000);
+ if(CS.date < toLocalDateStr(day) && !confirm(L('Attenzione: stai registrando nel giorno ', 'خد بالك: انت بتسجل في يوم قديم ') + fmtDay(CS.date) + '. OK?')) return;
  var by = await who();
- D.moves.push({ id: Date.now(), type: type, amount: r2(amt), reason: reason, note: el('csMvNote').value.trim(), ts: new Date().toISOString(), by: by });
+ D.moves.push({ id: Date.now(), type: type, amount: r2(amt), reason: reason, note: note, ts: new Date().toISOString(), by: by });
  el('csMvAmt').value = ''; el('csMvReason').value = ''; el('csMvNote').value = '';
  renderMoves(); recalc(false); clearTimeout(CS.timer); CS.timer = null; save(CS.date, D);
+ }finally{ CS.adding = false; }
  };
  window.csDelMove = function(id){
  var D = CS.D; if(D.closed) return;
@@ -834,6 +850,8 @@ el('kitchenTab').addEventListener('click', function(e){
  el('receiptContainer').innerHTML = html;
  el('detailsModal').classList.remove('hidden');
  };
+
+ window.bpCsState = function(){ return CS.D && CS.st ? { date: CS.date, D: CS.D, c: calc() } : null; };
 
  /* ---------- render principale (sostituisce quello base) ---------- */
  /* b38.107: niente ridisegno se i dati sono gli stessi, e mai mentre il dito sta scorrendo */

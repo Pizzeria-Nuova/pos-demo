@@ -58,7 +58,7 @@
    "files": [
     "js/003-script.js"
    ],
-   "open": "<script src=\"images.js?v=b38\">",
+   "open": "<script src=\"images.js?v=b167\">",
    "tail": "</script>\n"
   },
   {
@@ -2736,6 +2736,14 @@
     "js/339-bpcartpro.js"
    ],
    "open": "<script id=\"bpCartProJs\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/340-bpupdatejs.js"
+   ],
+   "open": "<script id=\"bpUpdateJs\">",
    "tail": "</script>\n"
   },
   {

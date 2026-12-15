@@ -1,4 +1,6 @@
 /* Service worker del POS (index.html).
+ * v384: demo b38.173-176 (sync con il negozio: ordine online).
+ * v384: demo b38.173-176 (sync con il negozio: ordine online).
  * v383: demo b38.166-172 (sync con il negozio: foto prodotti, aggiornamento automatico, apertura veloce).
  * v382: demo: مفتاح VAPID العام في tenant.js.
  * v381: demo b38.164 (sync con il negozio b38.93-164: prestazioni, sala, cassa PRO).
@@ -113,8 +115,8 @@
  *       rete lenta: pagina (6 s) e file (4 s) con timeout e copia in cache, pagina "offline" leggibile invece della schermata bianca.
  * v272: @supabase/supabase-js@2.119.2 fissato (uguale a index.html).
  * Il nome della cache deve cambiare a ogni modifica di questo file: è così che i telefoni prendono la versione nuova. */
-const CACHE = 'bp-pos-v383';
-const BUILD = 'voice-v2026-12-12-b38.172'; // scritto da tools/bpsrc.py build: ogni build cambia sw.js, quindi i telefoni scaricano la versione nuova
+const CACHE = 'bp-pos-v384';
+const BUILD = 'voice-v2026-12-13-b38.176'; // scritto da tools/bpsrc.py build: ogni build cambia sw.js, quindi i telefoni scaricano la versione nuova
 /* b38.38 (v313): le foto sono file in img/ (nome = impronta del contenuto, non cambiano mai). Stanno in una cache a parte
  * che NON viene cancellata a ogni versione: si scarica solo quello che manca. */
 const IMG_CACHE = 'bpimg-v1';

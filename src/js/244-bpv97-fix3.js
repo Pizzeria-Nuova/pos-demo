@@ -185,7 +185,7 @@
         if(!mm){
           var am4 = t.match(/\b(?:via|viale|piazza|piazzale|corso|largo|vicolo|strada)\s+(?:[A-Za-zÀ-ù'’.]+\s+){1,4}?\d{1,4}[A-Za-z]?\s*,?\s+([A-Za-zÀ-ù'’]{4,})(?=\s+(?:per\s+le|per\s+l['’]|alle|ore)\b|\s*[.!]?\s*$)/i)
                  || t.match(/\bper\s+le\s+\w+(?:[:.]\d{2})?\s+([A-Za-zÀ-ù'’]{4,})\s+(?=(?:via|viale|piazza|piazzale|corso|largo|vicolo|strada)\b)/i);
-          if(am4 && !/^(?:interno|scala|piano|citofono|campanello|lodi|vecchio|tavolo|consegna|ritiro|domicilio|grazie|subito|prima|possibile|stasera|domani|oggi|adesso|pizza|pizze|margherit\w*|maxi|normale|baby|menu|menù|contanti|carta|bancomat|pagato|pagata)$/i.test(am4[1]) && !((window.BP_OUTER_RE && window.BP_OUTER_RE.test(am4[1])) || (window.BP_LOCAL_RE && window.BP_LOCAL_RE.test(am4[1])))) mm = am4;
+          if(am4 && !/^(?:interno|scala|piano|citofono|campanello|tavolo|consegna|ritiro|domicilio|grazie|subito|prima|possibile|stasera|domani|oggi|adesso|pizza|pizze|margherit\w*|maxi|normale|baby|menu|menù|contanti|carta|bancomat|pagato|pagata)$/i.test(am4[1]) && !((window.BP_OUTER_RE && window.BP_OUTER_RE.test(am4[1])) || (window.BP_LOCAL_RE && window.BP_LOCAL_RE.test(am4[1])))) mm = am4;
         }
         if(!mm) mm = t.match(/\bper\s+([A-ZÀ-Ù][a-zà-ù'’]{2,})\b(?=\s*,?\s*(?:alle|per\s+le|ore|via|viale|piazza|corso|numero|telefono|tel\b|\d|[.,]|$))/);
         if(mm) nmT = mm[1];

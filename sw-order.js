@@ -1,4 +1,5 @@
 /* Service worker dell'ordine online (order.html): pagina, config, foto e script restano sul telefono del cliente (anche offline).
+ * v125: demo pulizia (testo di track.html senza riferimenti a Buona Pizza).
  * v124: demo b38.200-208 (sync con il negozio: auto, notifiche, voce, borsa, turno).
  * v123: demo b38.191-199 (sync con il negozio: chiamate senza ordine, bozze chiamata chiuse, schermo auto).
  * v122: demo b38.184-190 (sync con il negozio: autista, anticipi, modalita solo, voce).
@@ -32,7 +33,7 @@
  * v128: insieme a b38.105: solo nuovo nome cache.
  * v127: insieme a b38.104: solo nuovo nome cache.
  * v126: insieme a b38.103: solo nuovo nome cache.
- * v125: insieme a b38.102: solo nuovo nome cache.
+
  * v124: insieme a b38.101: solo nuovo nome cache.
  * v123: insieme a b38.100: solo nuovo nome cache.
  * v122: insieme a b38.99: solo nuovo nome cache.
@@ -78,7 +79,7 @@
  * v15: registrato solo per order.html (scope ./order.html) così non prende il posto di sw.js della cassa;
  *      config/ in cache (template.config.js, tenant.js, brand/logo.png, brand/favicon.png);
  *      rete lenta: pagina e config con timeout e copia salvata; solo cache bp-order-* cancellate all'attivazione. */
-var V='bp-order-v124',
+var V='bp-order-v125',
     CDN='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2',
     SHELL=['order.html','img/foto-menu.js?v=b38.83','manifest-order.json',
            'config/template.config.js','config/tenant.js','config/brand/logo.png','config/brand/favicon.png',

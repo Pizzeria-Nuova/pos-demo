@@ -49,7 +49,7 @@
     root.querySelector('.cp-sh').innerHTML=h; root.style.display='flex';
   }
   var resolved={};
-  var STOPA={via:1,viale:1,piazza:1,corso:1,vicolo:1,strada:1,cascina:1,frazione:1,numero:1,lodi:1,vecchio:1,lodivecchio:1,monsignor:1,monsignore:1};
+  var STOPA={via:1,viale:1,piazza:1,corso:1,vicolo:1,strada:1,cascina:1,frazione:1,numero:1,monsignor:1,monsignore:1};
   function toks(a){ return String(a||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\s]/g,' ').split(/\s+/).filter(Boolean); }
   /* «via Perosi 15» (detto a voce) ≈ «Via Perosi Monsignor L, 15, CAP Città PR» (rubrica) */
   function addrMatch(sp,cand){

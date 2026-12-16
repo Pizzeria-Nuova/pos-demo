@@ -1,4 +1,5 @@
 /* Service worker del POS (index.html).
+ * v389: demo pulizia (nessun riferimento al paese di Buona Pizza nei testi/parole filtro).
  * v388: demo b38.200-208 (sync con il negozio: auto, notifiche, voce, borsa, turno).
  * v387: demo b38.191-199 (sync con il negozio: chiamate senza ordine, bozze chiamata chiuse, schermo auto).
  * v386: demo b38.184-190 (sync con il negozio: autista, anticipi, modalita solo, voce).
@@ -119,7 +120,7 @@
  *       rete lenta: pagina (6 s) e file (4 s) con timeout e copia in cache, pagina "offline" leggibile invece della schermata bianca.
  * v272: @supabase/supabase-js@2.119.2 fissato (uguale a index.html).
  * Il nome della cache deve cambiare a ogni modifica di questo file: è così che i telefoni prendono la versione nuova. */
-const CACHE = 'bp-pos-v388';
+const CACHE = 'bp-pos-v389';
 const BUILD = 'voice-v2026-12-15-b38.208'; // scritto da tools/bpsrc.py build: ogni build cambia sw.js, quindi i telefoni scaricano la versione nuova
 /* b38.38 (v313): le foto sono file in img/ (nome = impronta del contenuto, non cambiano mai). Stanno in una cache a parte
  * che NON viene cancellata a ogni versione: si scarica solo quello che manca. */

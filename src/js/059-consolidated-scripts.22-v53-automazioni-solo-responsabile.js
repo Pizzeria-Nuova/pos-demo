@@ -416,7 +416,7 @@ var D = {
 'magazzino condiviso: le modifiche sono visibili subito su tutti i dispositivi.':'المخزون المشترك: التعديلات تظهر فورًا على جميع الأجهزة.',
 'nessun articolo in magazzino. premi «aggiungi materia prima».':'لا توجد أصناف في المخزون. اضغط «إضافة مادة خام».',
 'il magazzino condiviso è vuoto.':'المخزون المشترك فارغ.','pz per ordine':'قطعة لكل طلب','per ordine':'لكل طلب','via':'شارع','viale':'جادة','corso':'كورسو','piazza':'ميدان','vicolo':'زقاق','strada':'طريق',
-'garibaldi':'غاريبالدي','roma':'روما','libertà':'ليبرتا','italia':'إيطاليا','mazzini':'مازيني','verdi':'فيردي','dante':'دانتي','marconi':'ماركوني','cavour':'كافور','matteotti':'ماتيوتي','gramsci':'غرامشي','milano':'ميلانو','lodi':'لودي','lodi vecchio':'لودي فيكيو','vittorio veneto':'فيتوريو فينيتو','trento':'ترينتو','trieste':'تريستي','kennedy':'كينيدي',
+'garibaldi':'غاريبالدي','roma':'روما','libertà':'ليبرتا','italia':'إيطاليا','mazzini':'مازيني','verdi':'فيردي','dante':'دانتي','marconi':'ماركوني','cavour':'كافور','matteotti':'ماتيوتي','gramsci':'غرامشي','milano':'ميلانو','vittorio veneto':'فيتوريو فينيتو','trento':'ترينتو','trieste':'تريستي','kennedy':'كينيدي',
 'kg':'كجم','litri':'لتر','litro':'لتر','cl':'سل',
 /* ricette */
 'ricette & scarico automatico':'الوصفات والخصم التلقائي','ricette':'الوصفات','ricetta':'وصفة','scarico automatico del magazzino':'الخصم التلقائي من المخزون',

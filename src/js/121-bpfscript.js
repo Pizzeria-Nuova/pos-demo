@@ -44,7 +44,7 @@
  /* ---------- via: normalizzazione ---------- */
  var PFX = /^(via|viale|corso|piazza|piazzale|vicolo|strada|largo|localita|loc|frazione|cascina|borgo)\.?\s+/i;
  function strip(s){ return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
- function streetLabel(addr){ /* "Via SS. Naborre e Felice 12, Lodi" -> "Via SS. Naborre e Felice" */
+ function streetLabel(addr){ /* "Via Roma 12, Città" -> "Via Roma" */
   var s = String(addr||'').trim(); if(!s) return '';
   var m = PFX.exec(s), p = m ? m[0] : '', rest = s.slice(p.length);
   rest = rest.split(/,|\s+n[°o.]?\s*\d|\s+\d/i)[0];

@@ -1,5 +1,5 @@
 
-/* Dizionario strade del paese + alias/errori comuni: config/tenant.js (TEMPLATE_TENANT.streetDb). I nomi resolveLodiVecchio* restano per compatibilità */
+/* Dizionario strade del paese + alias/errori comuni: config/tenant.js (TEMPLATE_TENANT.streetDb). I nomi resolveLodiVecchio* sono nomi interni storici (nessun legame con il tenant) */
 function _lvStopRe(){ var w = _lvNorm(String(bpTplGet('restaurant.city','') || '') + ' ' + String(bpTplGet('restaurant.province','') || '')).split(' ').filter(Boolean).map(function(x){ return x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }); return new RegExp('\\b(via|viale|vicolo|piazza|p zza|pza' + (w.length ? '|' + w.join('|') : '') + ')\\b', 'g'); }
 function _lvTail(){ var p = [bpTplGet('restaurant.postalCode',''), bpTplGet('restaurant.city',''), bpTplGet('restaurant.province','')].map(function(x){ return String(x || '').trim(); }).filter(Boolean); return p.length ? ', ' + p.join(' ') : ''; }
 const LODI_VECCHIO_STREETS_DB = (window.TEMPLATE_TENANT && window.TEMPLATE_TENANT.streetDb) || [];

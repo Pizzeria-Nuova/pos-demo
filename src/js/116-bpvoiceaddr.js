@@ -79,7 +79,7 @@
    .replace(/\b(?:numero|numeri|civico)\b/g, ' ')                                    /* "numero", "civico" */
    .replace(/\b(?:in|sulla|sul|nella|nel)\s+(?:via|viale|vicolo|piazza|piazzale|corso|largo|strada)\b/g, ' ') /* "in via" */
    .replace(/\b(?:via|viale|vicolo|strada)\b/g, ' ')                                 /* "via", "vicolo" */
-   .replace(/\b(?:abito|abitiamo|siamo|sono|indirizzo|consegna|consegnare|ecco|allora|dunque|ehm|prego|grazie|per favore|per piacere|a lodi vecchio|lodi vecchio|a lodi)\b/g, ' ')
+   .replace(/\b(?:abito|abitiamo|siamo|sono|indirizzo|consegna|consegnare|ecco|allora|dunque|ehm|prego|grazie|per favore|per piacere)\b/g, ' ')
    .replace(/^(?:in|a|al|alla|su|sul)\s+/, '')
    .replace(/\s+/g, ' ').trim();
   s = wordsToDigits(s)

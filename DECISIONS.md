@@ -21,3 +21,6 @@
 
 ## b38.227 · نقل من المحل
 ملاحظات التحضير (tagliata / ben cotta / poco X) من غير Senza ولا + (`bpIsPrepNote`)، ورقم اليومية على كارت الأوردر (`bpDayNoHtml`). من غير SQL.
+
+## b38.228 · نقل من المحل
+موديلات Gemini اللي بترفض thinking «minimal» ما بقتش تتشطب. من غير SQL.

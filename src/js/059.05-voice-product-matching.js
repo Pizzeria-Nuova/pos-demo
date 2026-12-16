@@ -66,7 +66,6 @@ function gemMatchInfo(name, menu){
  }
  return bestScore >= 0.6 ? { prod: best, sure: bestSure } : { prod: null, sure: false };
 }
-function gemMatchProduct(name, menu){ return gemMatchInfo(name, menu).prod; }
 /* v52: alternative ordinate per somiglianza (per i bottoni di correzione rapida nella revisione) */
 function gemRankMatches(name, menu, limit, skipId){
  const n = gemNorm(name), tk = gemTokens(name);
@@ -364,6 +363,7 @@ function gemCleanAddress(a){
 /* v51: avviso doppione - stesso cliente, stessi articoli, negli ultimi 20 minuti */
 function gemDupCheck(phone, name, rows){
  try{
+ if(window.bpCdFlowOk && window.bpCdFlowOk(phone)) return null; /* b38.209: مسودة مكالمة = مكالمة مستقلة */
  const agg = arr => {
  const m = {};
  arr.forEach(x => { const k = x.b + '|' + x.s; m[k] = (m[k] || 0) + x.q; });

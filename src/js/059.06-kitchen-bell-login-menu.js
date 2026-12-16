@@ -67,10 +67,105 @@ function playOrderChime(forceTest=false){
  }catch(e){ bpWarn(e); }
 }
 
+/* b38.216 · تنبيه قوي للأوردر الأونلاين (source='online'): جرس مزدوج عالي + اهتزاز طويل + لافتة ثابتة لحد ما تلمسها؛ الجرس يتكرر كل 9 ثواني (حد أقصى 6 مرات).
+   بيسكت بس لو اخترت 🔕 Audio OFF صراحةً. الأوردرات العادية (كاشير/تليفون) فضلت بالجرس الخفيف القديم. */
+window.__bpOnl = window.__bpOnl || {tm: null, n: 0};
+/* b38.218 · الجرس لازم يرن حتى لو الأوردر وصل والمتصفح مقفّل الصوت: (1) فتح الصوت من أول لمسة على الشاشة، (2) انتظار resume قبل الجدولة،
+   (3) لو WebAudio ما اشتغلش نفس الجرس بيتشغّل بعنصر <audio> من ملف WAV مولَّد، (4) تجاهل كتم 🔔 القديم (الأوردر الأونلاين مهم). */
+window.__bpBell = window.__bpBell || {ctx: null, wav: null};
+function bpBellCtx(){
+ const B = window.__bpBell, AC = window.AudioContext || window.webkitAudioContext;
+ if(!AC) return null;
+ if(!B.ctx || B.ctx.state === 'closed'){ B.ctx = audioCtx = new AC(); }
+ return B.ctx;
+}
+function bpBellUnlock(){
+ try{
+ const c = bpBellCtx(); if(!c) return;
+ if(c.state !== 'running'){ const p = c.resume(); if(p && p.catch) p.catch(function(){}); }
+ const b = c.createBuffer(1, 1, 22050), src = c.createBufferSource(); src.buffer = b; src.connect(c.destination); src.start(0);
+ }catch(e){}
+}
+['pointerdown', 'touchend', 'click', 'keydown'].forEach(function(ev){ document.addEventListener(ev, bpBellUnlock, {capture: true, passive: true}); });
+document.addEventListener('visibilitychange', function(){ if(!document.hidden) bpBellUnlock(); });
+function bpBellWav(){
+ const B = window.__bpBell; if(B.wav) return B.wav;
+ const sr = 22050, hits = [[880, 0], [880, 0.42], [1318.5, 0.9], [1760, 1.18]], len = Math.floor(sr * 2.2), data = new Int16Array(len);
+ hits.forEach(function(h){ for(let n = 0; n < sr * 0.9; n++){ const t = n / sr, k = Math.floor((h[1] + t) * sr); if(k >= len) break;
+  const env = Math.min(1, t / 0.015) * Math.exp(-t * 4.2), v = env * (0.55 * Math.sin(2 * Math.PI * h[0] * t) + 0.25 * Math.sin(2 * Math.PI * h[0] * 2.01 * t) + 0.12 * Math.sin(2 * Math.PI * h[0] * 3.02 * t));
+  data[k] = Math.max(-32767, Math.min(32767, data[k] + v * 14000)); } });
+ const buf = new ArrayBuffer(44 + len * 2), dv = new DataView(buf);
+ const w = function(o, t){ for(let q = 0; q < t.length; q++) dv.setUint8(o + q, t.charCodeAt(q)); };
+ w(0, 'RIFF'); dv.setUint32(4, 36 + len * 2, true); w(8, 'WAVE'); w(12, 'fmt '); dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+ dv.setUint32(24, sr, true); dv.setUint32(28, sr * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true); w(36, 'data'); dv.setUint32(40, len * 2, true);
+ let pk = 1; for(let q = 0; q < len; q++) pk = Math.max(pk, Math.abs(data[q])); const gn = 31000 / pk;
+ for(let q = 0; q < len; q++) dv.setInt16(44 + q * 2, Math.round(data[q] * gn), true);
+ B.wav = new Audio(URL.createObjectURL(new Blob([buf], {type: 'audio/wav'}))); B.wav.volume = 1; return B.wav;
+}
+function bpBellFallback(){ try{ const a = bpBellWav(); a.currentTime = 0; const p = a.play(); if(p && p.catch) p.catch(function(){}); }catch(e){} }
+function playOnlineBell(){
+ let c = null; try{ c = bpBellCtx(); }catch(e){}
+ const go = function(){
+ try{
+ const now = c.currentTime, out = c.createGain(), cmp = c.createDynamicsCompressor();
+ cmp.threshold.value = -14; cmp.knee.value = 8; cmp.ratio.value = 12; cmp.attack.value = 0.003; cmp.release.value = 0.25;
+ out.gain.value = 2.2; out.connect(cmp); cmp.connect(c.destination); /* b38.219: أعلى مع ضاغط يمنع التشويه */
+ const hits = [{f: 880, t: 0}, {f: 880, t: 0.42}, {f: 1318.5, t: 0.9}, {f: 1760, t: 1.18}];
+ hits.forEach(function(h){
+ [[1, 0.55], [2.01, 0.25], [3.02, 0.12]].forEach(function(p){
+ const o = c.createOscillator(), g = c.createGain();
+ o.type = 'sine'; o.frequency.setValueAtTime(h.f * p[0], now + h.t);
+ g.gain.setValueAtTime(0.001, now + h.t);
+ g.gain.exponentialRampToValueAtTime(p[1], now + h.t + 0.015);
+ g.gain.exponentialRampToValueAtTime(0.001, now + h.t + 0.9);
+ o.connect(g); g.connect(out); o.start(now + h.t); o.stop(now + h.t + 0.95);
+ });
+ });
+ }catch(e){ bpWarn(e); bpBellFallback(); }
+ };
+ if(!c){ bpBellFallback(); return; }
+ if(c.state === 'running'){ go(); return; }
+ let done = false;
+ const t = setTimeout(function(){ if(!done){ done = true; bpBellFallback(); } }, 500); /* resume ما رجعش: شغّل الجرس بالـ<audio> */
+ try{ c.resume().then(function(){ if(!done){ done = true; clearTimeout(t); go(); } }).catch(function(){ if(!done){ done = true; clearTimeout(t); bpBellFallback(); } }); }
+ catch(e){ if(!done){ done = true; clearTimeout(t); bpBellFallback(); } }
+}
+function bpOnlineSpeak(){
+ try{
+ const ss = window.speechSynthesis; if(!ss) return;
+ ss.cancel();
+ const u = function(){ const x = new SpeechSynthesisUtterance('Ordine online!'); x.lang = 'it-IT'; x.rate = 0.9; x.pitch = 1; x.volume = 1; return x; };
+ ss.speak(u()); ss.speak(u());
+ }catch(e){}
+}
+function bpOnlineStop(){
+ const S = window.__bpOnl; clearInterval(S.tm); S.tm = null; S.n = 0;
+ try{ if(navigator.vibrate) navigator.vibrate(0); }catch(e){}
+ try{ if(window.speechSynthesis) window.speechSynthesis.cancel(); }catch(e){}
+ const t = el('liveOrderToast'); if(t){ t.classList.add('hidden'); t.classList.remove('bp-onl'); }
+}
+function bpOnlineAlert(ord){
+ const S = window.__bpOnl; clearInterval(S.tm); S.n = 1;
+ playOnlineBell();
+ setTimeout(bpOnlineSpeak, 1500); /* بعد الجرس: «Ordine online! Ordine online!» */
+ try{ if(navigator.vibrate) navigator.vibrate([500, 150, 500, 150, 800]); }catch(e){}
+ S.tm = setInterval(()=>{ if(++S.n > 6){ clearInterval(S.tm); S.tm = null; return; } playOnlineBell(); setTimeout(bpOnlineSpeak, 1500); try{ if(navigator.vibrate) navigator.vibrate([400, 150, 400]); }catch(e){} }, 9000);
+ const t = el('liveOrderToast');
+ el('toastTitle').textContent = `🌐 ORDINE ONLINE #${ord.order_number || ord.id}!`;
+ el('toastSub').textContent = `${ord.customer_name||'Cliente'} · ${ord.order_type||'Ordine'} · ${euro(ord.total != null ? ord.total : ord.total_amount)} — tocca per fermare`;
+ t.classList.remove('hidden'); t.classList.add('bp-onl');
+ if(!t.__onl){ t.__onl = 1; t.addEventListener('click', bpOnlineStop); }
+ if(!document.getElementById('bpOnlCss')){ const st = document.createElement('style'); st.id = 'bpOnlCss';
+ st.textContent = '#liveOrderToast.bp-onl{background:#c2410c!important;color:#fff!important;border:3px solid #fde047!important;box-shadow:0 0 0 4px rgba(194,65,12,.35),0 10px 30px rgba(0,0,0,.45)!important;animation:bpOnlPulse 1s ease-in-out infinite;z-index:2147483000!important}#liveOrderToast.bp-onl *{color:#fff!important}@keyframes bpOnlPulse{50%{transform:scale(1.04)}}';
+ document.head.appendChild(st); }
+}
+window.bpOnlineStop = bpOnlineStop;
+
 function triggerNewOrderNotification(ord){
  try{ if(navigator.vibrate && !el('app').classList.contains('hidden')) navigator.vibrate([250, 120, 250]); }catch(e){ bpWarn(e); } // ex v25-wake
  var __app = el('app');
  if(__app && __app.classList.contains('hidden')) return; // ex v24-e: niente avvisi se non sei loggato
+ if(String(ord && ord.source || '').toLowerCase() === 'online'){ bpOnlineAlert(ord); return; }
  playOrderChime(false);
  el('toastTitle').textContent = `🔔 Nuovo Ordine #${ord.id}!`;
  el('toastSub').textContent = `${ord.customer_name||'Cliente'} · ${ord.order_type||'Ordine'} · ${euro(ord.total)}`;
@@ -408,7 +503,6 @@ function bpRefreshSettingsPanel(){
  if(vl){ vl.textContent = bpVoiceLang() === 'ar-EG' ? '🎤 عربي' : '🎤 Italiano'; }
  }catch(e){}
  // للاسف البرنامج لا يفتح الكود به مشكلة
- console.log('[settings-panel] bpRefreshSettingsPanel rendered');
 }
 
 function toggleAddress(){
@@ -966,6 +1060,7 @@ function bpCheckCreditOrder(){
 }
 function bpConfirmDuplicateOrder(){
  if(!bpCheckCreditOrder()) return false;
+ try{ if(window.bpCdFlowOk && window.bpCdFlowOk(el('phone').value)) return true; }catch(e){} /* b38.209: مسودة مكالمة = مكالمة مستقلة */
  var phoneInput = el('phone');
  var custInput = el('customer');
  if(!phoneInput || !custInput) return true;

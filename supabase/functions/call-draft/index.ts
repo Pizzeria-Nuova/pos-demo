@@ -3,6 +3,8 @@
 // v4: x-file-name opzionale. v5: analisi in background (202), timeout per modello, rielaborazione con x-redo-id.
 // v6: prompt piu' rigoroso (conta ogni articolo, quantita' ripetute, controlli incrociati) + controlli lato server sulla confidenza. supabase-js fissato a 2.45.4.
 // v7: durante l'analisi status='new' con draft NULL (il vincolo call_drafts_status_check non ammette 'processing'); l'app nasconde le bozze senza draft.
+// v11: «حلّل تاني» dal POS (JWT del titolare/manager, CORS) oltre al segreto del telefono; 5o modello di riserva.
+// v10: due modelli subito in parallelo; regola piu' severa per i "senza".
 // v9: velocita' (thinking 'low', modelli in parallelo dopo 12s, pulizia in background), 409 sui doppioni, registro call_review, note call_hints.
 // v8: numero di telefono affidabile. Prima era "l'ultima chiamata degli ultimi 40 minuti": con due chiamate ravvicinate la prima bozza prendeva il numero della seconda.
 //     Ora: (1) numero nel nome file Samsung (Registrazione_chiamata__<num>_aammgg_hhmmss); (2) senza nome file: inizio chiamata = adesso - durata audio (atomo mvhd),
@@ -14,8 +16,18 @@ const PER_HOUR = 40;
 const KEEP_DAYS = 7;
 const MODEL_TIMEOUT_MS = 45_000;
 const HEDGE_MS = 12_000; // v9: se il modello non risponde entro 12s parte anche il successivo; vince il primo valido
-const MODELS = ['gemini-flash-latest', 'gemini-3.5-flash', 'gemini-3.8-flash', 'gemini-flash-lite-latest'];
-const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { 'Content-Type': 'application/json' } });
+const MODELS = ['gemini-flash-latest', 'gemini-3.5-flash', 'gemini-3.8-flash', 'gemini-flash-lite-latest', 'gemini-3.5-flash-lite'];
+const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-redo-id, x-client-info' };
+const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { 'Content-Type': 'application/json', ...CORS } });
+
+// v11: dal POS si puo' solo rianalizzare, e solo con la sessione di un manager
+async function isManager(req: Request): Promise<boolean> {
+  const auth = req.headers.get('authorization') ?? '';
+  if (!/^Bearer .{20,}/.test(auth)) return false;
+  const u = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: auth } }, auth: { persistSession: false } });
+  const { data, error } = await u.rpc('bp_is_manager');
+  return !error && data === true;
+}
 
 function romeOffsetMin(ms: number): number {
   const p = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Rome', timeZoneName: 'shortOffset' }).formatToParts(new Date(ms)).find((x) => x.type === 'timeZoneName')?.value ?? 'GMT+1';
@@ -120,7 +132,7 @@ function firstAnswer(parts: unknown, schema: unknown): Promise<{ out: any; model
         if (next < MODELS.length) launch(); else if (!running) finish(null, '');
       });
     };
-    launch();
+    launch(); launch(); // v10: i primi due modelli partono insieme
   });
 }
 
@@ -145,7 +157,7 @@ async function analyze(sb: any, id: number, buf: Uint8Array, mt: string) {
   try {
     const { data: menu } = await sb.from('menu').select('name,category').eq('active', true).limit(400);
     const menuTxt = (menu ?? []).map((m: any) => `${m.name} [${m.category ?? ''}]`).join('; ');
-    const prompt = `Sei l'assistente di una pizzeria italiana (pizza, kebab, panini, piadine, fritti, bibite). Ascolta la registrazione INTERA di una telefonata (puo' durare piu' di un minuto, con ripetizioni e correzioni) e ricava una BOZZA d'ordine. Il cliente parla italiano (a volte con accento straniero). Usa SOLO nomi del menu quando possibile.\nMENU: ${menuTxt}\n\nREGOLE:\n1) Prima trascrivi tutto in "transcript" (completo, fino alla fine della chiamata).\n2) Poi elenca OGNI articolo ordinato, senza saltarne nessuno: pizze, panini, fritti, bibite, acqua. Se il cliente ripete lo stesso articolo (es. "due Quattro Stagioni" oppure lo dice due volte di seguito) metti UNA riga con la quantita' giusta (qty). Se l'operatore ripete l'ordine per conferma, NON contare due volte: conta quello che il cliente vuole alla fine.\n3) Aggiunte ("con", "piu'") in "added" (es. patate fritte, acciughe), cose tolte ("senza") in "removed". Se un articolo ha un extra che e' anche un prodotto (es. pizza con patate fritte), mettilo comunque nell'articolo come "added".\n4) Se il cliente dice un numero totale ("tre pizze") e gli articoli elencati non tornano, scrivilo in "uncertain". Se corregge qualcosa, vale l'ultima versione.\n5) "type" = Consegna, Asporto o Tavolo. "time" = orario HH:MM FINALE concordato; se nella chiamata ci sono due orari diversi (es. 15:15 poi 15:00) usa l'ultimo e scrivi il dubbio in "uncertain". "address" = indirizzo se consegna. "customer" = nome solo se detto.\n6) Non inventare. Qualsiasi dubbio (nome articolo poco chiaro, quantita' incerta, orario ambiguo) va in "uncertain" (frase breve in italiano). "size" = Normale o Maxi. Se non e' un ordine metti is_order=false.\n7) "confidence" da 0 a 1: 0.9 o piu' SOLO se ogni articolo, quantita', orario e indirizzo sono chiari e non c'e' nessun dubbio.`;
+    const prompt = `Sei l'assistente di una pizzeria italiana (pizza, kebab, panini, piadine, fritti, bibite). Ascolta la registrazione INTERA di una telefonata (puo' durare piu' di un minuto, con ripetizioni e correzioni) e ricava una BOZZA d'ordine. Il cliente parla italiano (a volte con accento straniero). Usa SOLO nomi del menu quando possibile.\nMENU: ${menuTxt}\n\nREGOLE:\n1) Prima trascrivi tutto in "transcript" (completo, fino alla fine della chiamata).\n2) Poi elenca OGNI articolo ordinato, senza saltarne nessuno: pizze, panini, fritti, bibite, acqua. Se il cliente ripete lo stesso articolo (es. "due Quattro Stagioni" oppure lo dice due volte di seguito) metti UNA riga con la quantita' giusta (qty). Se l'operatore ripete l'ordine per conferma, NON contare due volte: conta quello che il cliente vuole alla fine.\n3) Aggiunte ("con", "piu'") in "added" (es. patate fritte, acciughe), cose tolte ("senza") in "removed". Cerca nella trascrizione OGNI "senza"/"no" e ogni risposta a domande come "completo?" o "cipolla, piccante?": l'ingrediente rifiutato DEVE stare in "removed" dell'articolo giusto, anche se e' detto dopo. Se un articolo ha un extra che e' anche un prodotto (es. pizza con patate fritte), mettilo comunque nell'articolo come "added".\n4) Se il cliente dice un numero totale ("tre pizze") e gli articoli elencati non tornano, scrivilo in "uncertain". Se corregge qualcosa, vale l'ultima versione.\n5) "type" = Consegna, Asporto o Tavolo. "time" = orario HH:MM FINALE concordato; se nella chiamata ci sono due orari diversi (es. 15:15 poi 15:00) usa l'ultimo e scrivi il dubbio in "uncertain". "address" = indirizzo se consegna. "customer" = nome solo se detto.\n6) Non inventare. Qualsiasi dubbio (nome articolo poco chiaro, quantita' incerta, orario ambiguo) va in "uncertain" (frase breve in italiano). "size" = Normale o Maxi. Se non e' un ordine metti is_order=false.\n7) "confidence" da 0 a 1: 0.9 o piu' SOLO se ogni articolo, quantita', orario e indirizzo sono chiari e non c'e' nessun dubbio.`;
     const schema = { type: 'OBJECT', properties: { is_order: { type: 'BOOLEAN' }, transcript: { type: 'STRING' }, customer: { type: 'STRING' }, address: { type: 'STRING' }, type: { type: 'STRING' }, time: { type: 'STRING' }, payment: { type: 'STRING' }, notes: { type: 'STRING' }, items: { type: 'ARRAY', items: { type: 'OBJECT', properties: { name: { type: 'STRING' }, qty: { type: 'INTEGER' }, size: { type: 'STRING' }, removed: { type: 'ARRAY', items: { type: 'STRING' } }, added: { type: 'ARRAY', items: { type: 'STRING' } }, note: { type: 'STRING' } }, required: ['name', 'qty'] } }, uncertain: { type: 'ARRAY', items: { type: 'STRING' } }, confidence: { type: 'NUMBER' } }, required: ['is_order', 'transcript', 'items', 'confidence'] };
     // frasi approvate dal titolare dopo la revisione (bp_hooks key='call_hints')
     const { data: hints } = await sb.from('bp_hooks').select('value').eq('key', 'call_hints').maybeSingle();
@@ -170,12 +182,14 @@ async function analyze(sb: any, id: number, buf: Uint8Array, mt: string) {
 function bg(p: Promise<unknown>) { try { (globalThis as any).EdgeRuntime.waitUntil(p); } catch { /* senza waitUntil: gira comunque */ } }
 
 Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   if (req.method !== 'POST') return json({ error: 'method' }, 405);
   const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 
   const { data: hook } = await sb.from('bp_hooks').select('value').eq('key', 'call_secret').maybeSingle();
   const sent = req.headers.get('x-call-secret') ?? '';
-  if (!hook?.value || hook.value.length < 20 || sent !== hook.value) return json({ error: 'unauthorized' }, 401);
+  const phoneOk = !!hook?.value && hook.value.length >= 20 && sent === hook.value;
+  if (!phoneOk && !(Number(req.headers.get('x-redo-id') ?? 0) > 0 && await isManager(req))) return json({ error: 'unauthorized' }, 401);
 
   // rielaborazione di una bozza gia' salvata (file gia' nello storage)
   const redo = Number(req.headers.get('x-redo-id') ?? 0);

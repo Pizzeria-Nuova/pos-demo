@@ -2783,9 +2783,26 @@
     "js/351-bpbagcheck.js",
     "js/352-bpshift.js",
     "js/353-bpdevicebackup.js",
-    "js/354-bpverchip.js"
+    "js/354-bpverchip.js",
+    "js/355-bpvault.js"
    ],
    "open": "<script id=\"bpCashHelp\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/356-bppermsjs.js"
+   ],
+   "open": "<script id=\"bpPermsJs\">",
+   "tail": "</script>\n"
+  },
+  {
+   "type": "script",
+   "files": [
+    "js/357-bppastjs.js"
+   ],
+   "open": "<script id=\"bpPastJs\">",
    "tail": "</script>\n"
   },
   {

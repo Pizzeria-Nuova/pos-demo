@@ -21,10 +21,25 @@
  function hm(t){ var d = new Date(t); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
  function menu(){ try{ return getActiveMenu() || []; }catch(e){ return []; } }
 
+ /* b38.229 · اسم العميل بيتقري وقت العرض من سجل العملاء (ثم أوردرات الجهاز)، فأي اسم يتسجل بعدين يظهر على كل مسودات الرقم */
+ var NAMES = {}, namesAt = 0;
+ function goodName(n){ n = String(n || '').trim(); return n && !/^(cliente|sconosciuto|مجهول)$/i.test(n) && !/^[\d\s+().-]+$/.test(n) ? n : ''; }
+ async function loadNames(force){
+  if(!force && Date.now() - namesAt < 60000) return; namesAt = Date.now();
+  try{ var r = await sb.from('customers').select('name,phone').not('phone', 'is', null).order('last_seen', {ascending:false}).limit(2000);
+   if(r.error) return; var m = {}; (r.data || []).forEach(function(c){ var k = key(c.phone), n = goodName(c.name); if(k && n && !m[k]) m[k] = n; }); NAMES = m; }catch(e){}
+ }
+ function nameFor(phone){
+  var k = key(phone); if(k.length < 9) return ''; if(NAMES[k]) return NAMES[k];
+  try{ for(var i = 0; i < orders.length; i++){ var o = orders[i]; if(key(o.customer_phone || o.phone) === k && goodName(o.customer_name)) return goodName(o.customer_name); } }catch(e){}
+  return '';
+ }
+
  /* ---------- قراءة المسودات ---------- */
  async function load(){
   if(loading || !mgr()) return; loading = true; lastLoad = Date.now();
   try{
+   await loadNames();
    var r = await sb.from('call_drafts').select('id,created_at,called_at,phone,caller_label,status,confidence,draft,file_path').eq('status', 'new').not('draft', 'is', null).gte('created_at', new Date(Date.now() - 12 * 3600000).toISOString()).order('created_at', {ascending:true}).limit(30);
    if(!r.error){ ROWS = r.data || [];
     /* b38.210 · الرقم الحقيقي = الرقم اللي في اسم ملف التسجيل (Registrazione_chiamata__39…_يومشهر_وقت) لو الدالة سجّلت رقم تاني (مكالمتين ورا بعض) */
@@ -86,7 +101,7 @@
   var type = /^(Consegna|Asporto|Tavolo)$/.test(String(d.type || '')) ? d.type : '';
   var pay = /cont/i.test(d.payment || '') ? 'Contanti' : /cart|pos|bancomat/i.test(d.payment || '') ? 'Carta' : '';
   var conf = Number(r.confidence) || 0, unc = Array.isArray(d.uncertain) ? d.uncertain.filter(Boolean) : [];
-  var parsed = {customerName:String(d.customer || '').trim(), phone:r.phone || '', address:String(d.address || '').trim(), orderType:type || (d.address ? 'Consegna' : 'Asporto'), deliveryTime:/^\d{1,2}:\d{2}$/.test(String(d.time || '')) ? d.time : '', paymentMethod:pay, notes:String(d.notes || '').trim(), transcript:String(d.transcript || ''),
+  var parsed = {customerName:nameFor(r.phone) || String(d.customer || '').trim(), phone:r.phone || '', address:String(d.address || '').trim(), orderType:type || (d.address ? 'Consegna' : 'Asporto'), deliveryTime:/^\d{1,2}:\d{2}$/.test(String(d.time || '')) ? d.time : '', paymentMethod:pay, notes:String(d.notes || '').trim(), transcript:String(d.transcript || ''),
    items:rows.map(function(x){ return {name:x.ai, quantity:x.qty, size:x.size, removed:x.rem, added:x.add, confidence:'high'}; }), uncertainFields:[]};
   var lvl = 'g', why = [];
   if(!rows.length){ lvl = 'r'; why.push('مفيش أصناف'); }
@@ -278,25 +293,46 @@
  function isOpenNow(id){ try{ return open().some(function(r){ return String(r.id) === String(id); }); }catch(e){ return false; } }
  var ST = {new:'🟢 جاهزة', confirmed:'✅ اتثبتت', dismissed:'🚫 اتجاهلت', error:'⚠️ خطأ'};
  function sumItems(d){ try{ return (d.items || []).map(function(i){ return (i.qty || 1) + '× ' + i.name; }).join(' · '); }catch(e){ return ''; } }
+ /* b38.231: مسودة من غير تحليل: فشلت، أو لسه بتتحلل (أول دقيقتين) */
+ function busyRow(x){ return !x.draft && x.status === 'new' && Date.now() - new Date(x.created_at).getTime() < 120000; }
+ function failedRow(x){ return !x.draft && !busyRow(x); }
+ async function redo(id, b){
+  b.disabled = true; b.textContent = '⏳ بيتحلل…';
+  try{
+   var h = hidden(); delete h[id]; ls(HIDE, JSON.stringify(h)); forceId(id);
+   var r = await sb.functions.invoke('call-draft', {body:{}, headers:{'x-redo-id':String(id)}}); if(r && r.error) throw r.error;
+   /* المسودة بتتفتح لوحدها لما التحليل يخلص */
+   for(var i = 0; i < 40; i++){
+    await new Promise(function(ok){ setTimeout(ok, 3000); });
+    var q = await sb.from('call_drafts').select('id,status,draft').eq('id', id), x = q.data && q.data[0];
+    if(x && x.draft){ await load(); if($('bpCdOld')) openOld(); return; }
+    if(x && x.status === 'error'){ b.disabled = false; b.textContent = '⚠️ جوجل زحمة · جرّب تاني'; return; }
+   }
+   b.disabled = false; b.textContent = '🔁 حلّل تاني';
+  }catch(er){ b.disabled = false; b.textContent = '⚠️ ما اتبعتش · جرّب تاني'; }
+ }
+
  async function openOld(){
   if(!mgr()) return; var o = $('bpCdOld'); if(o) o.remove();
   o = document.createElement('div'); o.id = 'bpCdOld'; o.className = 'no-print'; o.setAttribute('data-noar', '1'); o.setAttribute('dir', 'rtl');
   o.innerHTML = '<div class="od-box"><div class="od-hd"><b>🗂️ مسودات المكالمات (7 أيام)</b><button type="button" data-o="x">✕</button></div><div class="od-l">… بحمّل</div></div>';
   o.addEventListener('click', oldClick); document.body.appendChild(o);
   var rows = [];
+  await loadNames(true);
   try{ var r = await sb.from('call_drafts').select('id,created_at,called_at,phone,caller_label,status,confidence,draft,file_path').gte('created_at', new Date(Date.now() - 7 * 864e5).toISOString()).order('created_at', {ascending:false}).limit(40); rows = r.data || []; }catch(e){}
   var l = o.querySelector('.od-l'); if(!l) return;
   ROWSOLD = {}; rows.forEach(function(x){ ROWSOLD[x.id] = x; });
   l.innerHTML = rows.length ? rows.map(function(x){
-   var t = new Date(x.called_at || x.created_at), d = x.draft || {}, nm = (d.customer || x.caller_label || x.phone || 'مجهول');
-   return '<div class="od-c" data-id="' + esc(x.id) + '"><div class="od-t"><b dir="auto">' + esc(nm) + '</b><span>' + t.getDate() + '/' + (t.getMonth() + 1) + ' ' + hm(t.getTime()) + '</span></div><div class="od-s">' + (ST[x.status] || esc(x.status)) + (x.phone ? ' · <bdi>' + esc(x.phone) + '</bdi>' : '') + '</div><div class="od-i">' + (esc(sumItems(d)) || '—') + '</div><div class="od-b">' +
-    (x.file_path ? '<button type="button" data-o="play">▶ اسمع</button>' : '') + ((x.status !== 'new' || !isOpenNow(x.id)) ? '<button type="button" class="go" data-o="back">↩️ رجّع كمسودة</button>' : '') + '</div><div class="cd-au"></div></div>';
+   var t = new Date(x.called_at || x.created_at), d = x.draft || {}, nm = (nameFor(x.phone) || d.customer || x.caller_label || x.phone || 'مجهول');
+   return '<div class="od-c" data-id="' + esc(x.id) + '"><div class="od-t"><b dir="auto">' + esc(nm) + '</b><span>' + t.getDate() + '/' + (t.getMonth() + 1) + ' ' + hm(t.getTime()) + '</span></div><div class="od-s">' + (failedRow(x) ? '⚠️ التحليل فشل' : busyRow(x) ? '⏳ بيتحلل…' : (ST[x.status] || esc(x.status))) + (x.phone ? ' · <bdi>' + esc(x.phone) + '</bdi>' : '') + '</div><div class="od-i">' + (esc(sumItems(d)) || '—') + '</div><div class="od-b">' +
+    (x.file_path ? '<button type="button" data-o="play">▶ اسمع</button>' : '') + (!x.draft ? (x.file_path && !busyRow(x) ? '<button type="button" class="go" data-o="redo">🔁 حلّل تاني</button>' : '') : (x.status !== 'new' || !isOpenNow(x.id)) ? '<button type="button" class="go" data-o="back">↩️ رجّع كمسودة</button>' : '') + '</div><div class="cd-au"></div></div>';
   }).join('') : '<div class="od-ok">مفيش مسودات</div>';
  }
  async function oldClick(e){
   var b = e.target.closest('button[data-o]'), o = $('bpCdOld'); if(e.target === o) return o.remove(); if(!b) return;
   var a = b.getAttribute('data-o'); if(a === 'x') return o.remove();
   var c = b.closest('.od-c'); if(!c) return; var id = c.getAttribute('data-id');
+  if(a === 'redo') return void redo(id, b);
   if(a === 'back'){
    b.disabled = true;
    try{ var h = hidden(); delete h[id]; ls(HIDE, JSON.stringify(h)); forceId(id); var r = await sb.from('call_drafts').update({status:'new', order_id:null}).eq('id', id); if(r && r.error) throw r.error; }catch(er){ b.disabled = false; b.textContent = '⚠️ ما اتحفظش'; return; }
@@ -390,6 +426,7 @@
 
  function tick(){
   try{
+   if(mgr() && !document.hidden) loadNames();
    if(!mgr()){ paint(); return; }
    subscribe();
    if(Date.now() - lastLoad > (Date.now() < HOT ? 2500 : 15000)) load(); else paint();

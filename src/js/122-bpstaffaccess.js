@@ -10,9 +10,42 @@
   + "create policy \"sa_write\" on staff_access for all to authenticated using (exists (select 1 from staff_profiles s where lower(s.email)=lower(auth.jwt()->>'email') and s.role='manager')) with check (exists (select 1 from staff_profiles s where lower(s.email)=lower(auth.jwt()->>'email') and s.role='manager'));";
  function mins(t){ var a = String(t||'').split(':'); return (parseInt(a[0],10)||0)*60 + (parseInt(a[1],10)||0); }
  window.BP_ACC = null;
+ var ACC_EMAIL = '';
+ /* b38.232: ferie / giorno di riposo — la «giornata» di lavoro finisce alle 05:00 */
+ function dayStr(d){ return d.getFullYear() + '-' + ('0' + (d.getMonth()+1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+ function today(){ return dayStr(new Date(Date.now() - 5*3600*1000)); }
+ window.bpAccIsOff = function(r){ if(!r || !r.off_from) return false; var t = today(); return t >= r.off_from && t <= (r.off_to || r.off_from); };
+ var MSGS = ['Buon riposo! Oggi ci penso io 💪', 'Buone vacanze! Goditele, te le meriti 🌴', 'Riposati bene, grazie per il tuo lavoro ❤️', 'Auguri! Ti aspettiamo presto 🎉'];
+ function backDay(to){ var p = String(to).split('-'), d = new Date(+p[0], +p[1]-1, +p[2]+1); return d.toLocaleDateString('it-IT', {weekday:'long', day:'numeric', month:'long'}); }
+ function offScreen(){
+  var el = document.getElementById('bpOffScr');
+  var role = window.BP_ROLE, app = document.getElementById('app');
+  var on = !!(role && role !== 'manager' && window.bpAccIsOff(window.BP_ACC) && app && !app.classList.contains('hidden'));
+  if(!on){ if(el) el.remove(); return; }
+  var r = window.BP_ACC, key = [r.off_from, r.off_to, r.off_msg].join('|');
+  if(document.fullscreenElement){ try{ document.exitFullscreen(); }catch(e){} }
+  if(el && el.getAttribute('data-k') === key){ if(el !== document.body.lastElementChild) document.body.appendChild(el); return; }
+  if(el) el.remove();
+  el = document.createElement('div'); el.id = 'bpOffScr'; el.setAttribute('data-k', key); el.setAttribute('translate', 'no'); el.dir = 'ltr';
+  el.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:linear-gradient(160deg,#b42318 0%,#7f1d1d 100%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:min(18px,3vh);padding:min(28px,4vh) 24px;text-align:center;overflow:auto;box-sizing:border-box';
+  var add = function(tag, text, css){ var x = document.createElement(tag); x.textContent = text; x.style.cssText = css; el.appendChild(x); return x; };
+  add('div', '🌴', 'font-size:min(72px,16vh);line-height:1');
+  add('div', r.off_msg || MSGS[0], 'font-size:min(28px,7.5vh);font-weight:900;line-height:1.35;max-width:560px;white-space:pre-wrap');
+  add('div', 'Ci vediamo ' + backDay(r.off_to || r.off_from), 'font-size:17px;font-weight:700;opacity:.9');
+  var b = add('button', '🔄 Cambia account', 'margin-top:min(14px,2vh);padding:11px 28px;border-radius:12px;border:1.5px solid rgba(255,255,255,.6);background:transparent;color:#fff;font-weight:800;font-size:15px;flex:0 0 auto');
+  /* b38.233: la schermata resta finché la pagina si ricarica sul login (nessuna vista di lavoro sotto) */
+  b.type = 'button'; b.onclick = function(){
+   b.disabled = true; var done = false, go = function(){ if(done) return; done = true; location.reload(); };
+   setTimeout(go, 3000);
+   try{ Promise.resolve(sb.auth.signOut({scope: 'local'})).then(go, go); }catch(e){ go(); }
+  };
+  document.body.appendChild(el);
+ }
+ setInterval(function(){ try{ offScreen(); }catch(e){ console.warn('[bp] off', e); } }, 1000);
  window.bpAccFilter = function(list){
   var r = window.BP_ACC; if(window.BP_ROLE === 'manager') return list;
   if(!r) return (window.BP_ROLE === 'driver') ? [] : list; /* driver: senza regola caricata/impostata non vede nulla */
+  if(window.bpAccIsOff(r)) return [];
   var f = mins(r.from_time), t = mins(r.to_time), days = (r.days||[]).map(Number);
   if(window.BP_ROLE === 'driver'){ /* driver: conta l'ORA ATTUALE, non l'ora di creazione dell'ordine */
    var n = new Date(), nwd = new Date(n.getTime() - 5*3600*1000).getDay(), nm = n.getHours()*60 + n.getMinutes();
@@ -28,16 +61,20 @@
  };
  function rerender(){ try{ if(typeof renderOrders === 'function') renderOrders(); }catch(e){ console.warn(e); } try{ if(typeof loadOrders === 'function') loadOrders(); }catch(e){ console.warn(e); } }
  function loadMine(email){
+  if(ACC_EMAIL !== email){ ACC_EMAIL = email; window.BP_ACC = null; }
   var ck = 'bp_acc_' + email; try{ var c = localStorage.getItem(ck); if(c) window.BP_ACC = JSON.parse(c); }catch(e){}
+  offScreen();
   if(typeof sb === 'undefined' || !sb) return;
   Promise.resolve(sb.from('staff_access').select('*').ilike('email', email).limit(1)).then(function(r){
    if(!r || r.error) return;
-   var d = r.data && r.data[0]; window.BP_ACC = d || null;
+   if(ACC_EMAIL !== email) return;
+   var d = r.data && r.data[0], same = JSON.stringify(window.BP_ACC) === JSON.stringify(d || null); window.BP_ACC = d || null;
    try{ if(d) localStorage.setItem(ck, JSON.stringify(d)); else localStorage.removeItem(ck); }catch(e){}
-   rerender();
+   if(!same) rerender();
+   offScreen();
   });
  }
- setInterval(function(){ try{ if(window.BP_ROLE && window.BP_ROLE !== 'manager' && window.BP_ACC && typeof loadOrders === 'function') loadOrders(); }catch(e){} }, 60000);
+ setInterval(function(){ try{ if(window.BP_ROLE && window.BP_ROLE !== 'manager'){ if(ACC_EMAIL) loadMine(ACC_EMAIL); if(window.BP_ACC && typeof loadOrders === 'function') loadOrders(); } }catch(e){} }, 60000);
  var _al = window.bpAfterLogin;
  window.bpAfterLogin = function(user){
   if(typeof _al === 'function') _al.apply(this, arguments);
@@ -82,7 +119,14 @@
      + '</div>'
      /* الساعات */
      + '<div style="font-size:11.5px;font-weight:800;color:#6b7280;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px">🕐 ساعات العمل</div>'
-     + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div style="background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:10px;padding:10px"><div style="font-size:11px;font-weight:800;color:#166534;margin-bottom:5px">▶ من</div><input type="time" data-f="'+i+'" value="'+E(r.from_time)+'" style="width:100%;border:0;background:transparent;font-size:16px;font-weight:800;color:#14532d;padding:0;direction:ltr"></div><div style="background:#fff7ed;border:1.5px solid #fed7aa;border-radius:10px;padding:10px"><div style="font-size:11px;font-weight:800;color:#9a3412;margin-bottom:5px">⏹ إلى</div><input type="time" data-t="'+i+'" value="'+E(r.to_time)+'" style="width:100%;border:0;background:transparent;font-size:16px;font-weight:800;color:#7c2d12;padding:0;direction:ltr"></div></div>'
+     + '<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px"><div style="min-width:0;overflow:hidden;background:#f0fdf4;border:1.5px solid #bbf7d0;border-radius:10px;padding:10px"><div style="font-size:11px;font-weight:800;color:#166534;margin-bottom:5px">▶ من</div><input type="time" data-f="'+i+'" value="'+E(r.from_time)+'" style="width:100%;border:0;background:transparent;font-size:16px;font-weight:800;color:#14532d;padding:0;direction:ltr"></div><div style="min-width:0;overflow:hidden;background:#fff7ed;border:1.5px solid #fed7aa;border-radius:10px;padding:10px"><div style="font-size:11px;font-weight:800;color:#9a3412;margin-bottom:5px">⏹ إلى</div><input type="time" data-t="'+i+'" value="'+E(r.to_time)+'" style="width:100%;border:0;background:transparent;font-size:16px;font-weight:800;color:#7c2d12;padding:0;direction:ltr"></div></div>'
+     + '<div style="background:#eff6ff;border:1.5px solid #bfdbfe;border-radius:10px;padding:10px;margin-top:10px">'
+     + '<div style="font-size:13px;font-weight:900;color:#1e40af;margin-bottom:7px">🌴 إجازة · Ferie / Riposo' + (window.bpAccIsOff(r) ? ' — <span style="color:#b42318">شغّالة النهارده</span>' : '') + '</div>'
+     + '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-bottom:8px"><label style="min-width:0;font-size:11px;font-weight:800;color:#1e40af">من<input type="date" data-of="'+i+'" value="'+E(r.off_from)+'" style="display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;font-size:14px;font-weight:700"></label><label style="min-width:0;font-size:11px;font-weight:800;color:#1e40af">لحد<input type="date" data-ot="'+i+'" value="'+E(r.off_to)+'" style="display:block;width:100%;min-width:0;max-width:100%;box-sizing:border-box;font-size:14px;font-weight:700"></label></div>'
+     + '<div style="display:flex;gap:8px;margin-bottom:8px"><button type="button" data-otoday="'+i+'" style="flex:1;padding:8px;font-weight:800">النهارده بس</button><button type="button" data-oclr="'+i+'" style="flex:1;padding:8px;font-weight:800">إلغاء الإجازة</button></div>'
+     + '<select data-opick="'+i+'" style="width:100%;min-width:0;max-width:100%;box-sizing:border-box;margin-bottom:6px;font-size:14px"><option value="">رسالة جاهزة…</option>' + MSGS.map(function(m){ return '<option value="'+E(m)+'">'+E(m)+'</option>'; }).join('') + '</select>'
+     + '<textarea data-om="'+i+'" rows="2" maxlength="200" dir="auto" placeholder="'+E(MSGS[0])+'" style="width:100%;box-sizing:border-box;font-size:14px">'+E(r.off_msg)+'</textarea>'
+     + '</div>'
      + '</div>';
    });
    /* ── زرار الحفظ ── */
@@ -102,17 +146,23 @@
    });
    b.querySelectorAll('[data-f]').forEach(function(x){ x.onchange = function(){ rows[+x.getAttribute('data-f')].from_time = x.value || '00:00'; }; });
    b.querySelectorAll('[data-t]').forEach(function(x){ x.onchange = function(){ rows[+x.getAttribute('data-t')].to_time = x.value || '23:59'; }; });
+   b.querySelectorAll('[data-of]').forEach(function(x){ x.onchange = function(){ var r = rows[+x.getAttribute('data-of')]; r.off_from = x.value; if(x.value && (!r.off_to || r.off_to < x.value)) r.off_to = x.value; draw(); }; });
+   b.querySelectorAll('[data-ot]').forEach(function(x){ x.onchange = function(){ var r = rows[+x.getAttribute('data-ot')]; r.off_to = x.value; if(x.value && (!r.off_from || r.off_from > x.value)) r.off_from = x.value; draw(); }; });
+   b.querySelectorAll('[data-otoday]').forEach(function(x){ x.onclick = function(){ var r = rows[+x.getAttribute('data-otoday')]; r.off_from = r.off_to = today(); draw(); }; });
+   b.querySelectorAll('[data-oclr]').forEach(function(x){ x.onclick = function(){ var r = rows[+x.getAttribute('data-oclr')]; r.off_from = r.off_to = ''; draw(); }; });
+   b.querySelectorAll('[data-opick]').forEach(function(x){ x.onchange = function(){ if(!x.value) return; rows[+x.getAttribute('data-opick')].off_msg = x.value; draw(); }; });
+   b.querySelectorAll('[data-om]').forEach(function(x){ x.oninput = function(){ rows[+x.getAttribute('data-om')].off_msg = x.value; }; });
    b.querySelector('#bpAccSave').onclick = function(){
     var msg = b.querySelector('#bpAccMsg'); msg.textContent = '...';
     if(typeof sb === 'undefined' || !sb){ msg.textContent = '❌ لا يوجد اتصال بـ Supabase'; return; }
-    var payload = rows.map(function(r){ return {email: r.email, days: r.days.map(Number), from_time: r.from_time, to_time: r.to_time, updated_at: new Date().toISOString()}; });
+    var payload = rows.map(function(r){ return {email: r.email, days: r.days.map(Number), from_time: r.from_time, to_time: r.to_time, off_from: r.off_from || null, off_to: r.off_from ? (r.off_to || r.off_from) : null, off_msg: r.off_msg || null, updated_at: new Date().toISOString()}; });
     if(!payload.length){ msg.textContent = '✅'; return; }
-    Promise.resolve(sb.from('staff_access').upsert(payload, {onConflict: 'email'})).then(function(r){ msg.textContent = (r && r.error) ? ('❌ ' + r.error.message + ' — نفّذ الـ SQL الموجود بالأسفل أولًا') : '✅ تم الحفظ'; });
+    Promise.resolve(sb.from('staff_access').upsert(payload, {onConflict: 'email'})).then(function(r){ msg.textContent = (r && r.error) ? ('❌ ' + r.error.message) : '✅ تم الحفظ'; });
    };
   }
   draw();
   if(typeof sb !== 'undefined' && sb){
-   Promise.resolve(sb.from('staff_access').select('*')).then(function(r){ if(r && !r.error && r.data){ rows = r.data.map(function(d){ return {email: d.email, days: (d.days||[]).map(String), from_time: d.from_time, to_time: d.to_time}; }); } return sb.from('staff_profiles').select('email,role'); })
+   Promise.resolve(sb.from('staff_access').select('*')).then(function(r){ if(r && !r.error && r.data){ rows = r.data.map(function(d){ return {email: d.email, days: (d.days||[]).map(String), from_time: d.from_time, to_time: d.to_time, off_from: d.off_from || '', off_to: d.off_to || '', off_msg: d.off_msg || ''}; }); } return sb.from('staff_profiles').select('email,role'); })
     .then(function(r){ if(r && !r.error && r.data) staff = r.data.filter(function(x){ return x.role !== 'manager'; }).map(function(x){ return x.email; }); draw(); });
   }
  }
@@ -198,4 +248,88 @@
    if(document.getElementById('bpAccBtn') || tries > 20) clearInterval(t);
   }, 300);
  })();
+})();
+/* b38.234: scheda «Account e ruoli» in Impostazioni (solo responsabile; in database scrive solo il manager, policy sp_write) */
+(function(){
+ if(window.__bpRolesCard) return; window.__bpRolesCard = true;
+ var ROLES = [['manager','👑 Manager · مدير'], ['cashier','💶 Cassa · كاشير'], ['kitchen','🍕 Cucina · مطبخ'], ['driver','🛵 Fattorino · سواق']];
+ var rows = [], msg = '', shown = false;
+ function me(){ return String(window.BP_EMAIL || '').toLowerCase(); }
+ function el2(tag, css, text){ var x = document.createElement(tag); if(css) x.style.cssText = css; if(text != null) x.textContent = text; return x; }
+ function pick(val){
+  var s = el2('select', 'width:100%;min-width:0;box-sizing:border-box;font-size:14px;font-weight:800');
+  var list = ROLES.slice(); if(val && !list.some(function(r){ return r[0] === val; })) list.push([val, val]);
+  list.forEach(function(r){ var o = el2('option', '', r[1]); o.value = r[0]; s.appendChild(o); });
+  s.value = val; return s;
+ }
+ function roleName(v){ var r = ROLES.filter(function(x){ return x[0] === v; })[0]; return r ? r[1] : v; }
+ function card(){
+  var c = document.getElementById('bpRolesSet'); if(c) return c;
+  var grid = document.querySelector('#settingsTab .bp-set-grid'); if(!grid) return null;
+  c = el2('div', 'border-top-color:#7c3aed'); c.className = 'bp-set-card'; c.id = 'bpRolesSet'; c.setAttribute('data-noar', '1'); c.setAttribute('translate', 'no');
+  grid.insertBefore(c, grid.firstChild); return c;
+ }
+ function done(text){ msg = text; load(); }
+ /* le scritture richiedono la riga di ritorno: se la policy blocca, non arriva nessun errore ma zero righe */
+ function write(q, okText){
+  Promise.resolve(q.select()).then(function(r){
+   if(r && r.error) done('❌ ' + r.error.message);
+   else if(!r || !r.data || !r.data.length) done('❌ ما اتحفظش: لازم تكون داخل بحساب مدير');
+   else done(okText);
+  }, function(){ done('❌ مفيش اتصال'); });
+ }
+ function draw(){
+  var c = card(); if(!c) return; c.textContent = '';
+  var head = el2('div'); head.className = 'bp-set-head';
+  var ico = el2('span', 'background:#f5f3ff;color:#7c3aed', '👥'); ico.className = 'bp-set-ico';
+  head.appendChild(ico); head.appendChild(el2('h3', '', 'Account e ruoli · الحسابات')); c.appendChild(head);
+  var p = el2('p', '', 'الدور بيتغيّر عند صاحب الحساب أول ما يعمل Refresh أو يدخل من جديد.'); p.className = 'bp-set-desc'; p.dir = 'rtl'; c.appendChild(p);
+  var box = el2('div', 'display:flex;flex-direction:column;gap:10px');
+  rows.forEach(function(r){
+   var mine = String(r.email).toLowerCase() === me();
+   var w = el2('div', 'border:1.5px solid #e5e7eb;border-radius:12px;padding:10px;background:#fff;min-width:0');
+   w.appendChild(el2('div', 'font-weight:800;font-size:13px;margin-bottom:6px;overflow-wrap:anywhere;direction:ltr;color:#111827', r.email + (mine ? ' (أنت)' : '')));
+   var line = el2('div', 'display:flex;gap:8px;align-items:center');
+   var s = pick(r.role); s.disabled = mine;
+   s.onchange = function(){
+    var v = s.value; if(!confirm('تخلي ' + r.email + ' = ' + roleName(v) + '؟')){ s.value = r.role; return; }
+    write(sb.from('staff_profiles').update({role: v}).eq('email', r.email), '✅ اتغيّر الدور');
+   };
+   line.appendChild(s);
+   if(!mine){
+    var d = el2('button', 'flex:0 0 auto;padding:8px 12px', '🗑️'); d.type = 'button'; d.className = 'secondary'; d.title = 'شيل الصلاحية';
+    d.onclick = function(){ if(!confirm('تشيل صلاحية ' + r.email + '؟ مش هيقدر يشوف أي شغل.')) return; write(sb.from('staff_profiles').delete().eq('email', r.email), '✅ اتشالت الصلاحية'); };
+    line.appendChild(d);
+   }
+   w.appendChild(line); box.appendChild(w);
+  });
+  var add = el2('div', 'border:1.5px dashed #c4b5fd;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0');
+  add.appendChild(el2('div', 'font-weight:900;font-size:13px;color:#5b21b6', '➕ حساب جديد'));
+  var em = el2('input', 'width:100%;min-width:0;box-sizing:border-box;direction:ltr;font-size:14px'); em.type = 'email'; em.placeholder = 'email@…'; em.autocapitalize = 'off';
+  var ns = pick('cashier'), b = el2('button', 'padding:10px;font-weight:900', 'إضافة · Aggiungi'); b.type = 'button'; b.className = 'green';
+  b.onclick = function(){
+   var v = em.value.trim().toLowerCase();
+   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){ alert('اكتب الإيميل كامل'); return; }
+   if(rows.some(function(r){ return String(r.email).toLowerCase() === v; })){ alert('الحساب ده موجود فوق، غيّر دوره من القايمة'); return; }
+   if(!confirm('تضيف ' + v + ' = ' + roleName(ns.value) + '؟')) return;
+   write(sb.from('staff_profiles').insert({email: v, role: ns.value}), '✅ اتضاف');
+  };
+  add.appendChild(em); add.appendChild(ns); add.appendChild(b); box.appendChild(add);
+  if(msg) box.appendChild(el2('div', 'font-weight:800;font-size:13px;text-align:center', msg));
+  c.appendChild(box);
+ }
+ function load(){
+  if(typeof sb === 'undefined' || !sb) return;
+  Promise.resolve(sb.from('staff_profiles').select('email,role').order('email')).then(function(r){
+   if(r && !r.error && r.data) rows = r.data; else msg = '❌ الحسابات ما اتقرتش';
+   if(window.BP_ROLE === 'manager') draw();
+  }, function(){ msg = '❌ مفيش اتصال'; draw(); });
+ }
+ setInterval(function(){
+  var tab = document.getElementById('settingsTab'); if(!tab) return;
+  if(window.BP_ROLE !== 'manager'){ var c = document.getElementById('bpRolesSet'); if(c) c.remove(); shown = false; return; }
+  var vis = !tab.classList.contains('hidden');
+  if(vis && !shown){ msg = ''; load(); }
+  shown = vis;
+ }, 700);
 })();

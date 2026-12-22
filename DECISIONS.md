@@ -61,3 +61,7 @@
 
 ## b38.420a (2026-12-22)
 - «شارع + رقم» من غير بلد: بيتضاف بلد المطعم. geocode وسر GOOGLE_GEOCODING_KEY وgmaps_01 على قاعدة الديمو.
+
+## b38.421a (2026-12-22)
+l ora sulle schede compresse: gialla, rossa se in ritardo (solo CSS).
+- Mappa cliente: 3 pulsanti (Google/Mapbox/Gratis) con quella attiva e conferma di salvataggio; pulsanti della mappa autisti in arabo egiziano.

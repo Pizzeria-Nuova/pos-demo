@@ -2,7 +2,7 @@
 (function () {
   var PACK = {
     setupDone: true,             // true = index.html ما يفتحش معالج الإعداد أول مرة
-    rev: 2,
+    rev: 3,
     enforce: ['ops.tables', 'features', 'backend.supabaseUrl', 'backend.supabaseAnonKey'],   // مثال: نفس عدد الطاولات والميزات في الكاشير وصفحة الطلب
     restaurant: {
       name: "Pizzeria Nuova",   // اسم النشاط (العنوان، الشعار، الرسائل)
@@ -65,7 +65,7 @@
       menuAddon: true, loyaltyCard: true, googleWallet: true, promotions: true,
       voiceExtraction: true, multiStopRouting: true, kitchenDisplay: true,
       voiceAnnouncements: true, dayCash: true, purchases: true, translation: true,
-      callDrafts: false
+      callDrafts: true
     }
   };
   window.TEMPLATE_TENANT = {

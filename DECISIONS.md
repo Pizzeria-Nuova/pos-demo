@@ -83,3 +83,6 @@ tasto «fino a 2 €» con qualsiasi pagamento; punto lontano ricontrollato su O
 
 ## b38.427a (2026-12-22)
 «🥤 ▸ cambia» del menu con foto delle bibite; tolto il tasto in basso.
+
+## b38.428a (2026-12-22)
+«Intendevi…?» (serve la funzione geocode aggiornata); «Non disturbare» in alto a destra.

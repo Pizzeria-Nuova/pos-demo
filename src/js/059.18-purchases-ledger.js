@@ -64,12 +64,13 @@ h += '<div class="bp36-chips"><button type="button" class="bp36-chip' + (P.view 
 t.innerHTML = h;
  }
  /* integrazione con la Cassa: le spese pagate in contanti dalla cassa diventano un'uscita */
+ function cashNote(p){ return (p.lines || []).map(function(l){ var q = num(l.q), t = lineTot(l); return (q ? fmtQ(q) + (l.u ? ' ' + l.u : '') + ' × ' : '') + l.n + (t ? ' — ' + eur(t) : ''); }).join('\n').slice(0, 2000); }
  function cassaSync(p){
  if(typeof window.bpCassaSpesa !== 'function') return;
  var want = !p._del && p.pay === 'cassa' && p.paid, d = p.paidOn || p.date, res;
  if(p.cassaDate && (!want || p.cassaDate !== d)){ window.bpCassaSpesa(p.cassaDate, p.id, 0); p.cassaDate = null; }
  if(want){
- res = window.bpCassaSpesa(d, p.id, p.total, 'Acquisti: ' + (p.supplier || catOf(p.cat).l), (p.lines || []).map(function(l){ return l.n; }).join(', ').slice(0, 120));
+ res = window.bpCassaSpesa(d, p.id, p.total, 'Acquisti: ' + (p.supplier || catOf(p.cat).l), cashNote(p));
  if(res === 'closed') flash('⚠️ La cassa di quel giorno è chiusa: spesa non registrata in cassa', true); else p.cassaDate = d;
  }
  }
@@ -99,6 +100,16 @@ t.innerHTML = h;
  if(/^(kg|kilo|chili)/.test(u)) return 'kg'; if(u === 'g' || /^gr/.test(u)) return 'g';
  if(/^(l|lt|litri|litro)$/.test(u)) return 'l'; if(/^(pz|pezzi|pezzo|n)$/.test(u)) return 'pz';
  return u;
+ }
+ function invSuggest(name){
+ var tn = ingNorm(name || '').split(' ').filter(function(w){ return w.length > 2; }); if(!tn.length) return [];
+ var out = [];
+ invList().forEach(function(x){
+ var tx = ingNorm(x.name).split(' ').filter(function(w){ return w.length > 2; }), sc = 0;
+ tx.forEach(function(w){ if(tn.some(function(v){ return v === w || (Math.min(v.length, w.length) >= 4 && (v.indexOf(w) === 0 || w.indexOf(v) === 0)); })) sc += 2; else if(tn.some(function(v){ return Math.min(v.length, w.length) >= 4 && (v.indexOf(w) >= 0 || w.indexOf(v) >= 0); })) sc += 1; });
+ if(sc > 0) out.push({x: x, sc: sc});
+ });
+ return out.sort(function(a, b){ return b.sc - a.sc; }).slice(0, 3).map(function(o){ return o.x; });
  }
  function invSame(l, inv){ var a = unitKey(l.u), b = unitKey(inv.unit); return a === b || (a === 'kg' && b === 'g') || (a === 'g' && b === 'kg'); }
  function invDelta(l, inv){
@@ -182,6 +193,7 @@ t.innerHTML = h;
  h += '<label class="bp36-note" style="display:flex;gap:6px;align-items:center;margin:0">Quanti <b>' + E(cur.unit) + '</b> entrano in magazzino? <input data-linvq type="number" inputmode="decimal" step="0.01" min="0" value="' + E(l.invq) + '" style="width:90px;min-height:38px"></label>';
  }
  }
+ if(!cur && String(l.n || '').trim()){ var sg = invSuggest(l.n); if(sg.length) h += '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><small class="muted">💡 Forse:</small>' + sg.map(function(x){ return '<button type="button" class="secondary" data-lsug="' + E(String(x.id)) + '" style="min-height:34px;padding:4px 10px">📦 ' + E(x.name) + '</button>'; }).join('') + '</div>'; }
  return h + '</div>';
  }
  function fillFromHist(l){
@@ -201,6 +213,21 @@ t.innerHTML = h;
  upsert(p); closeOv('bp36P'); P.F = null; renderPurchases();
  flash('✅ Acquisto salvato · ' + eur(p.total) + (inv.applied.length ? ' · 📦 magazzino aggiornato' : ''));
  if(inv.warn.length) setTimeout(function(){ flash('⚠️ Magazzino: ' + inv.warn.join(' · '), true); }, 2800);
+ }
+ /* b38.275: dalla Cassa (📷 scontrino): salva subito l'acquisto, aggiorna il magazzino e, se pagato in contanti, registra l'uscita in cassa (stessa logica di «Salva acquisto») */
+ async function saveScan(d){
+ if(!isMgr()) return null;
+ var lines = (d.lines || []).map(function(l){ return {n: String(l.n || '').trim() || 'Articolo', q: num(l.q) || '', u: l.u || 'pz', p: num(l.p) || '', inv: (l.inv != null && l.inv !== '') ? l.inv : '', invq: l.invq || ''}; });
+ var total = num(d.total) > 0 ? num(d.total) : sumLines({lines: lines});
+ if(!(total > 0)) throw new Error('Importo totale non valido');
+ var pay = ['cassa', 'carta', 'tasca', 'credito'].indexOf(d.pay) >= 0 ? d.pay : 'cassa';
+ var p = {id: uid(), date: d.date || today(), cat: d.cat || 'super', supplier: String(d.supplier || '').trim(), lines: lines, total: r2(total), pay: pay, paid: pay !== 'credito', note: String(d.note || '').trim(), _del: false};
+ if(pay === 'credito') p.paidOn = null;
+ var inv = await applyInv({}, lines); p.invApplied = inv.applied;
+ upsert(p); try{ renderPurchases(); }catch(e){}
+ flash('✅ Acquisto salvato · ' + eur(p.total) + (pay === 'cassa' ? ' · 💵 uscita in cassa' : pay === 'credito' ? ' · 🕓 da pagare' : '') + (inv.applied.length ? ' · 📦 magazzino aggiornato' : ''));
+ if(inv.warn.length) setTimeout(function(){ flash('⚠️ Magazzino: ' + inv.warn.join(' · '), true); }, 2800);
+ return p;
  }
  function csv(){
  var rows = [['Data', 'Categoria', 'Fornitore', 'Articolo', 'Qtà', 'Unità', 'Prezzo unit.', 'Totale riga', 'Totale acquisto', 'Pagamento', 'Stato', 'Note']];
@@ -257,6 +284,7 @@ if((t = e.target.closest('[data-pper]'))){ P.period = t.getAttribute('data-pper'
  var fi = t.getAttribute('data-finv'); if(fi){ var iv = invById(fi); if(iv){ l.inv = iv.id; l.u = unitFromInv(iv.unit); } }
  autoLink(l); if(!ex) F.lines.push(l); drawP(); return;
  }
+ if((t = e.target.closest('[data-lsug]'))){ var lsl = t.closest('[data-li]'), lsg = lsl && F.lines[Number(lsl.getAttribute('data-li'))]; if(lsg){ var sv = invById(t.getAttribute('data-lsug')); lsg.inv = t.getAttribute('data-lsug'); if(sv && !num(lsg.invq)) lsg.u = lsg.u || unitFromInv(sv.unit); } drawP(); return; }
  if(e.target.closest('[data-fadd]')){ F.lines.push(blankLine()); drawP(); return; }
  if((t = e.target.closest('[data-lx]'))){ var i = Number(t.closest('[data-li]').getAttribute('data-li')); F.lines.splice(i, 1); if(!F.lines.length) F.lines.push(blankLine()); drawP(); return; }
  if(e.target.closest('[data-fsave]')){ var sb2 = e.target.closest('[data-fsave]'); if(sb2.disabled) return; sb2.disabled = true; saveForm().then(function(){ sb2.disabled = false; }, function(er){ sb2.disabled = false; warn(er); }); return; }
@@ -302,10 +330,14 @@ if((t = e.target.closest('[data-pper]'))){ P.period = t.getAttribute('data-pper'
  if(t.hasAttribute('data-linvq')){ l.invq = t.value; return; }
  if(t.hasAttribute('data-linv')){
  if(t.value === '__new__'){
- var nm = prompt('Nome della nuova voce di magazzino:', l.n || ''); if(!nm || !nm.trim()){ drawP(); return; }
- var un = prompt('Unità di misura in magazzino (Kg, Litri, Pz):', {kg: 'Kg', g: 'Kg', lt: 'Litri'}[l.u] || 'Pz'); if(un === null){ drawP(); return; }
- var thr = Number(prompt('Soglia minima di allarme:', '5')); 
- var id = window.bpInvApi ? await window.bpInvApi.create(nm.trim(), un.trim() || 'Pz', 0, isNaN(thr) ? 5 : thr) : null;
+ var nm, un, thr;
+ if(window.bpItemSheet){ var shn = await window.bpItemSheet({title: '➕ Nuovo articolo di magazzino', name: l.n || '', unit: {kg: 'Kg', g: 'Kg', lt: 'Litri'}[l.u] || 'Pz', min: 5, askStock: false}); if(!shn){ drawP(); return; } nm = shn.name; un = shn.unit; thr = shn.min; }
+ else {
+ nm = prompt('Nome della nuova voce di magazzino:', l.n || ''); if(!nm || !nm.trim()){ drawP(); return; }
+ un = prompt('Unità di misura in magazzino (Kg, Litri, Pz):', {kg: 'Kg', g: 'Kg', lt: 'Litri'}[l.u] || 'Pz'); if(un === null){ drawP(); return; }
+ thr = Number(prompt('Soglia minima di allarme:', '5'));
+ }
+ var id = window.bpInvApi ? await window.bpInvApi.create(nm.trim(), String(un).trim() || 'Pz', 0, isNaN(thr) ? 5 : thr) : null;
  if(id != null){ l.inv = id; if(!l.n) l.n = nm.trim(); }
  }else{ l.inv = t.value === '' ? '' : t.value; }
  drawP(); return;
@@ -449,12 +481,24 @@ if((t = e.target.closest('[data-pper]'))){ P.period = t.getAttribute('data-pper'
  };
  }catch(e){ warn(e); }
 
+ /* b38.271: la scansione dello scontrino (367) porta le righe nel modulo acquisto; il salvataggio resta manuale */
+ function fillScan(d){
+ if(!isMgr()) return false;
+ var o = document.getElementById('bp36P'); if(!o || o.classList.contains('hidden') || !P.F) openForm(null);
+ var F = P.F; if(!F) return false;
+ var keep = F.lines.filter(function(l){ return String(l.n || '').trim() || num(l.q) > 0; });
+ F.lines = keep.concat((d.lines || []).map(function(x){ return {n: x.n, q: x.q, u: x.u || 'pz', p: x.p, inv: x.inv == null ? null : x.inv, invq: x.invq || ''}; }));
+ if(!F.lines.length) F.lines = [blankLine()];
+ if(d.date) F.date = d.date; if(d.supplier && !F.supplier) F.supplier = d.supplier;
+ F.manual = false; F.total = ''; drawP(); return true;
+ }
  /* ---------- API pubblica ---------- */
  window.bp36 = {
  sortMenu: sortMenu, openOrder: openOrd, openGusti: openG, startGusti: startG, editGusti: openGEdit, renderPurchases: function(){ var t = ensureTab(); if(t){ t.setAttribute('data-force', '1'); renderPurchases(); t.removeAttribute('data-force'); } },
- openForm: openForm, cfg: function(){ return C; }, apply: apply, ordSecs: orderSecs,
+ openForm: openForm, fillScan: fillScan, saveScan: saveScan, cfg: function(){ return C; }, apply: apply, ordSecs: orderSecs,
  unitCosts: unitCosts, linked: linkedPurchases, saveCfg: saveCfg, flash: flash,
  purAll: purAll, purLive: purLive, purSave: purSave, invMatch: invMatch, invDelta: invDelta, lineTot: lineTot,
+ cashNote: function(ref){ try{ var p = purAll().filter(function(x){ return String(x.id) === String(ref); })[0]; return p && (p.lines || []).length ? cashNote(p) : ''; }catch(e){ return ''; } },
  aliases: function(){ return C.invAlias || {}; }, conv: function(){ return C.invConv || {}; },
  setAlias: function(name, id){ if(!isMgr()) return false; C.invAlias = C.invAlias || {}; C.invAlias[ingNorm(name)] = String(id); return saveCfg(); },
  delAlias: function(k){ if(!isMgr()) return false; if(C.invAlias) delete C.invAlias[k]; return saveCfg(); },

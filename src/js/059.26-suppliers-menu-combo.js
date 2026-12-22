@@ -71,7 +71,7 @@ function E(s){ return esc(s); }
 function num(v){ var n = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isNaN(n) ? 0 : n; }
 function fq(n){ return String(Math.round(n * 1000) / 1000).replace('.', ','); }
 function B(){ return window.bp36 || null; }
-function isMgr(){ try{ return BP_ROLE === 'manager'; }catch(e){ return false; } }
+function isMgr(){ try{ var m = BP_ROLE === 'manager'; return window.bpCan ? window.bpCan('purchases','edit', m) : m; }catch(e){ return false; } }
 function hasSb(){ try{ return typeof sb !== 'undefined' && !!sb; }catch(e){ return false; } }
 function flash(m, bad){ var b = B(); if(b && b.flash) b.flash(m, bad); else alert(m); }
 function jget(k, d){ try{ var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; }catch(e){ return d; } }
@@ -456,12 +456,14 @@ function toggleMenu(key){var it=cart.get(key);if(!it)return;
  if(!it.menu){
  if(it.qty>1){it.qty--;var k2=key+'~m',ex=cart.get(k2);if(ex){ex.qty++}else{var c=JSON.parse(JSON.stringify(it));c.qty=1;c.menu=true;c.basePrice=Math.round((c.basePrice+MENU_PRICE)*100)/100;c.price=Math.round((c.basePrice+(c.extraPrice||0))*100)/100;cart.set(k2,c)}}
  else{it.menu=true;it.basePrice=Math.round((it.basePrice+MENU_PRICE)*100)/100;it.price=Math.round((it.basePrice+(it.extraPrice||0))*100)/100}
- }else{it.menu=false;it.basePrice=Math.round((it.basePrice-MENU_PRICE)*100)/100;it.price=Math.round((it.basePrice+(it.extraPrice||0))*100)/100}
+ }else{it.menu=false;it.drink='';it.basePrice=Math.round((it.basePrice-MENU_PRICE)*100)/100;it.price=Math.round((it.basePrice+(it.extraPrice||0))*100)/100}
  renderCart()}
 function decorCart(){var keys=Array.from(cart.keys());
  [].forEach.call(document.querySelectorAll('#cart .cartrow'),function(row,i){var key=keys[i],it=cart.get(key);if(!it||row.getAttribute('data-m62'))return;row.setAttribute('data-m62','1');
  var s=row.querySelector('strong');if(it.menu&&s)s.textContent='Menu '+it.name;
  if(it.menu){var mp=document.createElement('div');mp.className='muted';mp.style.cssText='margin-top:4px;font-weight:800;color:#16794b';mp.textContent='＋ Bibita ＋ Patatine (+'+MENU_PRICE+' €)';var hd=row.querySelector('.cart-mods');if(hd)hd.before(mp)}
+ var DRX=/^(coca zero|fanta|sprite)$/i,ad=it.addedIngs||[],menuLike=it.menu||/^men[uù]\b/i.test(String(it.name||''))||(ad.some(function(x){return /^bibita$/i.test(x)})&&ad.some(function(x){return /^patatine$/i.test(x)}));
+ if(menuLike){ad.forEach(function(x){if(DRX.test(x)){it.drink=String(x).replace(/\b\w/g,function(c){return c.toUpperCase()})}});it.addedIngs=ad.filter(function(x){return !DRX.test(x)});var DR=['Coca','Fanta','Sprite','Coca Zero'],dc=document.createElement('button');dc.type='button';dc.className='cart-mod-btn b73drink';dc.style.cssText='font-weight:800';var up=function(){dc.textContent='🥤 '+(it.drink||'Coca')+' ▸ cambia'};up();dc.onclick=function(){var i=DR.indexOf(it.drink||'Coca');it.drink=DR[(i+1)%DR.length];up()};var cm0=row.querySelector('.cart-mods');(cm0||row).appendChild(dc)}
  if(isPizzaN(it)){var b=document.createElement('button');b.type='button';b.className='cart-mod-btn b62menu'+(it.menu?' on':'');b.textContent=it.menu?'✅ Menu (+'+MENU_PRICE+' €) · togli':'🍟🥤 Menu +'+MENU_PRICE+' € (bibita + patatine)';b.onclick=function(){toggleMenu(key)};var cm=row.querySelector('.cart-mods');(cm||row).appendChild(b)}})}
 bpCartAfter(function(){try{decorCart()}catch(e){console.error(e)}});
 window.bpToggleMenu=toggleMenu;window.bpMenuPrice=MENU_PRICE;

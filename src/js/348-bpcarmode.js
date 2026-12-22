@@ -33,7 +33,8 @@
  function brand(){ try{ return bpBrandName(); }catch(e){ return 'Pizzeria'; } }
 
  /* ---------- كلام ---------- */
- function say(t){ try{ if(!window.speechSynthesis || ls(SPK) === '0') return; speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t); u.lang = 'it-IT'; u.rate = 0.95; speechSynthesis.speak(u); }catch(e){} }
+ function say(t, force){ try{ if(!window.speechSynthesis || (!force && ls(SPK) === '0')) return false; var ss = speechSynthesis; if(ss.speaking || ss.pending) ss.cancel(); setTimeout(function(){ try{ var u = new SpeechSynthesisUtterance(t); var vs = ss.getVoices ? ss.getVoices() : [], v = null; for(var k = 0; k < vs.length; k++){ if(/^it/i.test(vs[k].lang)){ v = vs[k]; break; } } if(v) u.voice = v; u.lang = 'it-IT'; u.rate = 0.95; u.volume = 1; ss.resume(); ss.speak(u); }catch(e){ console.warn('[say]', e); } }, 150); return true; }catch(e){ return false; } }
+ window.bpSay = say;
  function draftText(b){
   var p = b.parsed, L = b.lines.map(function(l){ return l.q + ' ' + l.name + (l.rem.length ? ', senza ' + l.rem.join(' e ') : '') + (l.add.length ? ', più ' + l.add.join(' e ') : ''); }).join('; ');
   var col = b.lvl === 'g' ? 'Tutto chiaro.' : b.lvl === 'y' ? 'Da controllare.' : 'Attenzione, da correggere.';
@@ -54,10 +55,47 @@
   return a.map(function(o){ var m = minOf(o); return {o:o, m:m.m, t:m.t}; }).sort(function(x, y){ return x.m - y.m; });
  }
  function mapsUrl(o){ var q = o.address; try{ q = normalizeDeliveryAddress(o.address) || q; }catch(e){} return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + encodeURIComponent(q); }
+ function eur2(n){ try{ return euro(n); }catch(e){ return '€' + Number(n || 0).toFixed(2); } }
+ /* b38.323: riepilogo breve per il cliente: quanti pezzi + importo da preparare (o gia' pagato) */
+ function msgCh(){ return ls('bp_car_msg_ch') === 'sms' ? 'sms' : 'wa'; }
+ function orderBrief(o){
+  var parts = [], bag = null, full = msgCh() === 'wa', it = ''; try{ bag = bagLine(o); }catch(e){} try{ it = itemsLine(o); }catch(e){}
+  if(full && it) parts.push('Il suo ordine: ' + it + '.');
+  else if(bag && bag.length) parts.push('Il suo ordine: ' + bag.join(' + ').toLowerCase() + '.');
+  var k = '', paid = false; try{ k = bpPayKind(o.payment_method); }catch(e){} try{ paid = BP_PAID_RE.test(String(o.notes || '')); }catch(e){}
+  var tot = Number(o.total) || 0;
+  if(k === 'app' || paid) parts.push('Risulta già pagato.');
+  else if(tot > 0) parts.push('Totale da pagare: ' + eur2(tot) + (k === 'card' ? ' (con carta)' : ', se può prepari l\'importo') + '.');
+  if(parts.length) parts.push('Se qualcosa non torna mi scriva o mi chiami.');
+  return parts.join(' ');
+ }
+ function itemsArr(o){
+  try{ return (typeof itemsByOrder !== 'undefined' && itemsByOrder.get(o.id) || []).filter(function(x){ return !(typeof bpIsSvc === 'function' && bpIsSvc(x.product_name)); }).map(function(x){ return (x.quantity || 1) + ' × ' + x.product_name; }); }catch(e){ return []; }
+ }
+ /* b38.323: WhatsApp curato (grassetto, elenco, importo, link) */
+ function waText(o, kind){
+  var br = brand(), L = [];
+  if(kind === 'here'){
+   L.push('🛵 *' + br + '*', '', 'Buonasera! Sono il fattorino di ' + br + ': sono qui sotto con il suo ordine. 🙏');
+  }else{
+   L.push('🛵 *' + br + '* · il suo ordine è in arrivo', '', 'Buonasera! Sono il fattorino di ' + br + ' e sto arrivando con il suo ordine, tra pochi minuti.');
+   var ia = itemsArr(o); if(ia.length){ L.push('', '🍕 *Il suo ordine*'); ia.forEach(function(x){ L.push('• ' + x); }); }
+   var k = '', paid = false; try{ k = bpPayKind(o.payment_method); }catch(e){} try{ paid = BP_PAID_RE.test(String(o.notes || '')); }catch(e){}
+   var tot = Number(o.total) || 0;
+   if(k === 'app' || paid) L.push('', '✅ *Già pagato*');
+   else if(tot > 0) L.push('', '💶 *Totale da pagare:* ' + eur2(tot), k === 'card' ? '_(pagamento con carta)_' : '_Se può, prepari l\'importo esatto._');
+   var tu = ''; try{ if(typeof trackingUrl === 'function') tu = trackingUrl(o) || ''; if(tu && typeof isPrivateUrl === 'function' && isPrivateUrl(tu)) tu = ''; }catch(e){}
+   if(tu) L.push('', '📍 *Mi segua in tempo reale:*', tu, '👉 Apra il link e tocchi *«Sono qui»*: così trovo la sua porta esatta.');
+   L.push('', 'Se qualcosa non torna, mi scriva o mi chiami. Grazie! 🙏');
+  }
+  return L.join('\n');
+ }
  function smsUrl(o, kind){
+  if(msgCh() === 'wa'){ var wp = ''; try{ wp = typeof waPhone === 'function' ? waPhone(o.phone) : ''; }catch(e){} if(!wp){ var d0 = String(o.phone || '').replace(/[^\d]/g, ''); wp = d0.indexOf('39') === 0 && d0.length >= 11 ? d0 : '39' + d0.replace(/^0+(?=3)/, ''); } return 'https://wa.me/' + wp + '?text=' + encodeURIComponent(waText(o, kind)); }
   var tx = kind === 'here' ? 'Buonasera, sono il fattorino di ' + brand() + ': sono qui sotto con il suo ordine.' : 'Buonasera, sono il fattorino di ' + brand() + ': sono in arrivo con il suo ordine, tra pochi minuti.';
+  if(kind !== 'here'){ try{ tx += ' ' + orderBrief(o); }catch(e){} }
   var tu = ''; try{ if(kind !== 'here' && typeof trackingUrl === 'function') tu = trackingUrl(o) || ''; if(tu && typeof isPrivateUrl === 'function' && isPrivateUrl(tu)) tu = ''; }catch(e){}
-  if(tu) tx += ' Può seguirmi qui: ' + tu;
+  if(tu) tx += ' Può seguirmi qui: ' + tu + ' (tocchi «Sono qui» nella pagina così trovo la sua porta esatta)';
   return 'sms:' + String(o.phone || '').replace(/[^\d+]/g, '') + '?body=' + encodeURIComponent(tx);
  }
  function nextText(d){ var o = d.o; return 'Prossima consegna: ' + (o.customer_name || 'cliente') + ', ' + o.address + (d.t !== 'subito' ? ', alle ' + d.t : ', subito') + '.'; }
@@ -89,7 +127,7 @@
    '<div class="cm-s"><span class="cm-chip' + (isLate ? ' late' : '') + '">' + esc(d.t === 'subito' ? T('now') : d.t) + (late ? ' · ' + late : '') + '</span> <span class="cm-chip">' + esc(s) + '</span> ' + pay + '</div>' +
    '<div class="cm-s">📍 ' + esc(o.address) + '</div>' + (bag ? '<div class="cm-bag' + (bk ? ' ok' : '') + '" data-a="bag"><div class="cm-bh">' + T('bag') + (bk ? ' ✅' : ' ☐') + '</div><div class="cm-bt">' + bag.map(esc).join(' + ') + '</div><div class="cm-bs">' + (bk ? T('bagok') : T('bagtap')) + '</div></div>' : '') + (nt ? '<div class="cm-note2">📝 ' + esc(nt) + '</div>' : '') + (it ? '<div class="cm-s cm-it">' + esc(it) + '</div>' : '') +
    '<div class="cm-b">' + (tel ? '<a href="tel:' + esc(tel) + '">' + T('call') + '</a>' : '') + '<a class="go" href="' + esc(mapsUrl(o)) + '" target="_blank" rel="noopener">' + T('map') + '</a>' + (s !== 'In consegna' ? '<button type="button" data-a="out">' + T('out') + '</button>' : '') + '</div>' +
-   '<div class="cm-b"><a href="' + esc(smsUrl(o, 'way')) + '" data-a="way">' + T('way') + '</a><a href="' + esc(smsUrl(o, 'here')) + '">' + T('here') + '</a></div><div class="cm-b"><button type="button" class="ok" data-a="done">' + T('done') + '</button></div></div>';
+   '<div class="cm-b"><a href="' + esc(smsUrl(o, 'way')) + '" data-a="way">' + T('way') + '</a><a href="' + esc(smsUrl(o, 'here')) + '">' + T('here') + '</a><button type="button" data-a="honk">📣 ' + (lang() === 'it' ? 'Clacson' : 'كلاكس') + '</button></div><div class="cm-b"><button type="button" class="ok" data-a="done">' + T('done') + '</button></div></div>';
  }
  /* b38.208 · كل التوصيلات في مسار خرايط واحد (بالترتيب، أقصى 9 محطات وسيطة) */
  function addrQ(o){ var q = o.address; try{ q = normalizeDeliveryAddress(o.address) || q; }catch(e){} return String(q || '').trim(); }
@@ -123,7 +161,7 @@
   var dl = deliveries(), calls = 0; try{ var pl = $('bpCtPill'); if(pl) calls = parseInt(pl.getAttribute('data-open'), 10) || 0; }catch(e){}
   m.__B = B; m.__D = dl;
   var on = ls(SPK) !== '0';
-  var h = '<div class="cm-box"><div class="cm-h"><b>' + T('title') + '</b><span><button type="button" data-a="lng">🌐 ' + (lang() === 'it' ? 'عربي' : 'Italiano') + '</button> <button type="button" data-a="spk">' + (on ? T('on') : T('off')) + '</button> <button type="button" data-a="x">✕</button></span></div>' +
+  var h = '<div class="cm-box"><div class="cm-h"><b>' + T('title') + '</b><button type="button" class="cm-x" data-a="x" aria-label="Chiudi">✕</button></div><div class="cm-tools"><button type="button" data-a="ch">' + (msgCh() === 'wa' ? '💬 WhatsApp' : '✉️ SMS') + '</button><button type="button" data-a="lng">🌐 ' + (lang() === 'it' ? 'عربي' : 'Italiano') + '</button><button type="button" data-a="spk">' + (on ? T('on') : T('off')) + '</button></div>' +
    '<div class="cm-note">' + T('note') + '</div><div class="cm-l">' +
    (calls && isM ? '<button type="button" class="cm-call" data-a="calls">📞 ' + calls + ' ' + T('calls') + '</button>' : '') +
    (ds.length && isM ? '<div class="cm-sec">' + T('drafts') + '</div>' + ds.map(draftCard).join('') : '') +
@@ -134,6 +172,7 @@
  }
  async function wakeOn(){ try{ if(navigator.wakeLock && !wake) wake = await navigator.wakeLock.request('screen'); }catch(e){ wake = null; } }
  function wakeOff(){ try{ if(wake){ wake.release(); } }catch(e){} wake = null; }
+ window.addEventListener('bp-bag-change', function(){ try{ if($('bpCarScr')){ lastSig = ''; render(); } }catch(e){} });
  function close(){ var m = $('bpCarScr'); if(m) m.remove(); fabs(false); lastSig = ''; wakeOff(); try{ speechSynthesis.cancel(); }catch(e){} paintBtn(); }
  function openScr(){
   if(!canCar()) return; if($('bpCarScr')) return;
@@ -147,9 +186,10 @@
   var el = e.target.closest('[data-a]'); if(!el) return; var a = el.getAttribute('data-a'), m = $('bpCarScr'); if(!m) return;
   if(a === 'x') return close();
   if(a === 'spk'){ ls(SPK, ls(SPK) === '0' ? '1' : '0'); if(ls(SPK) === '0'){ try{ speechSynthesis.cancel(); }catch(_){} } lastSig = ''; return render(); }
+  if(a === 'ch'){ ls('bp_car_msg_ch', msgCh() === 'wa' ? 'sms' : 'wa'); lastSig = ''; return render(); }
   if(a === 'lng'){ ls(LNG, lang() === 'it' ? 'ar' : 'it'); lastSig = ''; return render(); }
   if(a === 'calls'){ try{ window.__bpCtOpen(); }catch(_){} return; }
-  if(a === 'nsay'){ var d0 = (m.__D || [])[0]; if(d0) say(nextText(d0)); return; }
+  if(a === 'nsay'){ var d0 = (m.__D || [])[0]; if(d0) say(nextText(d0), true); return; }
   var c = el.closest('.cm-c'); if(!c) return;
   var A = api(), B = (m.__B || {})[c.getAttribute('data-d')];
   if(a === 'dsay' && B) return say(draftText(B));
@@ -157,6 +197,7 @@
   if(a === 'dok' && B){ close(); return A.confirm(B); }
   if(a === 'dedit' && B){ close(); return A.confirm(Object.assign({}, B, {lvl:'y'})); }
   var oid = c.getAttribute('data-o'); if(!oid) return;
+  if(a === 'honk'){ if(window.bpHonk) bpHonk(oid, el); return; }
   if(a === 'bag'){ if(window.bpBag) bpBag.toggle(oid); lastSig = ''; return render(); }
   if((a === 'out' || a === 'way') && window.bpBag && !bpBag.ok(oid) && !!el.closest('.cm-c').querySelector('.cm-bag')){
    if(!confirm(T('bagask'))){ e.preventDefault(); return; }
@@ -186,13 +227,13 @@
   '#bpCarBtn{position:fixed;left:0;bottom:calc(258px + env(safe-area-inset-bottom));z-index:2147481000;width:40px;min-height:46px;margin:0;padding:0;border:0;border-radius:0 14px 14px 0;background:#1d2939;color:#fff;font-size:20px;opacity:.85;box-shadow:0 4px 12px rgba(0,0,0,.3)}' +
   '#bpCarScr{position:fixed;inset:0;z-index:2147482400;background:#0b1220;color:#f2f4f7;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 10px env(safe-area-inset-bottom)}' +
   '#bpCarScr .cm-box{display:flex;flex-direction:column;min-height:0;flex:1}#bpCarScr button,#bpCarScr a{margin:0;width:auto;box-shadow:none;min-height:62px;border-radius:14px;border:2px solid #344054;background:#1d2939;color:#fff;font-weight:900;font-size:17px;display:flex;align-items:center;justify-content:center;text-decoration:none;padding:0 12px}' +
-  '#bpCarScr .cm-h{display:flex;justify-content:space-between;align-items:center;font-size:20px;padding:8px 2px}#bpCarScr .cm-h button{min-height:46px;font-size:14px;white-space:nowrap}#bpCarScr .cm-h span{display:flex;gap:6px}#bpCarScr .cm-note{font-size:12px;color:#98a2b3;margin:0 2px 6px}#bpCarScr .cm-l{overflow:auto;flex:1 1 auto;min-height:0}' +
+  '#bpCarScr .cm-h{display:flex;justify-content:space-between;align-items:center;font-size:20px;padding:8px 2px}#bpCarScr .cm-h button{min-height:46px;font-size:14px;white-space:nowrap}#bpCarScr .cm-h span{display:flex;gap:6px}#bpCarScr .cm-h b{flex:1 1 auto;white-space:nowrap}#bpCarScr .cm-h .cm-x{flex:0 0 auto;width:56px;min-height:56px;font-size:26px;font-weight:900;border-radius:14px;padding:0}#bpCarScr .cm-tools{display:flex;gap:6px;margin:0 0 8px}#bpCarScr .cm-tools button{flex:1 1 0;min-width:0;min-height:46px;font-size:14px;white-space:nowrap;padding:4px 6px}#bpCarScr .cm-note{font-size:12px;color:#98a2b3;margin:0 2px 6px}#bpCarScr .cm-l{overflow:auto;flex:1 1 auto;min-height:0}' +
   '#bpCarScr .cm-sec{font-weight:900;color:#98a2b3;margin:12px 4px 6px;font-size:14px}#bpCarScr .cm-ok{text-align:center;padding:26px;font-weight:900;color:#98a2b3}' +
   '#bpCarScr .cm-c{background:#161f33;border-radius:16px;padding:12px;margin-bottom:10px;border-right:8px solid #475467}#bpCarScr .cm-c.next{border-color:#12b76a}#bpCarScr .cm-c.dg{border-color:#12b76a}#bpCarScr .cm-c.dy{border-color:#f79009}#bpCarScr .cm-c.dr{border-color:#f04438}' +
   '#bpCarScr .cm-t{display:flex;justify-content:space-between;gap:8px;font-size:20px}#bpCarScr .cm-t span{font-size:14px;color:#98a2b3;white-space:nowrap}#bpCarScr .cm-s{font-size:15px;color:#d0d5dd;margin:4px 0;font-weight:700}' +
   '#bpCarScr ul{margin:6px 0;padding:0 20px 0 0;font-size:19px;line-height:1.6}#bpCarScr li i{font-style:normal;color:#fdb022;font-size:15px}#bpCarScr li.bad{color:#f97066}' +
   '#bpCarScr .cm-b{display:flex;gap:8px;margin-top:8px}#bpCarScr .cm-b>*{flex:1}#bpCarScr .go{background:#1e7f4f;border-color:#1e7f4f}#bpCarScr .go.y{background:#b54708;border-color:#b54708}#bpCarScr .ok{background:#175cd3;border-color:#175cd3}' +
-  '#bpCarScr .cm-tally{display:flex;flex-direction:column;gap:4px;margin-bottom:8px;padding:8px 10px;border-radius:12px;background:#1d2939;border:1px solid #475467}#bpCarScr .cm-tally>div{display:flex;justify-content:space-between;gap:8px;font-size:16px;color:#fff}#bpCarScr .cm-tally span{font-weight:900}#bpCarScr a.cm-route{display:flex;align-items:center;justify-content:center;text-decoration:none;color:#fff;border-radius:14px;border:2px solid #1570ef;background:#1570ef;font-weight:900}#bpCarScr .cm-big{width:100%;min-height:64px;margin-bottom:8px;background:#6941c6;border-color:#6941c6;font-size:19px}#bpCarScr .cm-tot{font-size:24px;font-weight:900;color:#fff}#bpCarScr .cm-t small{font-size:13px;color:#98a2b3}#bpCarScr .cm-chip{display:inline-block;padding:3px 10px;border-radius:999px;background:#344054;color:#fff;font-size:13px;font-weight:900}#bpCarScr .cm-chip.late{background:#b42318}#bpCarScr .cm-it{color:#fff;font-size:16px}#bpCarScr .cm-call{width:100%;background:#b45309;border-color:#b45309;margin-bottom:8px}';
+  '#bpCarScr .cm-tally{display:flex;flex-direction:column;gap:4px;margin-bottom:8px;padding:8px 10px;border-radius:12px;background:#1d2939;border:1px solid #475467}#bpCarScr .cm-tally>div{display:flex;justify-content:space-between;gap:8px;font-size:16px;color:#fff}#bpCarScr .cm-tally span{font-weight:900}#bpCarScr a.cm-route{display:flex;align-items:center;justify-content:center;text-decoration:none;color:#fff;border-radius:14px;border:2px solid #1570ef;background:#1570ef;font-weight:900}#bpCarScr .cm-big{width:100%;min-height:64px;margin-bottom:8px;background:#6941c6;border-color:#6941c6;font-size:19px}#bpCarScr .cm-tot{font-size:24px;font-weight:900;color:#fff}#bpCarScr .cm-t small{font-size:13px;color:#98a2b3}#bpCarScr .cm-chip{display:inline-block;padding:3px 10px;border-radius:999px;background:#344054;color:#fff;font-size:13px;font-weight:900}#bpCarScr .cm-chip.late{background:#b42318}#bpCarScr .cm-chip{font-size:21px;padding:5px 14px}#bpCarScr .cm-t span.cm-tot{font-size:30px;color:#fff;font-weight:900}#bpCarScr .cm-it{color:#fff;font-size:16px}#bpCarScr .cm-call{width:100%;background:#b45309;border-color:#b45309;margin-bottom:8px}';
  document.head.appendChild(st);
  var hid = [];
  function fabs(open){
@@ -206,4 +247,5 @@
  function tick(){ try{ paintBtn(); fabs(!!$('bpCarScr')); if($('bpCarScr')) render(); }catch(e){ console.warn('[carmode]', e); } }
  document.addEventListener('visibilitychange', function(){ if(!document.hidden && $('bpCarScr')) wakeOn(); });
  setInterval(tick, 3000);
+ window.bpCarX = {smsUrl:smsUrl, mapsUrl:mapsUrl, T:T, lang:lang, bagLine:bagLine, stOf:stOf, isDeliv:isDeliv};
 })();

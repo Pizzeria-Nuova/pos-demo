@@ -33,7 +33,7 @@ async function sendTrackingLink(o){
  if(!url){ alert('Manca la colonna track_token.\nEsegui 01_tracking.sql in Supabase → SQL Editor, poi riprova.'); return; }
  if(isPrivateUrl(url)){ alert('Il link punta a un indirizzo locale (' + url.split('/track.html')[0] + ') e il cliente non potrebbe aprirlo.\n\nIl Responsabile deve impostare l\'indirizzo pubblico di track.html in ⚙️ Automazioni → Indirizzo pubblico.'); return; }
  var name = String(o.customer_name||'').split(' ')[0];
- var msg = 'Ciao' + (name?' '+name:'') + '! 🍕 Segui il tuo ordine #' + o.id + ' da '+bpBrandName()+' qui: ' + url + (window.__bpAuto ? window.__bpAuto.promo() : '');
+ var msg = 'Ciao' + (name?' '+name:'') + '! 🍕 Segui il tuo ordine #' + o.id + ' da '+bpBrandName()+' qui: ' + url + '\n\n📍 Apri il link e tocca «Sono qui»: così il fattorino trova la tua porta esatta.';
  window.open('https://wa.me/' + waPhone(o.phone) + '?text=' + encodeURIComponent(msg), '_blank');
 }
 
@@ -147,6 +147,8 @@ function bpMenuByName(){
  return map;
 }
 function splitPMR(raw){ var r = raw; try{ if(window.bpON) r = window.bpON(raw); }catch(e){} return splitProductAndMods(r); }
+/* b38.333: bibita del menu diversa da Coca («+ Sprite/Fanta/Coca Zero» nel nome: lo legge anche il magazzino) = riga piccola a parte, non tra i extra/note */
+window.bpDrinkOf = function(mods){ var d = '', r = []; (mods || []).forEach(function(m){ var x = /^\+\s*(coca zero|fanta|sprite)$/i.exec(String(m).trim()); if(x) d = x[1].toLowerCase().replace(/\b\w/g, function(c){ return c.toUpperCase(); }); else r.push(m); }); return {drink: d, mods: r}; };
 
 /* v72: scontrino — ingredienti originali + senza + extra + note */
 function bpRcNoteSet(){
@@ -167,17 +169,18 @@ function bpRcMenuKind(parsed){
  try{ var low = nm.toLowerCase(), p = allMenu.find(function(x){ return String(x.name).toLowerCase() === low; }); if(p && /^\s*men[uù]/i.test(String(p.category || ""))) return "prod"; }catch(e){}
  return "";
 }
+window.bpMenuDrink = function(n){ var m = /\+\s*(coca zero|sprite|fanta)\b/i.exec(String(n || '')); return m ? m[1].replace(/\b\w/g, function(c){ return c.toUpperCase(); }) : ''; };
 function bpRcModsHtml(parsed, isService, noBase){
   var settings = loadSettings();
   var ingMode = settings && settings.ui && settings.ui.ingredientsMode ? settings.ui.ingredientsMode : 'clean';
   var showIng = ingMode === 'full';
 
- var rem = [], add = [], notes = [], other = [], solo = false, ns = bpRcNoteSet();
+ var rem = [], add = [], notes = [], other = [], solo = false, drinkL = '', ns = bpRcNoteSet();
  var mk = isService ? "" : bpRcMenuKind(parsed), isMenu = mk === "flag"; /* solo col flag Bibita/Patatine non sono "extra" */
  parsed.mods.forEach(function(m){
  if(/^\+?\s*solo\b/i.test(m)){ solo = true; return; }
  if(/^senza\b/i.test(m)) rem.push(m.replace(/^senza\s+/i, "").trim());
- else if(m.charAt(0) === "+"){ var n = m.replace(/^\+\s*/, "").trim(); if(isMenu && /^(bibita|patatine)$/i.test(n)) return; (ns[ingNorm(n)] ? notes : add).push(n); }
+ else if(m.charAt(0) === "+"){ var n = m.replace(/^\+\s*/, "").trim(); if(isMenu && /^(bibita|patatine)$/i.test(n)) return; if(mk && /^(coca zero|fanta|sprite)$/i.test(n)){ drinkL = bpDrinkOf(['+ ' + n]).drink; return; } (ns[ingNorm(n)] ? notes : add).push(n); }
  else other.push(m);
  });
  if(!solo && !isService){ try{ solo = bpSoloOf(parsed); }catch(e){ bpWarn(e); } }
@@ -221,6 +224,7 @@ function bpRcModsHtml(parsed, isService, noBase){
  var allRem = remInBase.concat(remNotInBase);
  if(allRem.length) h += row("senza", "🚫 Senza", up(allRem));
  if(add.length) h += row("extra", "➕ Extra", up(add));
+ if(drinkL) h += row("drink", "🥤", esc(drinkL.toUpperCase()));
  if(notes.length) h += row("note", "📝 Note", up(notes));
  other.forEach(function(m){ h += row("other note", "📝 Note", esc(m)); });
  return h ? '<div class="rc-ing-box">' + h + '</div>' : "";
@@ -375,6 +379,8 @@ window.bpGoSummary = function(items){
     add(dol, 'Dolce', 'Dolci');
     add(fries, 'Patatine', 'Patatine');
     add(drinks, 'Bevanda', 'Bevande');
+    var dk = {}; list.forEach(function(i){ var d = window.bpMenuDrink(i.product_name); if(d) dk[d] = (dk[d] || 0) + Number(i.quantity || 1); });
+    Object.keys(dk).forEach(function(d){ out.push('↳ ' + dk[d] + ' ' + d.toUpperCase() + ' (menu)'); });
   }catch(e){}
   return out;
 };
@@ -462,6 +468,7 @@ function bpAllergyHtmlCompact(ALG){
  return '<div style="margin:3px 6px;color:#000"><div style="background:#000;color:#fff;text-align:center;font-size:14px;font-weight:950;padding:2px 4px;border-radius:3px;-webkit-print-color-adjust:exact;print-color-adjust:exact">ALLERGIA: ' + esc(tags.join(' / ')) + '</div>' + ALG.rows.map(function(r){ return '<div style="font-size:15px;font-weight:900;line-height:1.2">' + r.q + '× ' + esc(r.name) + '</div>'; }).join('') + (ALG.note ? '<div style="font-size:15px;font-weight:900">NOTE: ' + esc(ALG.note) + '</div>' : '') + '</div>';
 }
 function buildCompactReceiptHtml(o, items){
+ try{ var __bn = window.bpItemNotes && window.bpItemNotes.apply(o, items); if(__bn){ o = __bn.o; items = __bn.items; } }catch(e){} /* b38.335 */
  var DP = window.bpDirectPrint; if(!DP || typeof DP.itemInfo !== 'function' || !window.bpShop) return '';
  var pn = splitTimeAndNotes(o.notes), tblNo = ''; try{ tblNo = bpTableNo(o); }catch(e){}
  var isCons = String(o.order_type || '').toLowerCase().indexOf('consegna') >= 0;
@@ -622,7 +629,7 @@ function buildReceiptHtml(o, items){
  </div>
  ${(!isService && Number(i.quantity||1) > 1) ? `<div class="rc-unit" style="padding-left:4ch;font-size:11px;font-weight:700">${i.quantity} × ${euro(bpUnitPrice(i))}</div>` : ''}
  ${modsLines}
- ${isMenuRow ? (function(){ var mu = 0; try{ mu = bpItemFD(i).menu || 0; }catch(e){} mu = mu || Number(i.quantity || 1); return '<div class="rc-incl" style="margin:1px 0 2px 4ch;padding-left:6px;border-left:3px solid #000;font-weight:900;font-size:13px;line-height:1.25">└─ INCL. MENU: ' + mu + '× Patatine Fritte<br>└─ INCL. MENU: ' + mu + '× Bibita</div>'; })() : ''}
+ ${isMenuRow ? (function(){ var mu = 0; try{ mu = bpItemFD(i).menu || 0; }catch(e){} mu = mu || Number(i.quantity || 1); return '<div class="rc-incl" style="margin:1px 0 2px 4ch;padding-left:6px;border-left:3px solid #000;font-weight:900;font-size:13px;line-height:1.25">└─ INCL. MENU: ' + mu + '× Patatine Fritte<br>└─ INCL. MENU: ' + mu + '× Bibita' + (window.bpMenuDrink(i.product_name) ? ' (' + window.bpMenuDrink(i.product_name).toUpperCase() + ')' : '') + '</div>'; })() : ''}
  </div>
  `;
  };
@@ -758,7 +765,7 @@ function buildReceiptHtml(o, items){
 
  ${parsedNotes.cleanNotes ? `<div class="rc-note-alert">📝 <strong>NOTE ORDINE:</strong> ${esc(parsedNotes.cleanNotes)}</div>` : ''}
 
- ${(function(){ try{ var g = bpGoSummary(items); return g.length ? '<div class="rc-go" style="margin:6px;border:3px solid #000;padding:5px 8px;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact"><div style="background:#000;color:#fff;text-align:center;font-size:13px;font-weight:950;letter-spacing:1px;padding:2px 0;margin:-5px -8px 4px">CONTROLLO BORSA</div><div style="font-size:18px;font-weight:950;line-height:1.3;text-align:center">' + g.map(esc).join(' + ') + '</div></div>' : ''; }catch(e){ return ''; } })()}
+ ${(function(){ try{ var g = bpGoSummary(items); return g.length ? '<div class="rc-go" style="margin:6px;border:3px solid #000;padding:5px 8px;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact"><div style="background:#000;color:#fff;text-align:center;font-size:13px;font-weight:950;letter-spacing:1px;padding:2px 0;margin:-5px -8px 4px">CONTROLLO BORSA</div><div style="font-size:18px;font-weight:950;line-height:1.3;text-align:center;direction:ltr;unicode-bidi:isolate" dir="ltr">' + g.map(esc).join(' + ') + '</div></div>' : ''; }catch(e){ return ''; } })()}
  <div class="rc-summary-box">
  ${sumHtml}
  <div class="rc-summary-row">

@@ -13,7 +13,7 @@
  function B(){ return window.bp36 || null; }
  function cfg(){ var b = B(), c = b && b.cfg ? b.cfg() : null; return c || {}; }
  function recipes(){ var r = cfg().recipes; return (r && typeof r === 'object') ? r : {}; }
- function isMgr(){ try{ return BP_ROLE === 'manager'; }catch(e){ return false; } }
+ function isMgr(){ try{ var m = BP_ROLE === 'manager'; return window.bpCan ? window.bpCan('purchases','edit', m) : m; }catch(e){ return false; } }
  function flash(m, bad){ var b = B(); if(b && b.flash) b.flash(m, bad); else alert(m); }
  function hasSb(){ try{ return typeof sb !== 'undefined' && !!sb; }catch(e){ return false; } }
  function jget(k, d){ try{ var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; }catch(e){ return d; } }
@@ -39,6 +39,7 @@
  function invList(){ try{ return window.bpInvApi ? window.bpInvApi.list() : []; }catch(e){ return []; } }
  function invById(id){ id = String(id); return invList().filter(function(x){ return String(x.id) === id; })[0] || null; }
  function menuAll(){ try{ return allMenu || []; }catch(e){ return []; } }
+ function invByName(re){ return invList().filter(function(x){ return re.test(String(x.name || '').trim()); })[0] || null; }
  function menuByName(n){ var k = ingNorm(n || ''); return menuAll().filter(function(m){ return ingNorm(m.name) === k; })[0] || null; }
  function menuById(id){ id = String(id); return menuAll().filter(function(m){ return String(m.id) === id; })[0] || null; }
  function hasMaxi(m){ return num(m.price_maxi) > 0; }
@@ -51,26 +52,45 @@
  var parts = m[1].split(' / ').map(function(s){ return s.replace(/^[½⅓¼⅔¾]\s*/, '').replace(/\s*\[.*\]\s*$/, '').trim(); }).filter(Boolean);
  return parts.length >= 2 ? parts.map(menuByName) : null;
  }
+ function babyRatio(){ var v = Number(cfg().babyRatio); return (v > 0 && v <= 1.5) ? v : 0.85; }
  function foodRows(rows){ return (rows || []).filter(function(it){ return !bpIsSvc(it.product_name); }); }
- function usageFor(rows){
- var map = {}, miss = 0, covered = 0, R = recipes();
+ function usageFor(rows, ord){
+ var map = {}, miss = 0, covered = 0, R = recipes(), sala = !!ord && /^tavolo$/i.test(String(ord.order_type || ''));
  foodRows(rows).forEach(function(it){
- var base = splitPMR(it.product_name).baseName, q = Number(it.quantity || 1), sz = it.size || 'Normale';
+ var base = splitPMR(it.product_name).baseName, q = Number(it.quantity || 1), sz = it.size || 'Normale', isBaby = /^baby$/i.test(sz), rsz = isBaby ? 'Normale' : sz; /* b38.350: Baby = ricetta Normale x 0.85 (scatole/bibite/patatine invariate) */
  var parts = gustiParts(base), list = parts || [menuByName(base)], f = parts ? 1 / parts.length : 1;
+ var gD = false, gF = false;
  list.forEach(function(m){
- var rc = m ? R[rkey(m.id, sz)] : null;
+ var rc = m ? R[rkey(m.id, rsz)] : null;
+ if(rc && rc.lines){ rc.lines.forEach(function(l){ if(l.g === 'drink') gD = true; if(l.g === 'fries') gF = true; }); }
  if(!rc || !rc.lines || !rc.lines.length){ miss++; return; }
  covered++;
  rc.lines.forEach(function(l){
+ if(l.pk && sala) return; // b38.266: scatole/vaschette solo Asporto/Consegna
  var inv = invById(l.inv); if(!inv) return;
- map[l.inv] = (map[l.inv] || 0) + toInv(l.a, l.u, inv.unit) * q * f;
+ var lf = (isBaby && !l.pk && !l.g) ? f * babyRatio() : f;
+ /* b38.272: combo: «Senza Patatine/Bibita» tolgono le righe; «+ Sprite/Fanta/Coca Zero» cambiano la lattina */
+ var cn = String(it.product_name || '');
+ if(l.g === 'fries' && /senza\s+patatine/i.test(cn)) return;
+ if(l.g === 'drink'){ if(/senza\s+bibita/i.test(cn)) return; var dm = /\+\s*(coca zero|sprite|fanta)/i.exec(cn); if(dm){ var dre = new RegExp('^' + dm[1], 'i'), dv = invList().filter(function(x){ return dre.test(String(x.name || '').trim()); })[0]; if(dv){ map[dv.id] = (map[dv.id] || 0) + num(l.a) * q * lf; return; } } }
+ /* b38.270: varianti scritte nel nome (+ Integrale / + Senza glutine / + Mozzarella senza lattosio) scalano il loro articolo al posto di quello normale */
+ var nm = String(inv.name || ''), isD = l.sw === 'dough' || /^impasto pizza$/i.test(nm), isM = l.sw === 'moz' || /^mozzarella$/i.test(nm), rep = null, raw = 0;
+ if(isD && /\+\s*senza glutine/i.test(it.product_name)){ rep = invByName(/^senza glutine$/i); raw = 1; }
+ else if(isD && /\+\s*integrale/i.test(it.product_name)){ rep = invByName(/^impasto integrale$/i); raw = num(l.a); }
+ else if(isM && /\+\s*mozzarella senza lattosio/i.test(it.product_name)){ rep = invByName(/^mozzarella senza lattosio$/i); }
+ if(rep){ map[rep.id] = (map[rep.id] || 0) + (raw ? raw : toInv(l.a, l.u, rep.unit)) * q * lf; return; }
+ map[l.inv] = (map[l.inv] || 0) + toInv(l.a, l.u, inv.unit) * q * lf;
  });
  });
+ /* b38.273: «Menu» (+ Bibita / + Patatine nel nome) su un prodotto normale: lattina (Coca di default, o + Fanta/Sprite/Coca Zero) e porzione di patatine */
+ var cn2 = String(it.product_name || '');
+ if(!gD && /\+\s*bibita/i.test(cn2)){ var dm2 = /\+\s*(coca zero|sprite|fanta)/i.exec(cn2), dre2 = new RegExp('^' + (dm2 ? dm2[1] : 'coca lattina'), 'i'), dv2 = invList().filter(function(x){ return dre2.test(String(x.name || '').trim()); })[0] || invByName(/^coca lattina/i); if(dv2) map[dv2.id] = (map[dv2.id] || 0) + q; }
+ if(!gF && /\+\s*patatine/i.test(cn2) && !/senza\s+patatine/i.test(cn2)){ var fm = menuByName('Patatine Fritte'), frc = fm ? R[rkey(fm.id, 'Normale')] : null; if(frc && frc.lines) frc.lines.forEach(function(l){ if(l.pk && sala) return; var fi = invById(l.inv); if(fi) map[l.inv] = (map[l.inv] || 0) + toInv(l.a, l.u, fi.unit) * q; }); }
  });
  return {items: Object.keys(map).map(function(k){ return {inv: isNaN(Number(k)) ? k : Number(k), q: r3(map[k])}; }).filter(function(x){ return x.q > 0; }), miss: miss, covered: covered};
  }
- function contentSig(rows){
- var a = foodRows(rows).map(function(it){ return splitPMR(it.product_name).baseName + '|' + (it.size || 'Normale') + '|' + Number(it.quantity || 1); }).sort().join(';');
+ function contentSig(rows, ord){
+ var a = (ord && /^tavolo$/i.test(String(ord.order_type || '')) ? 'T;' : '') + foodRows(rows).map(function(it){ return splitPMR(it.product_name).baseName + '|' + (it.size || 'Normale') + '|' + Number(it.quantity || 1) + (/\+\s*integrale/i.test(it.product_name) ? '|I' : '') + (/\+\s*senza glutine/i.test(it.product_name) ? '|G' : '') + (/\+\s*mozzarella senza lattosio/i.test(it.product_name) ? '|L' : '') + ((String(it.product_name || '').match(/senza\s+(?:patatine|bibita)|\+\s*(?:coca zero|sprite|fanta)/gi) || []).join('').toLowerCase().replace(/\s+/g, '')); }).sort().join(';');
  var h = 5381; for(var i = 0; i < a.length; i++){ h = ((h << 5) + h + a.charCodeAt(i)) | 0; }
  return 'c' + (h >>> 0).toString(36) + a.length;
  }
@@ -152,9 +172,9 @@
  var rows = itemsByOrder.get(o.id) || [], canc = normStatus(o.status) === 'Annullato';
  if(!canc && !foodRows(rows).length) continue;
  if(!rec && canc) continue;
- var sig = canc ? 'void' : contentSig(rows);
+ var sig = canc ? 'void' : contentSig(rows, o);
  if(rec && rec.sig === sig) continue;
- await transition(o, rec, sig, canc ? [] : usageFor(rows).items);
+ await transition(o, rec, sig, canc ? [] : usageFor(rows, o).items);
  }
  if(ords.length){
  var ids = Object.keys(map);
@@ -308,7 +328,7 @@
  var b = B(), c = cfg(), m = menuById(R.pid); if(!b || !m) return;
  if(!c.recipes || typeof c.recipes !== 'object') c.recipes = {};
  SIZES.forEach(function(s){
- var clean = (R.drafts[s] || []).filter(function(l){ return l.inv && num(l.a) > 0; }).map(function(l){ return {inv: isNaN(Number(l.inv)) ? l.inv : Number(l.inv), a: num(l.a), u: l.u || defUnit((invById(l.inv) || {}).unit)}; });
+ var clean = (R.drafts[s] || []).filter(function(l){ return l.inv && num(l.a) > 0; }).map(function(l){ var o = {inv: isNaN(Number(l.inv)) ? l.inv : Number(l.inv), a: num(l.a), u: l.u || defUnit((invById(l.inv) || {}).unit)}; if(l.pk) o.pk = 1; if(l.sw) o.sw = l.sw; if(l.g) o.g = l.g; return o; });
  if(clean.length) c.recipes[rkey(m.id, s)] = {lines: clean}; else delete c.recipes[rkey(m.id, s)];
  });
  if(b.saveCfg()){ flash('✅ Ricetta salvata · ' + m.name); R.view = 'list'; paint(); }
@@ -396,12 +416,12 @@
  var endIncl = toLocalDateStr(new Date(v.range.end.getTime() - 1)), costs = b.unitCosts(endIncl), R = recipes();
  var items = v.items || new Map(), map = {}, noRecipeRev = 0, totRev = 0, missCost = {};
  function unitCost(m, sz){
- var rc = R[rkey(m.id, sz)]; if(!rc || !rc.lines || !rc.lines.length) return null;
+ var bb = /^baby$/i.test(sz), rc = R[rkey(m.id, bb ? 'Normale' : sz)]; if(!rc || !rc.lines || !rc.lines.length) return null;
  var tot = 0, ok = false;
  rc.lines.forEach(function(l){
  var inv = invById(l.inv); if(!inv || !(num(l.a) > 0)) return;
  var uc = costs[String(l.inv)]; if(!uc){ missCost[inv.name] = 1; return; }
- tot += toInv(l.a, l.u, inv.unit) * uc.cost; ok = true;
+ tot += toInv(l.a, l.u, inv.unit) * uc.cost * ((bb && !l.pk && !l.g) ? babyRatio() : 1); ok = true;
  });
  return ok ? tot : null;
  }

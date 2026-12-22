@@ -424,7 +424,7 @@
 
  /* ================= dati di una riga ordine (stessa logica della ricevuta a video) ================= */
  function itemInfo(i){
- var R = {service: false, qty: Number(i.quantity || 1), title: '', head: '', gusti: null, solo: false, base: [], rem: [], add: [], notes: [], other: [], tag: '', vol: ''};
+ var R = {service: false, qty: Number(i.quantity || 1), title: '', head: '', gusti: null, solo: false, base: [], rem: [], add: [], notes: [], other: [], tag: '', vol: '', drink: ''};
  var parsed = splitProductAndMods(i.product_name), sz = String(i.size || '').toLowerCase();
  R.service = bpIsSvc(i.product_name) || sz === 'servizio';
  if(R.service){ R.title = R.head = String(i.product_name || ''); return R; }
@@ -459,6 +459,7 @@
  else if(m.charAt(0) === '+'){
  var n = m.replace(/^\+\s*/, '').trim();
  if(mk === 'flag' && /^(bibita|patatine)$/i.test(n)) return;
+ if(mk && /^(coca zero|fanta|sprite)$/i.test(n)){ R.drink = bpDrinkOf(['+ ' + n]).drink; return; } /* b38.333: riga a parte */
  (ns[ingNorm(n)] ? R.notes : R.add).push(n);
  } else R.other.push(m);
  });
@@ -485,6 +486,7 @@
  }
  R.head = [R.title, R.tag, R.vol].filter(Boolean).join(' ');
  try{ R.menuRow = !g && (isMenuFlag || (typeof bpMenuUnits === 'function' && bpMenuUnits(i) > 0)); }catch(e){ R.menuRow = false; }
+ if(i._bpNote && i._bpNote.length) i._bpNote.forEach(function(x){ R.notes.push(x); }); /* b38.335: ملاحظة الصنف من ملاحظة الأوردر */
  return R;
  }
 
@@ -540,6 +542,7 @@
  if(!showIng && ingMode === 'compact' && inf.base.length) d.p(ind + '🍅🧀', sm, hang);
  if(inf.rem.length && !inf.solo) PI(ind + mk + 'SENZA: ' + up(inf.rem), st, hg);
  if(inf.add.length) PI(ind + mk + 'EXTRA: ' + up(inf.add), st, hg);
+ if(inf.drink) d.p(ind + 'BIBITA: ' + String(inf.drink).toUpperCase(), sm, hang);
  if(inf.notes.length) PI(ind + mk + 'NOTE: ' + up(inf.notes), st, hg);
  inf.other.forEach(function(m){ PI(ind + mk + 'NOTE: ' + String(m).toUpperCase(), st, hg); });
  }
@@ -673,7 +676,7 @@
  var __mu = 0; try{ __mu = bpItemFD(i).menu || 0; }catch(e){}
  if(!__mu) __mu = inf.qty || 1;
  d.p('  \u2514\u2500 INCL. MENU: ' + __mu + 'x Patatine Fritte', {b: 1}, 5);
- d.p('  \u2514\u2500 INCL. MENU: ' + __mu + 'x Bibita', {b: 1}, 5);
+ d.p('  \u2514\u2500 INCL. MENU: ' + __mu + 'x Bibita' + (window.bpMenuDrink && bpMenuDrink(i.product_name) ? ' (' + bpMenuDrink(i.product_name).toUpperCase() + ')' : ''), {b: 1}, 5);
  }
  });
  if(post) post();
@@ -804,6 +807,7 @@ function bigItem(d, qty, name, price){
   if(inf.solo){ var st0 = 'SOLO'; try{ st0 = bpSoloText(inf.soloKeep); }catch(e){} line('!', st0); }
   if(!inf.solo) inf.rem.forEach(function(x){ line('O', x); });
   inf.add.forEach(function(x){ line('+', x); });
+  if(inf.drink) d.p(I + 'BIBITA: ' + String(inf.drink).toUpperCase(), {b: 1}, 12);
   inf.notes.forEach(function(x){ line('!', x); });
   inf.other.forEach(function(x){ line('!', x); });
  }
@@ -1118,6 +1122,7 @@ try{
   if(inf.solo){ var st0 = 'SOLO'; try{ st0 = bpSoloText(inf.soloKeep); }catch(e){} st0 = String(st0); if(/^solo\b/i.test(st0)) add('SOLO', st0.replace(/^solo\s*/i, ''), true); else add('NOTA', st0); }
   if(!inf.solo) inf.rem.forEach(function(x){ add('SENZA', x); });
   f(inf.add).forEach(function(x){ add('EXTRA', x); });
+  if(inf.drink) add('BIBITA', String(inf.drink).toUpperCase());
   f(inf.notes).forEach(function(x){ add('NOTA', x); });
   f(inf.other).forEach(function(x){ add('NOTA', x); });
  }
@@ -1494,6 +1499,7 @@ try{
  function hasKitchen(items){ try{ return bpHasKitchenItems(items); }catch(e){ return false; } }
  /* v46: separate print jobs */
  function orderDoc(o, items, kitchenOnly){
+ try{ var __bn = window.bpItemNotes && window.bpItemNotes.apply(o, items); if(__bn){ o = __bn.o; items = __bn.items; } }catch(e){} /* b38.335 */
  /* b38.93: ruolo stampante del dispositivo ('' = tutto, 'rc' = solo ricevuta, 'kit' = solo comanda) per una seconda stampante */
  var role = ''; try{ role = localStorage.getItem('bp_print_role') || ''; }catch(e){}
  if(role === 'kit') kitchenOnly = true;

@@ -80,3 +80,6 @@ tasto «Aggiungi fino a 2 €» accanto al resto.
 
 ## b38.426a (2026-12-22)
 tasto «fino a 2 €» con qualsiasi pagamento; punto lontano ricontrollato su OpenStreetMap.
+
+## b38.427a (2026-12-22)
+«🥤 ▸ cambia» del menu con foto delle bibite; tolto il tasto in basso.

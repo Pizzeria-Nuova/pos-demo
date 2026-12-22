@@ -4,6 +4,15 @@
  var TAB='driversTab', LKEY='bp_share_loc', STALE=120000, GONE=600000, LF='https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet';
  function $(i){ return document.getElementById(i); }
  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+ /* nomi mostrati degli autisti (scelti dal gestore, salvati su questo dispositivo) */
+ function dnLocal(){ try{ return JSON.parse(localStorage.getItem('bp_drv_names')||'{}')||{}; }catch(e){ return {}; } }
+ function dnShared(){ try{ var t=window.TemplateConfig&&TemplateConfig.get('drivers.namesJson',''); var o=t?JSON.parse(t):{}; return (o&&typeof o==='object')?o:{}; }catch(e){ return {}; } }
+ /* b38.407: الأسماء مشتركة (shop_settings) + نسخة محلية قديمة كاحتياط؛ المشترك يكسب */
+ function dnMap(){ var l=dnLocal(), s=dnShared(), m={}, k; for(k in l) m[k]=l[k]; for(k in s) m[k]=s[k]; return m; }
+ function dn(em){ var m=dnMap(), k=String(em||'').toLowerCase(); return (m[k]&&String(m[k]).trim())||String(em||'').split('@')[0]; }
+ function dnSet(em,nm){ var m=dnMap(), k=String(em||'').toLowerCase(); nm=String(nm||'').trim().slice(0,24); if(nm) m[k]=nm; else delete m[k]; try{ localStorage.setItem('bp_drv_names',JSON.stringify(m)); }catch(e){} try{ if(window.TemplateConfig) TemplateConfig.set('drivers.namesJson',JSON.stringify(m)); }catch(e){} }
+ /* ترحيل لمرة: لو فيه أسماء محلية وما اتشاركتش، ارفعها */
+ setTimeout(function(){ try{ var l=dnLocal(); if(Object.keys(l).length&&!Object.keys(dnShared()).length&&window.TemplateConfig) TemplateConfig.set('drivers.namesJson',JSON.stringify(l)); }catch(e){} },6000);
  function role(){ try{ return BP_ROLE; }catch(e){ return ''; } }
  function cl(){ try{ return sb; }catch(e){ return null; } }
  function appOn(){ var a=$('app'); return !!a && !a.classList.contains('hidden'); }
@@ -12,16 +21,130 @@
  /* ---------- Leaflet caricato solo quando serve (non pesa all'avvio) ---------- */
  var lfP=null;
  function loadLeaflet(){
-  if(window.L && window.L.map) return Promise.resolve();
+  if(window.L && window.L.map){ return window.__bpVecTried ? Promise.resolve() : (lfP||(lfP=loadVec())); }
   if(lfP) return lfP;
   lfP = new Promise(function(res,rej){
    var l=document.createElement('link'); l.rel='stylesheet'; l.href=LF+'.css'; document.head.appendChild(l);
-   var s=document.createElement('script'); s.src=LF+'.js'; s.onload=res; s.onerror=function(){ lfP=null; rej(new Error('leaflet')); }; document.head.appendChild(s);
+   var s=document.createElement('script'); s.src=LF+'.js'; s.onload=function(){ loadVec().then(res); }; s.onerror=function(){ lfP=null; rej(new Error('leaflet')); }; document.head.appendChild(s);
   });
   return lfP;
  }
- function pin(){ return L.divIcon({html:'<div class="bp-drv-pin">🛵</div>',className:'',iconSize:[34,34],iconAnchor:[17,17]}); }
- function tiles(m){ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(m); }
+ /* mappa vettoriale (OpenFreeMap): scritte nitide a qualsiasi zoom; se non carica resta la mappa a immagini */
+ function loadVec(){
+  window.__bpVecTried=1;
+  return new Promise(function(res){
+   var done=false; function fin(w){ if(w&&!window.__bpVecWhy) window.__bpVecWhy=w; if(!done){ done=true; res(); } }
+   try{ var gl=document.createElement('canvas'); if(!(gl.getContext('webgl2')||gl.getContext('webgl'))) return fin('WebGL non disponibile'); }catch(e){ return fin('WebGL errore'); }
+   setTimeout(function(){ fin('librerie lente (>40s)'); },40000);
+   var l=document.createElement('link'); l.rel='stylesheet'; l.href='lib/maplibre-gl-4.7.1.css'; document.head.appendChild(l);
+   var a=document.createElement('script'); a.src='lib/maplibre-gl-4.7.1.js';
+   a.onload=function(){ var b=document.createElement('script'); b.src='lib/leaflet-maplibre-gl-0.1.4.js'; b.onload=function(){ fin(); }; b.onerror=function(){ fin('plugin non caricato'); }; document.head.appendChild(b); };
+   a.onerror=function(){ fin('maplibre non caricato'); }; document.head.appendChild(a);
+  });
+ }
+ function bpShopInfo(){
+   try{ var T=window.TemplateConfig; if(!T||!T.get) return null;
+    var la=Number(T.get('restaurant.shopLat',0)||0), ln=Number(T.get('restaurant.shopLng',0)||0);
+    if(!(la&&ln)){ var c=JSON.parse(localStorage.getItem('bp_shop_ll')||'null'); if(c&&c.ll){ la=c.ll[0]; ln=c.ll[1]; } }
+    if(!(la&&ln)) return null;
+    return {ll:[la,ln],img:String(T.get('restaurant.shopPhotoUrl','')||'config/brand/shop.jpg'),fallback:String(T.get('restaurant.logoUrl','')||''),name:String(T.get('restaurant.shortName','')||T.get('restaurant.name','')||'')};
+   }catch(e){ return null; } }
+ function bp3dLoad(){ return window.BPMap3D?Promise.resolve():new Promise(function(res,rej){ var s=document.createElement('script'); s.src='map3d.js?v=b403'; s.onload=res; s.onerror=function(){ rej(new Error('map3d.js non caricato')); }; document.head.appendChild(s); }); }
+ function bpShopMarker(map){
+   try{
+     var T=window.TemplateConfig; if(!T||!T.get||map.__shop) return; map.__shop=1;
+     var nm=String(T.get('restaurant.shortName','')||T.get('restaurant.name','')||''), ph=String(T.get('restaurant.shopPhotoUrl','')||'config/brand/shop.jpg'), lg=String(T.get('restaurant.logoUrl','')||'');
+     function esc(x){ return String(x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+     function put(ll){ L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="bp-shop"><img src="'+esc(ph)+'" alt="" onerror="this.onerror=null;this.src=\''+esc(lg)+'\'"><b>'+esc(nm)+'</b></div>',iconSize:[72,72],iconAnchor:[36,36]}),zIndexOffset:500,interactive:false}).addTo(map); }
+     var la=Number(T.get('restaurant.shopLat',0)||0), ln=Number(T.get('restaurant.shopLng',0)||0);
+     if(la&&ln) return put([la,ln]);
+     var q=String(T.get('restaurant.homeQuery','')||T.get('restaurant.address','')||''); if(!q) return;
+     try{ var c=JSON.parse(localStorage.getItem('bp_shop_ll')||'null'); if(c&&c.q===q&&c.ll) return put(c.ll); }catch(e){}
+     fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=it&q='+encodeURIComponent(q)).then(function(r){return r.json();}).then(function(j){ if(j&&j[0]){ var ll=[Number(j[0].lat),Number(j[0].lon)]; try{ localStorage.setItem('bp_shop_ll',JSON.stringify({q:q,ll:ll})); }catch(e){} put(ll); } }).catch(function(){});
+   }catch(e){}
+ }
+ function pin(){ return L.divIcon({html:'<div class="lv-pin"><div class="lv-r"></div><div class="lv-rot"><svg class="lv-sc" viewBox="0 0 48 48" width="46" height="46"><defs><linearGradient id="lvg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff3b0" stop-opacity=".95"/><stop offset="1" stop-color="#fff3b0" stop-opacity="0"/></linearGradient></defs><path d="M24 17 L9 -14 L39 -14Z" fill="url(#lvg)"/><circle cx="24" cy="24" r="22" fill="#0e1017" fill-opacity=".88" stroke="#f6c65b" stroke-width="2"/><rect x="21.5" y="8" width="5" height="10" rx="2.5" fill="#fff"/><rect x="21.5" y="31" width="5" height="10" rx="2.5" fill="#fff"/><rect x="19" y="13" width="10" height="26" rx="5" fill="#e8590c" stroke="#fff" stroke-width="1.6"/><rect x="13" y="16" width="22" height="3.6" rx="1.8" fill="#fff"/><circle cx="24" cy="27" r="6.5" fill="#f6c65b" stroke="#fff" stroke-width="1.4"/><circle cx="24" cy="25.5" r="4" fill="#2a1b00"/></svg></div></div>',className:'',iconSize:[46,46],iconAnchor:[23,23]}); }
+ /* tema mappa (stessa chiave della pagina di tracking del cliente) */
+ function thGet(){ try{ return localStorage.getItem('bp_lm_theme')==='light'?'light':'dark'; }catch(e){ return 'dark'; } }
+ var lastList=[];
+ function send3d(list){ if(!(window.BPMap3D&&BPMap3D.isOpen())) return; BPMap3D.update({drivers:(list||lastList).map(function(d){ var m=markers[d.email]; return {id:d.email,name:dn(d.email),live:1,ll:[d.lat,d.lng],heading:m&&m._ang!=null?m._ang:(d.heading!=null&&d.speed>0.5?d.heading:null)}; })}); }
+ function toggle3d(){
+  var b=$('drThree'), dg=$('drDiag');
+  if(window.BPMap3D&&BPMap3D.isOpen()){ BPMap3D.close(); return; }
+  if(!lastList.length){ if(dg) dg.textContent='🧭 3D: nessun autista in linea'; return; }
+  b.textContent='⏳ 3D…';
+  bp3dLoad().then(function(){ var d0=lastList[0]; return BPMap3D.open({host:$('drMap'),switcher:true,dark:thGet()!=='light',pin:pin().options.html,shop:bpShopInfo(),center:[d0.lat,d0.lng],onClose:function(){ b.textContent='🧭 3D'; }}); }).then(function(){ b.textContent='🗺️ 2D'; send3d(); }).catch(function(e){ b.textContent='🧭 3D'; if(dg) dg.textContent='🧭 3D non disponibile: '+(e&&e.message||'errore'); });
+ }
+ /* b38.385: solo 3D (il 2D resta sotto come rete di sicurezza se il 3D non parte) */
+ var a3dBusy=false, a3dBlock=0;
+ function updProv(){ var p=$('drProv'), dg=$('drDiag'), on=window.BPMap3D&&BPMap3D.isOpen(); if(dg&&on) dg.style.display='none'; if(!p) return; p.style.display=on?'':'none'; if(on) p.textContent=BPMap3D.providerName()==='mapbox'?'🛰️ Mapbox → Gratis':'🗺️ Gratis → Mapbox'; }
+ function toggleFull(){ var m=$('drMap'), t=$('drTools'), on=!m.classList.contains('dr-full'); m.classList.toggle('dr-full',on); t.classList.toggle('dr-full',on); document.body.classList.toggle('dr-fs',on); var s=$('drFull').querySelector('span'); if(s) s.textContent=on?'Riduci':'Schermo intero'; setTimeout(function(){ try{ map.invalidateSize(); }catch(e){} if(window.BPMap3D) BPMap3D.resize(); },60); }
+ function auto3d(){
+  if(a3dBusy||!lastList.length||Date.now()<a3dBlock||(window.BPMap3D&&BPMap3D.isOpen())) return;
+  var mb=$('drMap'); if(!mb||mb.offsetParent===null) return;
+  a3dBusy=true; var dg=$('drDiag');
+  bp3dLoad().then(function(){ var d0=lastList[0]; return BPMap3D.open({host:mb,dark:thGet()!=='light',pin:pin().options.html,shop:bpShopInfo(),center:[d0.lat,d0.lng]}); })
+   .then(function(){ send3d(); }).catch(function(e){ a3dBlock=Date.now()+30000; if(dg) dg.textContent='3D non disponibile: '+(e&&e.message||'errore'); }).then(function(){ a3dBusy=false; });
+ }
+ function thApply(){ var l=thGet()==='light', mm=tl&&tl.getMaplibreMap&&tl.getMaplibreMap(); if(window.BPMap3D&&BPMap3D.isOpen()) BPMap3D.theme(!l); if(mm) bpVecTheme(mm,!l); else { var c=tl&&tl.getContainer&&tl.getContainer(); if(c) c.classList.toggle('bp-mapdark',!l); } var b=$('drTheme'); if(b) b.innerHTML=l?'🌙 <span>Mappa scura</span>':'☀️ <span>Mappa chiara</span>'; }
+ /* libera/segui: la mappa segue gli autisti; se la muovi tu si ferma e riparte da sola dopo 12 s */
+ var tl=null, free=false, freeT=0, lastFit=0;
+ function setFree(){ free=true; clearTimeout(freeT); freeT=setTimeout(recenter,12000); }
+ function recenter(){ clearTimeout(freeT); free=false; if(!map) return; var ps=Object.keys(markers).map(function(k){ return markers[k].getLatLng(); }); if(ps.length===1) map.flyTo(ps[0],Math.max(map.getZoom(),16),{duration:.8}); else if(ps.length) map.flyToBounds(ps,{padding:[50,50],maxZoom:17,duration:.8}); }
+ function follow(){
+  if(!map||free) return; var ks=Object.keys(markers); if(!ks.length) return;
+  var sz=map.getSize(), mx=sz.x*.28, my=sz.y*.28;
+  if(ks.length===1){ var p=map.latLngToContainerPoint(markers[ks[0]].getLatLng()), dx=0, dy=0;
+   if(p.x<mx) dx=p.x-mx; else if(p.x>sz.x-mx) dx=p.x-(sz.x-mx);
+   if(p.y<my) dy=p.y-my; else if(p.y>sz.y-my) dy=p.y-(sz.y-my);
+   if(dx||dy) map.panBy([dx*.25,dy*.25],{animate:false}); return; }
+  var out=ks.some(function(k){ var p=map.latLngToContainerPoint(markers[k].getLatLng()); return p.x<12||p.y<12||p.x>sz.x-12||p.y>sz.y-12; });
+  if(out && Date.now()-lastFit>3000){ lastFit=Date.now(); map.fitBounds(ks.map(function(k){ return markers[k].getLatLng(); }),{padding:[50,50],maxZoom:17,animate:true}); }
+ }
+ function heading(mk,a,b,gps){
+  var br=null, dm=Math.sqrt(Math.pow((b[1]-a[1])*Math.cos(a[0]*Math.PI/180),2)+Math.pow(b[0]-a[0],2))*111320;
+  if(dm>4) br=Math.atan2((b[1]-a[1])*Math.cos(a[0]*Math.PI/180),b[0]-a[0])*180/Math.PI; else if(gps!=null&&!isNaN(gps)&&mk._ang==null) br=Number(gps);
+  if(br==null) return;
+  var pr=mk._ang==null?br:mk._ang; while(br-pr>180) br-=360; while(br-pr<-180) br+=360; mk._ang=br;
+  var el=mk.getElement(), ro=el&&el.querySelector('.lv-rot'), pn=el&&el.querySelector('.lv-pin');
+  if(ro) ro.style.transform='rotate('+br+'deg)';
+  if(pn){ pn.classList.add('mv'); clearTimeout(mk._mv); mk._mv=setTimeout(function(){ pn.classList.remove('mv'); },4500); }
+ }
+ function rasterTiles(m){ tl=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{tileSize:512,zoomOffset:-1,maxNativeZoom:18,maxZoom:21,className:thGet()==='light'?'':'bp-mapdark',attribution:'© OpenStreetMap'}).addTo(m); thApply(); }
+ function bpVecTheme(mm,dark){
+  if(!mm) return;
+  var run=function(){ try{
+   var st=mm.getStyle(); mm.__o=mm.__o||{};
+   st.layers.forEach(function(ly){
+    var id=ly.id, t=ly.type;
+    function set(p,v){ try{ var k=id+'|'+p; if(!(k in mm.__o)) mm.__o[k]=mm.getPaintProperty(id,p); mm.setPaintProperty(id,p,v===null?mm.__o[k]:v); }catch(e){} }
+    if(t==='symbol'){ if(!(ly.layout&&ly.layout['text-field'])) return;
+     if(dark){ set('text-color','#f6f1e4'); set('text-halo-color','#0d1118'); set('text-halo-width',2.2); }
+     else { set('text-color',/^(poi|housenumber|aeroway)/.test(id)?'#5b4a36':'#1a120b'); set('text-halo-color','#ffffff'); set('text-halo-width',2.2); }
+     return; }
+    if(!dark){ if(t==='background') set('background-color',null); else if(t==='fill') set('fill-color',null); else if(t==='line') set('line-color',null); else if(t==='fill-extrusion') set('fill-extrusion-color',null); return; }
+    var w=/water|ocean|river|lake/.test(id), g=/park|wood|grass|landcover|landuse|forest|garden|pitch|cemetery/.test(id);
+    if(t==='background') set('background-color','#0f131a');
+    else if(t==='fill') set('fill-color',w?'#0b2c44':g?'#14261b':/building/.test(id)?'#272d3a':'#171c26');
+    else if(t==='fill-extrusion') set('fill-extrusion-color','#2b3140');
+    else if(t==='line'){ if(w) set('line-color','#0b2c44'); else if(/casing/.test(id)) set('line-color','#0b0e14'); else if(/motorway|trunk|primary/.test(id)) set('line-color','#b58a33'); else if(/secondary|tertiary/.test(id)) set('line-color','#8a7a55'); else if(/rail|transit/.test(id)) set('line-color','#556'); else if(/road|street|path|bridge|tunnel|service|minor|link/.test(id)) set('line-color','#505872'); else set('line-color','#2a3140'); }
+   });
+  }catch(e){} };
+  if(mm.isStyleLoaded()) run(); else mm.once('load',run);
+ }
+ function diag(){ var d=$('drDiag'); if(!d) return; var w=window.__bpVecWhy; d.textContent='🗺️ '+(w==='ok'?'mappa vettoriale attiva':'mappa a immagini'+(w?' ('+w+')':'')); }
+ function bpVecGuard(map,v,onFallback){
+  try{ var mm=v.getMaplibreMap&&v.getMaplibreMap(); if(!mm) return onFallback();
+   var ok=false; function good(){ ok=true; window.__bpVecWhy='ok'; diag(); } mm.on('idle',good); mm.on('load',good);
+   mm.on('error',function(e){ var m=String(e&&e.error&&e.error.message||e&&e.message||''); window.__bpVecErr=m.slice(0,80); if(!ok&&/webgl|context|style|Failed to fetch|Forbidden|Not Found|NetworkError/i.test(m)&&!/sprite|glyph|image/i.test(m)){ window.__bpVecWhy='errore: '+m.slice(0,60); onFallback(); } });
+   setTimeout(function(){ if(!ok){ window.__bpVecWhy='nessun disegno entro 40s'+(window.__bpVecErr?' · '+window.__bpVecErr:''); onFallback(); } },40000);
+  }catch(e){ window.__bpVecWhy='eccezione: '+String(e&&e.message||e).slice(0,50); onFallback(); } }
+ function tiles(m){
+  if(window.maplibregl && L.maplibreGL){ try{
+   var v=L.maplibreGL({style:'https://tiles.openfreemap.org/styles/liberty',attribution:'© OpenStreetMap · OpenMapTiles · OpenFreeMap'}).addTo(m); tl=v; var gone=false;
+   bpVecGuard(m,v,function(){ if(gone) return; gone=true; try{ m.removeLayer(v); }catch(e){} rasterTiles(m); });
+   setTimeout(thApply,300); return; }catch(e){} }
+  rasterTiles(m); }
 
  /* ================= LATO AUTISTA: condivisione posizione ================= */
  var sharing=false, watchId=null, lastPos=null, lastSent=0, wake=null, hb=null, email='', box=null, msgEl=null, btnEl=null;
@@ -34,12 +157,40 @@
  function paint(){
   if(!box) return;
   box.classList.toggle('live',sharing);
-  btnEl.textContent = sharing ? '🟢 Posizione attiva · tocca per fermare' : '📡 Condividi posizione';
+  btnEl.textContent = sharing ? '🟢 Sto condividendo la mia posizione · ferma' : '📡 Condividi la mia posizione';
+ }
+ /* b38.381: filtro GPS (Kalman) + aggancio alla strada (OSRM nearest): il motorino sta sulla carreggiata, senza saltelli dentro i palazzi */
+ var KF=null, snapLast=null, snapBusy=false, snapAt=0, hdLast=null;
+ function mdist(a,b){ var r=Math.PI/180, dx=(b[1]-a[1])*r*Math.cos(a[0]*r), dy=(b[0]-a[0])*r; return 6371000*Math.sqrt(dx*dx+dy*dy); }
+ function kalman(c){
+  var acc=Math.max(5,c.accuracy||20), ts=Date.now();
+  if(!KF||ts-KF.t>20000){ KF={lat:c.latitude,lng:c.longitude,v:acc*acc,t:ts}; return KF; }
+  var dt=Math.max(.2,(ts-KF.t)/1000), q=(c.speed!=null&&c.speed>1.5)?4:1;
+  KF.v+=dt*q*q; var k=KF.v/(KF.v+acc*acc);
+  KF.lat+=k*(c.latitude-KF.lat); KF.lng+=k*(c.longitude-KF.lng); KF.v=(1-k)*KF.v; KF.t=ts; return KF;
+ }
+ async function snapRoad(lat,lng){
+  if(snapBusy) return snapLast&&snapLast.ok?snapLast:null;
+  if(snapLast&&mdist([snapLast.fl,snapLast.fg],[lat,lng])<3&&Date.now()-snapAt<20000) return snapLast.ok?snapLast:null;
+  snapBusy=true;
+  try{
+   var ac=window.AbortController?new AbortController():null, to=setTimeout(function(){ if(ac) ac.abort(); },2500);
+   var r=await fetch('https://router.project-osrm.org/nearest/v1/driving/'+lng.toFixed(6)+','+lat.toFixed(6)+'?number=1',ac?{signal:ac.signal}:{});
+   clearTimeout(to); var j=await r.json(), w=j&&j.waypoints&&j.waypoints[0];
+   if(w&&w.location&&w.distance<45){ snapLast={ok:true,lat:w.location[1],lng:w.location[0],fl:lat,fg:lng}; } else snapLast={ok:false,fl:lat,fg:lng};
+   snapAt=Date.now();
+  }catch(e){ snapLast={ok:false,fl:lat,fg:lng}; snapAt=Date.now()-15000; }
+  snapBusy=false; return snapLast.ok?snapLast:null;
  }
  async function push(pos,active){
   var em=await getEmail(), c=cl(); if(!em||!c) return;
   var row={email:em,active:!!active,updated_at:new Date().toISOString()};
-  if(pos&&pos.coords){ row.lat=pos.coords.latitude; row.lng=pos.coords.longitude; row.accuracy=pos.coords.accuracy; row.heading=pos.coords.heading; row.speed=pos.coords.speed; }
+  if(pos&&pos.coords){
+   var cc=pos.coords, la=cc.latitude, ln=cc.longitude;
+   try{ if(!(cc.accuracy>80&&KF)){ var f=kalman(cc); la=f.lat; ln=f.lng; } else { la=KF.lat; ln=KF.lng; } }catch(e){}
+   try{ var sn=await snapRoad(la,ln); if(sn){ la=sn.lat; ln=sn.lng; } }catch(e){}
+   var hd=cc.heading; if(hdLast&&mdist(hdLast,[la,ln])>6){ hd=Math.atan2((ln-hdLast[1])*Math.cos(la*Math.PI/180),la-hdLast[0])*180/Math.PI; if(hd<0) hd+=360; hdLast=[la,ln]; } else if(!hdLast) hdLast=[la,ln];
+   row.lat=la; row.lng=ln; row.accuracy=cc.accuracy; row.heading=hd; row.speed=cc.speed; }
   try{
    var r=await c.from('driver_locations').upsert(row,{onConflict:'email'});
    if(r&&r.error){ setMsg('⚠️ '+(r.error.message||'errore invio posizione')); return false; }
@@ -53,12 +204,12 @@
   if(watchId!=null){ try{ navigator.geolocation.clearWatch(watchId); }catch(e){} watchId=null; }
   watchId=navigator.geolocation.watchPosition(function(pos){
    lastPos=pos;
-   if(Date.now()-lastSent<8000) return;
+   if(Date.now()-lastSent<1800) return;
    push(pos,true).then(function(ok){ if(ok) setMsg('📡 Inviata alle '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',second:'2-digit'})); });
   },function(err){
    if(err && err.code===1){ setMsg('⚠️ Permesso posizione negato: abilitalo nelle impostazioni del browser'); stop(true); }
    else setMsg('⚠️ Segnale GPS debole…');
-  },{enableHighAccuracy:true,maximumAge:5000,timeout:25000});
+  },{enableHighAccuracy:true,maximumAge:0,timeout:25000});
  }
  function start(){
   if(sharing) return;
@@ -66,7 +217,8 @@
   sharing=true; try{ localStorage.setItem(LKEY,'1'); }catch(e){}
   watchGps();
   /* se l'autista sta fermo il GPS non scatta: rinvio periodico dell'ultima posizione */
-  hb=setInterval(function(){ if(sharing && lastPos && Date.now()-lastSent>20000) push(lastPos,true); },15000);
+  hb=setInterval(function(){ if(sharing && lastPos && Date.now()-lastSent>5000) push(lastPos,true); },3000);
+  window.__bpDrvResume=function(){ if(!sharing) return; getWake(); watchGps(); if(lastPos) push(lastPos,true); };
   getWake(); paint(); setMsg('Attivazione GPS…');
  }
  function stop(silent){
@@ -74,7 +226,9 @@
   sharing=false; try{ localStorage.removeItem(LKEY); }catch(e){}
   if(watchId!=null){ try{ navigator.geolocation.clearWatch(watchId); }catch(e){} watchId=null; }
   if(hb){ clearInterval(hb); hb=null; }
-  relWake(); lastPos=null; push(null,false); paint();
+  relWake(); lastPos=null; paint();
+  /* b38.383: se un'altra fonte (Traccar) aggiorna ancora la riga, NON disattivarla: la mappa deve restare */
+  (async function(){ var off=true; try{ var em=await getEmail(), c=cl(); if(em&&c){ var r=await c.from('driver_locations').select('updated_at').eq('email',em).maybeSingle(); var u=r&&r.data&&r.data.updated_at?new Date(r.data.updated_at).getTime():0; if(u&&u>lastSent+2500&&Date.now()-u<15000) off=false; } }catch(e){} if(off) push(null,false); })();
   if(!silent) setMsg('');
  }
  function ensureShare(){
@@ -104,10 +258,23 @@
  window.addEventListener('pageshow',function(){ resumeShare(); });
  window.addEventListener('focus',function(){ resumeShare(); });
  var resumed=false;
+ /* b38.276: anche il responsabile può condividere la sua posizione (bottone piccolo dentro la scheda Autisti) */
+ function ensureMgrShare(){
+  var me=$('drMe'); if(!me) return false;
+  if(box!==me){
+   if(box && box!==me && box.id==='bpShareLoc') box.classList.remove('on');
+   me.innerHTML='<button type="button" id="drShareMe"></button><small id="drShareMsg" style="display:none"></small>';
+   box=me; btnEl=$('drShareMe'); msgEl=$('drShareMsg');
+   btnEl.onclick=function(){ if(sharing){ stop(); } else { start(); } };
+   paint();
+  }
+  return true;
+ }
  function shareTick(){
   try{
-   var isDrv = role()==='driver' && appOn();
+   var r=role(), isDrv = r==='driver' && appOn(), isMgr = r==='manager' && appOn();
    if(isDrv){ ensureShare(); box.classList.add('on'); }
+   else if(isMgr){ if(!ensureMgrShare() && !sharing) return; }
    else { if(box) box.classList.remove('on'); if(sharing) stop(true); return; }
    if(!resumed){ resumed=true;
     var was=''; try{ was=localStorage.getItem(LKEY)||''; }catch(e){}
@@ -118,6 +285,15 @@
   }catch(e){}
  }
  setInterval(shareTick,2000);
+ /* b38.342: quando un ordine passa a «In consegna» la condivisione posizione parte da sola (autista/responsabile), se il permesso GPS non e' negato */
+ window.bpDriverShareAuto=function(){
+  try{
+   var r=role(); if((r!=='driver' && r!=='manager') || !appOn() || sharing) return;
+   var go=function(){ if(!sharing) start(); };
+   if(navigator.permissions && navigator.permissions.query) navigator.permissions.query({name:'geolocation'}).then(function(p){ if(p.state!=='denied') go(); }).catch(go);
+   else go();
+  }catch(e){}
+ };
 
  /* ================= LATO MANAGER: mappa autisti ================= */
  var DATA=[], map=null, markers={}, fitted=false, loading=false, statDays=1, statBusy=false;
@@ -146,51 +322,118 @@
    if(!rows.length){ box.innerHTML='<div class="dr-empty">Nessuna consegna completata nel periodo.</div>'; }
    else{
     box.innerHTML='<table class="dr-st"><tr><th>Autista</th><th>Consegne</th><th>Media</th><th>Max</th></tr>'+rows.map(function(k){
-     var p=per[k]; return '<tr><td>'+esc(k.split('@')[0])+'</td><td>'+p.n+'</td><td>'+Math.round(p.sum/p.n)+' min</td><td>'+Math.round(p.max)+' min</td></tr>';
+     var p=per[k]; return '<tr><td>'+esc(dn(k))+'</td><td>'+p.n+'</td><td>'+Math.round(p.sum/p.n)+' min</td><td>'+Math.round(p.max)+' min</td></tr>';
     }).join('')+'</table><div class="dr-sub" style="margin-top:6px">Tempo = da «In consegna» a «Completato». Esclusi tempi oltre 3 ore.</div>';
    }
   }catch(e){
    box.innerHTML='<div class="dr-empty">⚠️ Impossibile leggere lo storico ordini.<br><small>'+esc((e&&e.message)||'errore')+'</small></div>';
   }finally{ statBusy=false; }
  }
+ document.addEventListener('click',function(e){ var b=e.target&&e.target.closest&&e.target.closest('.dr-ren'); if(!b) return; var em=b.getAttribute('data-em'), v=prompt('Nome da mostrare per questo autista (vuoto = ripristina):',dn(em)); if(v===null) return; dnSet(em,v); render(); });
  function ensure(){
   var t=$(TAB); if(t) return t;
   var app=$('app'); if(!app) return null;
   t=document.createElement('div'); t.id=TAB; t.className='hidden';
-  t.innerHTML='<div class="dr-h"><h2>🛵 Autisti in consegna</h2><button type="button" id="drRefresh" title="Aggiorna">↻</button></div><div id="drMap"></div><div id="drList"></div><div class="dr-st-h"><h3>📊 Statistiche consegne</h3><div class="dr-seg"><button type="button" data-d="1" class="on">Oggi</button><button type="button" data-d="7">7 giorni</button></div></div><div id="drStats"></div>';
+  t.innerHTML='<div class="dr-h"><h2>🛵 Autisti</h2><button type="button" id="drRefresh" title="Aggiorna">↻</button></div><div id="drMe"></div><div id="drMap"></div><div id="drList"></div><div id="drOrd"></div><details class="dr-det" id="drStatsDet"><summary>📊 Statistiche consegne</summary><div class="dr-st-h"><div class="dr-seg"><button type="button" data-d="1" class="on">Oggi</button><button type="button" data-d="7">7 giorni</button></div></div><div id="drStats"></div></details>';
   app.appendChild(t);
   $('drRefresh').onclick=function(){ load(true); loadStats(); };
   [].forEach.call(t.querySelectorAll('.dr-seg button'),function(b){ b.onclick=function(){ statDays=parseInt(b.getAttribute('data-d'),10)||1; [].forEach.call(t.querySelectorAll('.dr-seg button'),function(x){ x.classList.toggle('on',x===b); }); loadStats(); }; });
   return t;
  }
+ /* b38.382: motore di movimento v2 (stile navigatore): il marker INSEGUE un punto previsto con una molla morbida.
+    - predizione con velocita'/direzione (niente attesa fissa e niente soste tra un dato e l'altro)
+    - smorzamento dello scarto laterale (niente zig-zag destra/sinistra quando si cammina in linea retta)
+    - direzione filtrata, teletrasporto solo se il salto e' enorme */
+ function bpLive(onFrame){
+  var M=111320, fx=null, cur=null, vel=[0,0], hd=null, raf=0, tk=0, rawP=null, segH=null, turnT=0;
+  function cs(lat){ return Math.cos(lat*Math.PI/180); }
+  function frame(now){
+   var dt=Math.min(.1,Math.max(.001,(now-(tk||now))/1000)); tk=now;
+   if(fx){
+    var tn=now<turnT, age=Math.min(tn?1:3,(now-fx.t)/1000), k=tn?(age<.4?1:Math.max(0,1-(age-.4)/.6)):(age<1.3?1:Math.max(0,1-(age-1.3)/1.7));
+    var vs=Math.sqrt(Math.pow(vel[0]*M,2)+Math.pow(vel[1]*M*cs(fx.ll[0]),2)), ld=(vs>1.2&&!tn)?.8:0, tg=[fx.ll[0]+vel[0]*(age+ld)*k, fx.ll[1]+vel[1]*(age+ld)*k], a=1-Math.exp(-dt/.3);
+    cur=[cur[0]+(tg[0]-cur[0])*a, cur[1]+(tg[1]-cur[1])*a];
+    try{ onFrame(cur,hd); }catch(e){}
+   }
+   raf=requestAnimationFrame(frame);
+  }
+  return {
+   push:function(ll,at){
+    var now=performance.now(), ts=at?new Date(at).getTime():0;
+    if(!fx){ fx={ll:ll,t:now,ts:ts}; rawP=ll.slice(); cur=ll.slice(); if(!raf) raf=requestAnimationFrame(frame); return; }
+    if(ts&&fx.ts&&ts===fx.ts) return;
+    var gap=(ts&&fx.ts)?(ts-fx.ts)/1000:(now-fx.t)/1000; gap=Math.max(.3,Math.min(6,gap));
+    var c=cs(fx.ll[0]), pr=[fx.ll[0]+vel[0]*gap, fx.ll[1]+vel[1]*gap];
+    var dn=(ll[0]-pr[0])*M, de=(ll[1]-pr[1])*M*c, dist=Math.sqrt(dn*dn+de*de);
+    var jn=(ll[0]-fx.ll[0])*M, je=(ll[1]-fx.ll[1])*M*c;
+    if(Math.sqrt(jn*jn+je*je)>90){ fx={ll:ll,t:now,ts:ts}; rawP=ll.slice(); segH=null; cur=ll.slice(); vel=[0,0]; return; }
+    /* curva: se la direzione del tratto cambia molto niente predizione in avanti (evita lo scatto indietro dopo la svolta) */
+    var sn=(ll[0]-rawP[0])*M, se=(ll[1]-rawP[1])*M*c, sl=Math.sqrt(sn*sn+se*se), sh=(sl/gap>.8&&sl>1.2)?Math.atan2(se,sn)*180/Math.PI:null;
+    rawP=ll.slice();
+    if(sh!=null){ var dh=segH==null?0:sh-segH; while(dh>180) dh-=360; while(dh<-180) dh+=360; segH=sh;
+     if(Math.abs(dh)>28){ turnT=now+1800; fx={ll:ll,t:now,ts:ts}; vel=[sn/gap/M, se/gap/(M*c)]; if(hd==null||Math.abs(dh)>60) hd=(sh+360)%360; return; } }
+    /* filtro alfa-beta: confronta il fix con la posizione prevista e corregge solo in parte (rumore GPS) */
+    var sp0=Math.sqrt(Math.pow(vel[0]*M,2)+Math.pow(vel[1]*M*c,2));
+    if(hd!=null&&sp0>.8){ var h=hd*Math.PI/180, un=Math.cos(h), ue=Math.sin(h), al=dn*un+de*ue, cr=-dn*ue+de*un; cr*=.25; dn=al*un-cr*ue; de=al*ue+cr*un; }
+    var still=(sp0<.7&&dist<4), A=still?.15:.6, B=still?.05:.3;
+    fx={ll:[pr[0]+A*dn/M, pr[1]+A*de/(M*c)],t:now,ts:ts};
+    vel=[vel[0]+B*dn/gap/M, vel[1]+B*de/gap/(M*c)];
+    var sp=Math.sqrt(Math.pow(vel[0]*M,2)+Math.pow(vel[1]*M*c,2));
+    if(sp<.5){ vel=[vel[0]*.4,vel[1]*.4]; sp*=.4; }
+    if(sp>1){ var nh=Math.atan2(vel[1]*M*c,vel[0]*M)*180/Math.PI; if(nh<0) nh+=360; if(hd==null) hd=nh; else { var df=nh-hd; while(df>180) df-=360; while(df<-180) df+=360; hd=(hd+df*.35+360)%360; } }
+   },
+   stop:function(){ if(raf) cancelAnimationFrame(raf); raf=0; fx=null; cur=null; vel=[0,0]; hd=null; tk=0; }
+  };
+ }
+ function applyHd(mk,p,h){
+  if(h==null) return; var pr=mk._ha; if(pr!=null){ var d=h-pr; while(d>180) d-=360; while(d<-180) d+=360; if(Math.abs(d)<4) return; }
+  mk._ha=h; var r=h*Math.PI/180, q=[p[0]+Math.cos(r)*8/111320, p[1]+Math.sin(r)*8/(111320*Math.cos(p[0]*Math.PI/180))]; heading(mk,p,q,null);
+ }
+ function startLive(mk,email){
+  if(mk._live) return mk._live;
+  mk._live=bpLive(function(p,h){
+   mk.setLatLng(p); applyHd(mk,p,h); follow();
+   if(window.BPMap3D&&BPMap3D.isOpen()) BPMap3D.frame({id:email,name:dn(email),ll:p,heading:mk._ang});
+  });
+  return mk._live;
+ }
  function drawMap(list){
   var mb=$('drMap'); if(!mb) return;
-  if(!list.length){ mb.style.display='none'; return; }
+  if(!list.length){ mb.style.display='none'; var tb0=$('drTools'); if(tb0) tb0.style.display='none'; return; }
   mb.style.display='block';
-  if(!map || map.getContainer()!==mb){ map=L.map(mb,{zoomControl:true}); tiles(map); markers={}; fitted=false; }
-  map.invalidateSize();
-  var seen={}, pts=[];
+  if(!map || map.getContainer()!==mb){ map=L.map(mb,{zoomControl:false,zoomSnap:.25,maxZoom:21}); tiles(map); bpShopMarker(map); Object.keys(markers).forEach(function(k){ if(markers[k]._live) markers[k]._live.stop(); }); markers={}; fitted=false; free=false;
+   map.on('dragstart',setFree); mb.addEventListener('wheel',setFree,{passive:true}); mb.addEventListener('touchstart',function(e){ if(e.touches&&e.touches.length>1) setFree(); },{passive:true});
+   var tb=$('drTools'); if(!tb){ tb=document.createElement('div'); tb.id='drTools'; tb.innerHTML='<button type="button" id="drRe">🎯 <span>Ricentra</span></button><button type="button" id="drTheme"></button><button type="button" id="drProv" style="display:none"></button><button type="button" id="drFull">⤢ <span>Schermo intero</span></button><button type="button" id="drThree" style="display:none">🧭 3D</button><div id="drDiag"></div>'; mb.insertAdjacentElement('afterend',tb); }
+   $('drRe').onclick=function(){ recenter(); if(window.BPMap3D&&BPMap3D.isOpen()) BPMap3D.recenter(); }; $('drThree').onclick=toggle3d; $('drFull').onclick=toggleFull; $('drProv').onclick=function(){ if(window.BPMap3D&&BPMap3D.isOpen()) BPMap3D.provider(BPMap3D.providerName()==='mapbox'?'free':'mapbox'); setTimeout(updProv,1500); }; $('drTheme').onclick=function(){ try{ localStorage.setItem('bp_lm_theme',thGet()==='light'?'dark':'light'); }catch(e){} thApply(); }; thApply(); }
+  var tb2=$('drTools'); if(tb2) tb2.style.display='flex';
+  try{ var sz0=mb.clientWidth+'x'+mb.clientHeight; if(mb.__sz!==sz0){ mb.__sz=sz0; map.invalidateSize(); } }catch(e){}
+  var seen={}, pts=[]; lastList=list;
   list.forEach(function(d){
-   var ll=[d.lat,d.lng], nm=String(d.email||'').split('@')[0]; pts.push(ll); seen[d.email]=1;
-   if(markers[d.email]){ markers[d.email].setLatLng(ll); }
-   else { markers[d.email]=L.marker(ll,{icon:pin()}).addTo(map).bindTooltip(nm,{permanent:true,direction:'top',offset:[0,-16]}); }
+   var ll=[d.lat,d.lng], nm=dn(d.email); pts.push(ll); seen[d.email]=1;
+   if(markers[d.email]){ startLive(markers[d.email],d.email).push(ll,d.updated_at,d.heading); try{ markers[d.email].setTooltipContent(esc(nm)); }catch(e){} }
+   else { markers[d.email]=L.marker(ll,{icon:pin(),zIndexOffset:1000}).addTo(map).bindTooltip(nm,{permanent:true,direction:'top',offset:[0,-30],className:'bp-drv-tip'}); if(d.heading!=null&&d.speed>0.5) heading(markers[d.email],ll,ll,d.heading); startLive(markers[d.email],d.email).push(ll,d.updated_at,d.heading); }
   });
-  Object.keys(markers).forEach(function(k){ if(!seen[k]){ map.removeLayer(markers[k]); delete markers[k]; } });
+  Object.keys(markers).forEach(function(k){ if(!seen[k]){ if(markers[k]._live) markers[k]._live.stop(); map.removeLayer(markers[k]); delete markers[k]; } });
+  send3d(list); auto3d(); updProv();
   if(!fitted){ fitted=true; if(pts.length===1) map.setView(pts[0],15); else map.fitBounds(pts,{padding:[40,40]}); }
  }
+ var drOrdSig='';
+ function drOrd(force){ var b=$('drOrd'); if(!b||!window.bpDelOrders) return; var h=''; try{ h=bpDelOrders(); }catch(e){} if(force||h!==drOrdSig){ drOrdSig=h; b.innerHTML=h; } }
+ window.__bpDrRender=function(){ drOrd(true); };
  function render(){
   var t=ensure(); if(!t) return;
   var now=Date.now();
   var list=DATA.filter(function(d){ return d.active && d.lat!=null && d.lng!=null && now-new Date(d.updated_at).getTime()<GONE; });
   var lb=$('drList');
   if(!list.length){
-   lb.innerHTML='<div class="dr-empty">Nessun autista sta condividendo la posizione.<br><small>L’autista deve aprire l’app dal suo telefono e toccare «Condividi posizione».</small></div>';
+   lb.innerHTML='<div class="dr-empty">Nessuno sta condividendo la posizione. <small>L’autista (o tu, qui sopra) tocca «Condividi posizione».</small></div>';
   }else{
    lb.innerHTML=list.map(function(d){
-    var age=now-new Date(d.updated_at).getTime(), old=age>STALE, nm=String(d.email||'').split('@')[0];
-    return '<div class="dr-row'+(old?' old':'')+'"><div><b>'+esc(nm)+'</b><div class="dr-sub">'+(old?'⚠️ segnale vecchio · ':'🟢 ')+ago(age)+' fa</div></div><a href="https://www.google.com/maps?q='+d.lat+','+d.lng+'" target="_blank" rel="noopener">Maps ↗</a></div>';
+    var age=now-new Date(d.updated_at).getTime(), old=age>STALE, nm=dn(d.email);
+    return '<div class="dr-row'+(old?' old':'')+'"><div><b>'+esc(nm)+'</b> <button type="button" class="dr-ren" data-em="'+esc(d.email)+'" title="Cambia nome">✏️</button><div class="dr-sub">'+(old?'⚠️ segnale vecchio · ':'🟢 ')+ago(age)+' fa</div></div><a href="https://www.google.com/maps?q='+d.lat+','+d.lng+'" target="_blank" rel="noopener">Maps ↗</a></div>';
    }).join('');
   }
+  drOrd();
   loadLeaflet().then(function(){ drawMap(list); }).catch(function(){ var mb=$('drMap'); if(mb){ mb.style.display='block'; mb.innerHTML='<div class="dr-empty">Mappa non disponibile (connessione?)</div>'; } });
  }
  async function load(showErr){
@@ -212,5 +455,24 @@
    return r;
   });
  } else console.error('[bp] bpAddTabLayer mancante: tab driver non attivo');
- setInterval(function(){ var t=$(TAB); if(t && !t.classList.contains('hidden') && !document.hidden) load(false); },10000);
+ setInterval(diag,3000);
+ setInterval(function(){ var t=$(TAB); if(t && !t.classList.contains('hidden') && !document.hidden) load(false); },1000);
 })();
+
+/* b38.376: dopo un Refresh si resta sulla stessa schermata (non si torna a «Nuovo») */
+(function(){
+ if(window.__bpTabKeep) return; window.__bpTabKeep=1;
+ var K='bp_last_tab', saved=null; try{ saved=sessionStorage.getItem(K); }catch(e){}
+ if(typeof bpAddTabLayer==='function') bpAddTabLayer(5,function(name,next){ try{ if(name) sessionStorage.setItem(K,name); }catch(e){} return next(name); });
+ if(saved && saved!=='new'){
+  var n=0, iv=setInterval(function(){ n++;
+   var app=document.getElementById('app');
+   if(app && !app.classList.contains('hidden') && document.querySelector('[data-tab]') && typeof switchTab==='function'){
+    clearInterval(iv); setTimeout(function(){ try{ switchTab(saved); }catch(e){} },900);
+   } else if(n>80) clearInterval(iv);
+  },500);
+ }
+})();
+
+/* b38.379: quando l'app torna in primo piano si riavvia subito il GPS e si invia la posizione */
+document.addEventListener('visibilitychange',function(){ try{ if(!document.hidden && window.__bpDrvResume) window.__bpDrvResume(); }catch(e){} });

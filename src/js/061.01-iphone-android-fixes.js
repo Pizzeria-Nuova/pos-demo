@@ -644,9 +644,13 @@ try{
  ta.forEach(function(w){ if(tb.some(function(v){ return v === w || v.indexOf(w) === 0 || w.indexOf(v) === 0; })) hit++; });
  return hit / Math.max(ta.length, tb.length);
  }
+ var SYN = [[/^salsa bianca$/, 'salsa yogurt'], [/^(insalata|lattuga)$/, 'insalate'], [/^carne( kebab)?$/, 'kebab'], [/^uovo$/, 'uova'], [/^pomodoro fresco$/, 'pomodorini'], [/^melanzana$/, 'melanzane'], [/^pepsi\b/, 'coca grande'], [/^red ?bull/, 'red bull']];
  function best(name){
- var b = null, s = 0; inv().forEach(function(x){ var c = score(name, x.name); if(c > s){ s = c; b = x; } });
- return s >= 0.5 ? b : null;
+ var k = ingNorm(name), b = null, s = 0; SYN.some(function(r){ if(r[0].test(k)){ name = r[1]; return true; } return false; });
+ k = ingNorm(name); inv().forEach(function(x){ if(!b && ingNorm(x.name) === k){ b = x; s = 9; } });
+ if(s === 9) return b;
+ inv().forEach(function(x){ var c = score(name, x.name); if(c > s){ s = c; b = x; } });
+ return s > 0.5 ? b : null; /* b38.269: «Prosciutto crudo» non si abbina più a «Prosciutto cotto» */
  }
  function invOptions(sel){
  return '<option value="">' + L('— scegli articolo —', '— اختر صنفًا —') + '</option>' + inv().slice().sort(function(a, b){ return String(a.name).localeCompare(String(b.name), 'it'); }).map(function(x){
@@ -666,10 +670,10 @@ try{
  return Object.keys(g).map(function(k){ return g[k]; }).sort(function(x, y){ return y.t - x.t; });
  }
  function unmappedIngredients(){
- var a = api(), out = [], seen = {};
+ var a = api(), out = [], seen = {}, ign = {}; try{ ((a.cfg && a.cfg().ignoreIng) || []).forEach(function(k){ ign[k] = 1; }); }catch(e){}
  var names = []; try{ names = ingUnique(getAllKnownIngredients()); }catch(e){}
  names.forEach(function(n){
- var k = ingNorm(n); if(!k || seen[k]) return; seen[k] = 1;
+ var k = ingNorm(n); if(!k || seen[k] || ign[k]) return; seen[k] = 1;
  if(a.invMatch(n)) return; out.push({k: k, n: n});
  });
  return out;
@@ -709,6 +713,8 @@ try{
  '<input type="number" step="any" inputmode="decimal" data-f placeholder="1 ' + E(r.u) + ' = ? ' + E(r.inv.unit) + ' (' + L('es.', 'مثلًا') + ' 10)"><div class="row"><button type="button" class="ok" data-act="conv" data-k="' + E(r.k) + '" data-n="' + E(r.n) + '">' + L('💾 Salva fattore', '💾 حفظ المعامل') + '</button></div></div>';
  });
  }
+ var sugAll = up.filter(function(r){ var bb = best(r.n); return bb && compat(r.u, bb.unit); });
+ if(sugAll.length) h += '<button type="button" class="ok" data-act="link-all" style="width:100%;min-height:52px;font-size:16px">' + L('✨ Collega tutti i suggeriti (', '✨ اربط كل المقترحات (') + sugAll.length + ')</button><p class="sm">' + L('Ti mostro l’elenco prima di confermare.', 'هتشوف القائمة قبل التأكيد.') + '</p>';
  h += '<h4>' + L('🧾 Acquisti non collegati', '🧾 أسماء مشتريات غير مربوطة') + '</h4>';
  if(!up.length) h += '<p class="good">' + L('✅ Tutte le righe d\'acquisto sono collegate', '✅ كل أسطر المشتريات مربوطة') + '</p>';
  up.slice(0, S.lim).forEach(function(r){
@@ -720,14 +726,18 @@ try{
  h += '<h4>' + L('🥬 Ingredienti del menu senza articolo', '🥬 مكوّنات المنيو بدون صنف') + '</h4>';
  var q = ingNorm(S.q || '');
  h += '<input data-q placeholder="' + L('🔍 Cerca', '🔍 بحث') + '" value="' + E(S.q) + '">';
+ var sugIg = ig.filter(function(r){ return best(r.n); });
+ if(sugIg.length) h += '<button type="button" class="ok" data-act="link-all-ing" style="width:100%;min-height:52px;font-size:16px">' + L('✨ Collega tutti i suggeriti (', '✨ اربط كل المقترحات (') + sugIg.length + ')</button>';
  var igf = ig.filter(function(r){ return !q || r.k.indexOf(q) >= 0; });
  if(!igf.length) h += '<p class="good">' + L('✅ Nessuno', '✅ لا يوجد') + '</p>';
  igf.slice(0, S.lim).forEach(function(r){
  var b = best(r.n);
  h += '<div class="card" data-row="' + E(r.k) + '"><b>' + E(r.n) + '</b><select data-inv>' + invOptions(b) + '</select>' +
  '<div class="row"><button type="button" class="ok" data-act="link-ing" data-k="' + E(r.k) + '" data-n="' + E(r.n) + '">' + L('🔗 Collega', '🔗 ربط') + '</button>' +
- '<select data-un style="margin-top:0"><option>kg</option><option>g</option><option>lt</option><option>pz</option></select><button type="button" data-act="new-ing" data-k="' + E(r.k) + '" data-n="' + E(r.n) + '">' + L('➕ Nuovo articolo', '➕ صنف جديد') + '</button></div></div>';
+ '<button type="button" data-act="ign-ing" data-k="' + E(r.k) + '">' + L('🚫 Non lo uso', '🚫 مش بستخدمه') + '</button><select data-un style="margin-top:0"><option>kg</option><option>g</option><option>lt</option><option>pz</option></select><button type="button" data-act="new-ing" data-k="' + E(r.k) + '" data-n="' + E(r.n) + '">' + L('➕ Nuovo articolo', '➕ صنف جديد') + '</button></div></div>';
  });
+ var igl = (a.cfg().ignoreIng || []);
+ if(igl.length) h += '<details class="card"><summary>' + L('🚫 Ignorati (', '🚫 المتجاهلة (') + igl.length + ')</summary>' + igl.map(function(k){ return '<div class="row" style="align-items:center;margin-top:2px"><span style="flex:1 1 60%">' + E(k) + '</span><button type="button" data-act="unign" data-k="' + E(k) + '">' + L('↩️ Ripristina', '↩️ استرجاع') + '</button></div>'; }).join('') + '</details>';
  var ak = Object.keys(al);
  if(ak.length){
  h += '<h4>' + L('📖 Dizionario', '📖 القاموس') + '</h4><div class="card">' + ak.slice(0, 80).map(function(k){ var i = invById(al[k]); return '<div class="row" style="align-items:center;margin-top:2px"><span style="flex:1 1 60%">' + E(k) + ' → <b>' + (i ? E(i.name) : '⚠️ ?') + '</b></span><button type="button" data-act="unalias" data-k="' + E(k) + '" style="flex:0 0 auto">✕</button></div>'; }).join('') + '</div>';
@@ -799,7 +809,8 @@ try{
  [].forEach.call(o.querySelectorAll('.tb button'), function(t){ t.classList.toggle('on', t.getAttribute('data-t') === S.tab); });
  }
  function toast(m, bad){ try{ bpFlash(m, bad); }catch(e){ alert(m); } }
- function open(){
+ function open(tab){
+ if(typeof tab === 'string') S.tab = tab;
  if(!mgr()){ toast(L('❌ Solo il responsabile', '❌ من حساب المسؤول فقط'), true); return; }
  if(!api()){ toast(L('⏳ L\'app si sta ancora caricando', '⏳ التطبيق ما زال قيد التحميل'), true); return; }
  try{ window.bpInvApi && window.bpInvApi.reload(); }catch(e){}
@@ -817,6 +828,24 @@ try{
  var b = e.target.closest('[data-act]'); if(!b) return;
  var act = b.getAttribute('data-act'), k = b.getAttribute('data-k'), n = b.getAttribute('data-n'), row = b.closest('[data-row]'), a = api();
  if(act === 'more'){ S.lim += 40; paint(); return; }
+ if(act === 'ign-ing'){ var cg = a.cfg(); cg.ignoreIng = cg.ignoreIng || []; if(cg.ignoreIng.indexOf(k) < 0) cg.ignoreIng.push(k); if(!a.saveCfg()){ toast(L('❌ Solo il responsabile può salvare', '❌ الحفظ من حساب المسؤول فقط'), true); return; } toast(L('🚫 Nascosto', '🚫 اتخفى')); paint(); return; }
+ if(act === 'unign'){ var cg2 = a.cfg(); cg2.ignoreIng = (cg2.ignoreIng || []).filter(function(x){ return x !== k; }); a.saveCfg(); paint(); return; }
+ if(act === 'link-all-ing'){
+ var sg2 = unmappedIngredients().map(function(r){ return {r: r, b: best(r.n)}; }).filter(function(x){ return x.b; });
+ if(!sg2.length){ toast(L('Nessun suggerimento', 'مفيش مقترحات'), true); return; }
+ if(!confirm(L('Collego ', 'هربط ') + sg2.length + L(' ingredienti:', ' مكوّن:') + '\n\n' + sg2.slice(0, 16).map(function(x){ return x.r.n + '  →  ' + x.b.name; }).join('\n') + (sg2.length > 16 ? '\n…' : ''))) return;
+ var ok2 = 0; sg2.forEach(function(x){ if(a.setAlias(x.r.n, x.b.id)) ok2++; });
+ if(!ok2){ toast(L('❌ Solo il responsabile può salvare', '❌ الحفظ من حساب المسؤول فقط'), true); return; }
+ toast(L('🔗 Collegati ', '🔗 تم ربط ') + ok2); paint(); return;
+ }
+ if(act === 'link-all'){
+ var sg = unlinkedPurchases().map(function(r){ return {r: r, b: best(r.n)}; }).filter(function(x){ return x.b && compat(x.r.u, x.b.unit); });
+ if(!sg.length){ toast(L('Nessun suggerimento', 'مفيش مقترحات'), true); return; }
+ if(!confirm(L('Collego ', 'هربط ') + sg.length + L(' nomi:', ' اسم:') + '\n\n' + sg.slice(0, 14).map(function(x){ return x.r.n + '  →  ' + x.b.name; }).join('\n') + (sg.length > 14 ? '\n…' : ''))) return;
+ var okn = 0, chn = 0; sg.forEach(function(x){ if(a.setAlias(x.r.n, x.b.id)){ okn++; chn += relink(x.r.k, x.b.id); } });
+ if(!okn){ toast(L('❌ Solo il responsabile può salvare', '❌ الحفظ من حساب المسؤول فقط'), true); return; }
+ toast(L('🔗 Collegati ', '🔗 تم ربط ') + okn + ' · ' + chn + L(' righe', ' سطر')); paint(); return;
+ }
  if(act === 'unalias'){ if(a.delAlias(k)) paint(); return; }
  if(act === 'link-pur' || act === 'link-ing'){
  var sel = row && row.querySelector('[data-inv]'), id = sel && sel.value; if(!id){ toast(L('Scegli prima un articolo', 'اختر الصنف أولًا'), true); return; }
@@ -853,7 +882,7 @@ try{
  try{ await navigator.clipboard.writeText(csv); toast(L('📋 Copiato', '📋 تم النسخ')); }catch(x){ prompt(L('Copia:', 'انسخ:'), csv); }
  }
  }
- window.bpAcc = {open: open};
+ window.bpAcc = {open: open, counts: function(){ try{ return {pur: unlinkedPurchases().length, ing: unmappedIngredients().length}; }catch(e){ return {pur: 0, ing: 0}; } }};
  /* pulsante d'ingresso nelle schede Acquisti e Magazzino (solo responsabile) */
  function bpAccIns(){
  if(!mgr()) return;

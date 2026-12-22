@@ -56,6 +56,7 @@ function bpApplyRole(role){
  try{ if(window.bpW) bpW.cls(document.documentElement, 'bp-mgr', role === 'manager'); }catch(e){} /* b38.146: نفس شرط bp-v81-mgr بس فوراً بدل التك الجاي */
  /* b38.178: chi cucina vede solo la sua schermata (account pizzaiolo* = Pizzaiolo, altri cucina = Cucina) */
  var solo = (role === 'kitchen' || role === 'pizzaiolo') ? ((role === 'pizzaiolo' || /^pizzaiolo/.test(window.BP_EMAIL || '')) ? 'pz' : 'k') : '', tabs = solo ? ['kitchen'] : BP_TABS[role];
+ if(!solo && window.bpPermTabs) tabs = window.bpPermTabs(role, tabs); /* b38.240 */
  var cl = document.documentElement.classList; cl.toggle('bp-solo', !!solo); cl.toggle('bp-solo-k', solo === 'k'); cl.toggle('bp-solo-pz', solo === 'pz');
  document.querySelectorAll('.tabs [data-tab]').forEach(function(b){ b.classList.toggle('hidden', tabs.indexOf(b.getAttribute('data-tab')) < 0); });
  var u = el('userEmail'); if(u){ var base = u.getAttribute('data-base'); if(base !== null) u.textContent = base + ' · ' + role; }
@@ -63,12 +64,13 @@ function bpApplyRole(role){
  var h1 = document.querySelector('#allTab .topline h1'); if(h1){ if(!h1.hasAttribute('data-orig')) h1.setAttribute('data-orig', h1.textContent); h1.textContent = role === 'viewer' ? '👁️ Ordini di oggi · sola lettura' : h1.getAttribute('data-orig'); }
  }catch(e){ bpWarn(e); }
  var act = document.querySelector('.tabs [data-tab].active'), cur = act ? act.getAttribute('data-tab') : 'new';
- if(tabs.indexOf(cur) < 0 || (!window.__bpHomed && (role === 'kitchen' || role === 'driver' || role === 'viewer'))){ window.__bpHomed = true; switchTab(BP_HOME[role]); }
+ if(tabs.indexOf(cur) < 0 || (!window.__bpHomed && (role === 'kitchen' || role === 'driver' || role === 'viewer'))){ window.__bpHomed = true; switchTab(tabs.indexOf(BP_HOME[role]) < 0 && tabs.length ? tabs[0] : BP_HOME[role]); }
 }
 function bpAfterLogin(user){
  var email = ((user && user.email) || '').toLowerCase(), u = el('userEmail');
  if(u) u.setAttribute('data-base', u.textContent);
  window.BP_EMAIL = email;
+ if(window.bpPermsLoad) window.bpPermsLoad(email); /* b38.240 */
  var ck = 'bp_role_' + email, cached = null; try{ cached = localStorage.getItem(ck); }catch(e){ bpWarn(e); }
  bpApplyRole(cached || 'cashier');
  if(!sb || !email) return;
@@ -603,7 +605,7 @@ el('kitchenTab').addEventListener('click', function(e){
  return '<div class="mvx" style="--c:' + t.color + '"><div class="mvx-ic">' + t.icon + '</div><div class="mvx-main"><b class="mvx-title" dir="auto">' + esc(m.reason) + '</b>' +
  '<div class="mvx-meta"><span class="mvx-tag">' + t.label + '</span><span>' + fmtTime(m.ts) + '</span>' + (who ? '<span>' + esc(who) + '</span>' : '') + '</div>' +
  '</div>' +
- '<div class="mvx-amt">' + (t.sign > 0 ? '+' : '\u2212') + euro(m.amount) + '</div>' + (m.note ? '<div class="mvx-note" dir="auto" onclick="this.classList.toggle(\'open\')"><span>' + esc(m.note) + '</span></div>' : '') + (D.closed ? '' : '<button type="button" class="mvx-del" onclick="csDelMove(' + m.id + ')">\ud83d\uddd1 Elimina</button>') + '</div>';
+ '<div class="mvx-amt">' + (t.sign > 0 ? '+' : '\u2212') + euro(m.amount) + '</div>' + ((m.ref && window.bp36 && bp36.cashNote && bp36.cashNote(m.ref)) || m.note ? '<div class="mvx-note" dir="auto" onclick="this.classList.toggle(\'open\')"><span>' + esc((m.ref && window.bp36 && bp36.cashNote && bp36.cashNote(m.ref)) || m.note) + '</span></div>' : '') + (D.closed ? '' : '<button type="button" class="mvx-del" onclick="csDelMove(' + m.id + ')">\ud83d\uddd1 Elimina</button>') + '</div>';
  }).join('') : '<div class="mvx-empty">Nessun movimento registrato.<br>Registra qui spese, prelievi e versamenti: entrano nel calcolo del cassetto.</div>';
  }
  function renderLists(){
@@ -782,7 +784,7 @@ el('kitchenTab').addEventListener('click', function(e){
  recalc(false);
  var c = calc(), openN = cassaDayOrders.filter(function(o){ return ['Completato', 'Annullato'].indexOf(normStatus(o.status)) < 0; }).length, msgs = [];
  if(D.counted == null) msgs.push('⚠️ Non hai inserito i contanti contati.');
- else if(c.diff != null && Math.abs(c.diff) >= 0.005) msgs.push('⚠️ Differenza di cassa: ' + euro(c.diff));
+ else if(c.diff != null && Math.abs(c.diff) >= 0.005 && !(window.bpBlind && bpBlind())) msgs.push('⚠️ Differenza di cassa: ' + euro(c.diff));
  if(openN) msgs.push('⚠️ Ci sono ' + openN + ' ordini non ancora completati.');
  if(!confirm('Chiudere la giornata del ' + fmtDay(CS.date) + '?\n\n' + (msgs.length ? msgs.join('\n') : '✅ Tutto in ordine.') + '\n\nDopo la chiusura i dati saranno bloccati (puoi riaprirla se serve).')) return;
  var by = await who();

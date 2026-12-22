@@ -1,0 +1,51 @@
+/* b38.262 · Resa conti autisti (scheda Autisti, solo responsabile) */
+#bpDrvSettle{margin-top:18px}
+#bpDrvSettle .dr-st-h input{min-height:40px;font-size:15px;padding:4px 8px;border:1.5px solid #d0d5dd;border-radius:10px;background:#fff}
+#bpDrvSettle .ds-row{margin:8px 0;padding:10px 12px;border:1.5px solid #e4e7ec;border-radius:14px;background:#fff;display:grid;gap:4px}
+#bpDrvSettle .ds-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+#bpDrvSettle .ds-h b{font-size:17px}
+#bpDrvSettle .ds-h span,#bpDrvSettle .ds-sub{font-size:13px;color:#667085}
+#bpDrvSettle .ds-big{font-size:16px}
+#bpDrvSettle .ds-big b{font-size:20px;color:#067647}
+#bpDrvSettle .ds-warn{color:#b54708}
+#bpDrvSettle .ds-act{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px}
+#bpDrvSettle .ds-act button{min-height:40px;padding:4px 12px;border-radius:10px;border:1.5px solid #12b76a;background:#ecfdf3;color:#027a48;font-weight:700}
+#bpDrvSettle .ds-act .ds-clr{border-color:#d0d5dd;background:#f9fafb;color:#667085}
+#bpDrvSettle .ds-ok{font-weight:700;color:#027a48;flex:1 1 100%}
+#bpDrvSettle .ds-ok.ds-bad{color:#b42318}
+#bpDrvSettle .ds-tot{margin-top:10px;padding:10px 12px;border-radius:12px;background:#101828;color:#fff}
+#bpDrvSettle .ds-tot b{color:#6ce9a6}
+#bpDrvSettle .ds-note{margin-top:6px;font-size:12px;color:#667085}
+#bpDrvSettle .ds-h2{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;padding:2px 0}
+#bpDrvSettle .ds-h2 .ds-clr{min-height:36px;min-width:36px;padding:2px 8px;border-radius:10px;border:1.5px solid #d0d5dd;background:#f9fafb;color:#667085}
+#bpDrvSettle .ds-left{font-weight:700;font-size:14px}
+#bpDrvSettle .ds-left.ds-bad{color:#b42318}
+#bpDrvSettle .ds-left.ds-okc{color:#027a48}
+/* b38.272 · layout più pulito + Annulla */
+#bpDrvSettle .ds-row{padding:12px;gap:6px;border-radius:16px;box-shadow:0 1px 3px #1018280d}
+#bpDrvSettle .ds-big{display:flex;justify-content:space-between;align-items:center;background:#ecfdf3;border-radius:12px;padding:8px 12px}
+#bpDrvSettle .ds-h2{background:#f9fafb;border:1px solid #eaecf0;border-radius:12px;padding:4px 4px 4px 12px;font-size:15px}
+#bpDrvSettle .ds-h2 .ds-clr{min-height:40px;min-width:0;padding:0 12px;font-weight:700;font-size:14px;color:#b42318;border-color:#fda29b;background:#fef3f2}
+#bpDrvSettle .ds-act button{min-height:48px;flex:1;font-size:16px}
+#bpDrvSettle .ds-snack{position:sticky;bottom:80px;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;padding:10px 12px;border-radius:14px;background:#101828;color:#fff;font-weight:600}
+#bpDrvSettle .ds-snack button{min-height:42px;padding:0 14px;border-radius:10px;border:0;background:#6ce9a6;color:#05603a;font-weight:800}
+
+/* b38.276 · scheda Autisti compatta: tutto chiuso, si apre al tocco */
+#driversTab .dr-det{margin:8px 0;border:1.5px solid #e4e7ec;border-radius:14px;background:#fff;padding:0 12px}
+#driversTab .dr-det>summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:800;font-size:16px}
+#driversTab .dr-det>summary::-webkit-details-marker{display:none}
+#driversTab .dr-det>summary::after{content:'▾';margin-inline-start:auto;color:#667085}
+#driversTab .dr-det[open]>summary::after{content:'▴'}
+#driversTab .dr-det[open]{padding-bottom:10px}
+#driversTab .dr-det>summary span{font-weight:600;color:#067647;font-size:13px;margin-inline-start:8px}
+#driversTab #drMap{height:62vh!important;min-height:340px!important}
+#driversTab #drMap.dr-full{position:fixed!important;left:0;right:0;top:0;bottom:58px;height:auto!important;min-height:0!important;margin:0!important;border-radius:0!important;z-index:9000!important}
+#drTools.dr-full{position:fixed;left:0;right:0;bottom:0;margin:0!important;padding:8px 10px;background:#0e1017;z-index:9001;flex-wrap:nowrap}
+#drTools.dr-full #drDiag{display:none}
+body.dr-fs{overflow:hidden}
+#driversTab .dr-empty{padding:10px!important;font-size:14px}
+#driversTab .dr-h h2{font-size:18px!important}
+#driversTab #drMe{margin:6px 0}
+#driversTab #drShareMe{width:100%;min-height:46px;border-radius:12px;border:1.5px solid #7a5af8;background:#f4f3ff;color:#5925dc;font-weight:800;font-size:15px}
+#driversTab #drMe.live #drShareMe{background:#ecfdf3;border-color:#12b76a;color:#067647}
+#driversTab #drMe small{display:block;margin-top:4px;color:#667085}

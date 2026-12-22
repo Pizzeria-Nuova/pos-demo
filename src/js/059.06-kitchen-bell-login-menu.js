@@ -398,7 +398,7 @@ function showApp(user){
 }
 
 function doLogout(){
- if(sb)sb.auth.signOut();
+ if(sb)sb.auth.signOut({scope:'local'}); /* solo questo dispositivo */
  if(urgencyInterval) clearInterval(urgencyInterval);
  el('app').classList.add('hidden');
  el('userBar').classList.add('hidden');
@@ -771,7 +771,7 @@ async function insertOrderItemsForOrder(orderId, items, delivFee, extra, extraRe
  let basePayload = items.map(x=>{
  let remUnique = [...new Set(x.removedIngs||[])];
  let addUnique = [...new Set(x.addedIngs||[])];
- let mods = [...remUnique.map(r=>`Senza ${r}`), ...addUnique.map(a=>`+ ${a}`), ...(x.menu?['+ Bibita','+ Patatine']:[]), ...(x.itemNote ? [(/^\s*baby\s*$/i.test(String(x.itemNote)) ? 'BABY' : 'Nota: ' + String(x.itemNote)).replace(/[(),]/g, ' ').trim()] : [])].join(', ');
+ let mods = [...remUnique.map(r=>`Senza ${r}`), ...addUnique.map(a=>`+ ${a}`), ...(x.menu?['+ Bibita','+ Patatine']:[]), ...((x.drink && x.drink !== 'Coca') ? ['+ ' + x.drink] : []), ...(x.itemNote ? [(/^\s*baby\s*$/i.test(String(x.itemNote)) ? 'BABY' : 'Nota: ' + String(x.itemNote)).replace(/[(),]/g, ' ').trim()] : [])].join(', ');
  let __dn = (window.bpDN ? window.bpDN(x.name) : x.name);
  let finalName = mods ? `${__dn} (${mods})` : __dn;
  return {
@@ -892,6 +892,10 @@ async function _doSaveOrderCore(){
  if(__sch.on && __sch.at){ let __sd = new Date(__sch.at); selectedTime = bpPad2(__sd.getHours()) + ':' + bpPad2(__sd.getMinutes()); }
  let cashTag = bpCashTagFor(total);
  let userNotes = el('notes').value.trim();
+ try{ /* b38.338: رقم من غير اسم = يتكتب في الملاحظات (للرجوع للزبون) ومش بيدخل دليل العملاء */
+  let __n0 = String(el('customer').value || '').trim().toLowerCase(), __p0 = String(el('phone').value || '').trim(), __pd = __p0.replace(/\D+/g, '');
+  if(__pd.length >= 7 && (!__n0 || __n0 === 'cliente' || __n0 === 'cliente al banco') && userNotes.replace(/\D+/g, '').indexOf(__pd.slice(-9)) < 0) userNotes = (userNotes ? userNotes + ' ' : '') + '📞 ' + __p0;
+ }catch(e){ bpWarn(e); }
  let combinedNotes = `[⏰ ${selectedTime}]` + (cashTag ? ` ${cashTag}` : '') + (userNotes ? ` ${userNotes}` : '') + ((editingOrderId != null && window.__bpEditPaidId == editingOrderId) ? ' [✅ PAGATO]' : '');
 
  let custNameVal = el('customer').value.trim();
@@ -906,7 +910,7 @@ async function _doSaveOrderCore(){
  if(window.__bpRpc !== false){
  try{
  const __rows = items.map(function(x){
- let __m = [...new Set(x.removedIngs||[])].map(function(r){ return bpModLabel('Senza ', r); }).concat([...new Set(x.addedIngs||[])].map(function(a){ return bpModLabel('+ ', a); })).concat(x.menu?['+ Bibita','+ Patatine']:[]).concat(x.itemNote ? [(/^\s*baby\s*$/i.test(String(x.itemNote)) ? 'BABY' : 'Nota: ' + String(x.itemNote)).replace(/[(),]/g, ' ').trim()] : []).join(', ');
+ let __m = [...new Set(x.removedIngs||[])].map(function(r){ return bpModLabel('Senza ', r); }).concat([...new Set(x.addedIngs||[])].map(function(a){ return bpModLabel('+ ', a); })).concat(x.menu?['+ Bibita','+ Patatine']:[]).concat((x.drink && x.drink !== 'Coca') ? ['+ ' + x.drink] : []).concat(x.itemNote ? [(/^\s*baby\s*$/i.test(String(x.itemNote)) ? 'BABY' : 'Nota: ' + String(x.itemNote)).replace(/[(),]/g, ' ').trim()] : []).join(', ');
  return {product_name: __m ? (window.bpDN ? window.bpDN(x.name) : x.name) + ' (' + __m + ')' : (window.bpDN ? window.bpDN(x.name) : x.name), size: x.size, quantity: x.qty, unit_price: x.price, line_total: Math.round(x.price * x.qty * 100) / 100};
  });
  if(delivFee > 0) __rows.push({product_name: 'Supplemento Consegna', size: 'Servizio', quantity: 1, unit_price: delivFee, line_total: delivFee});

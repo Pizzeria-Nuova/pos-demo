@@ -191,15 +191,19 @@
  more.innerHTML = '<div class="sheet">' + sheet + '</div>';
  }
  nav.onclick = function(e){
+ window.__bpNavTapAt = Date.now();
  var g = e.target.closest('[data-go]'); if(g){ safe(function(){ var t = g.getAttribute('data-go'); if(t === 'pizzaiolo' && window.bpOpenPizzaioloScreen) window.bpOpenPizzaioloScreen(); else switchTab(t); }); return; }
  if(e.target.closest('[data-more]')) more.classList.toggle('hidden');
  };
  more.onclick = function(e){
+ window.__bpNavTapAt = Date.now();
  var g = e.target.closest('[data-go]');
  if(g){ more.classList.add('hidden'); safe(function(){ var t = g.getAttribute('data-go'); if(t === 'pizzaiolo' && window.bpOpenPizzaioloScreen) window.bpOpenPizzaioloScreen(); else switchTab(t); }); }
  else if(e.target === more) more.classList.add('hidden');
  };
- if(typeof bpAddTabLayer === 'function') bpAddTabLayer(20, function(name, next){ var r = next(name); safe(syncNav); try{ window.scrollTo({top: 0}); }catch(e){} return r; });
+ /* b38.265: lo scroll in cima solo se cambia davvero scheda (o si tocca la barra in basso): prima OGNI switchTab('new') richiamato da un tocco sul menu riportava la pagina in cima (iPhone: «salta su» dopo ogni tocco) */
+ var lastTabName = null;
+ if(typeof bpAddTabLayer === 'function') bpAddTabLayer(20, function(name, next){ var r = next(name); safe(syncNav); try{ if(name !== lastTabName || Date.now() - (window.__bpNavTapAt || 0) < 900) window.scrollTo({top: 0}); }catch(e){} lastTabName = name; return r; });
  else console.error('[bp] bpAddTabLayer mancante: barra nav (syncNav) non attiva');
  bpEvery(function(){ safe(syncNav); }, 600);
  try{ if(localStorage.getItem('bp_nav_obs')!=='0'){ var __ap=document.getElementById('app'); if(__ap){ new MutationObserver(function(){ safe(syncNav); }).observe(__ap,{attributes:true,attributeFilter:['class']}); } document.addEventListener('DOMContentLoaded',function(){ safe(syncNav); }); var __tb=document.querySelector('.tabs'); if(__tb){ new MutationObserver(function(){ safe(syncNav); }).observe(__tb,{childList:true,subtree:true,attributes:true,attributeFilter:['class']}); } } }catch(e){} /* b38.157: الشريط السفلي يظهر مع #app مش بعده بدورة المؤقت · b38.158: وكمان لما تتضاف/تتخبّى تابات (Piano وChiamate) */
@@ -576,7 +580,12 @@
  var vDone = false, last = '', lastAt = 0, tS = Date.now(), gap = lastEnd ? (tS - lastEnd) : 0;
  var run = function(){
  if(vDone) return; vDone = true; var t = String(last || '').trim(); if(!t) return;
- var now = Date.now(); nChunk++; lastHeard = now;
+ var now = Date.now();
+ /* b38.309: la stessa frase letta due volte di fila entro 20 s (rumore / eco / riavvio) = ignorata, cosi' non nascono ordini doppi */
+ var tk = t.toLowerCase().replace(/[^a-z0-9à-ù ]/g, '').replace(/\s+/g, ' ');
+ if(window.__bpMicLast && window.__bpMicLast.k === tk && now - window.__bpMicLast.at < 20000){ try{ bpFlash('🎤 ↩︎ ' + (bpVoiceLang() === 'ar-EG' ? 'نفس الجملة اتجاهلت' : 'Frase già letta')); }catch(e){} return; }
+ window.__bpMicLast = {k: tk, at: now};
+ nChunk++; lastHeard = now;
  try{ window.__bpMicStat = {m: mode, pause: pause, lat: lastAt ? now - lastAt : null, gap: gap, n: nChunk, at: now - t0}; }catch(e){}
  var md;
  try{ md = bpVoiceSmartFinal(t); } finally{ window.__bpMicStat = null; }
@@ -592,7 +601,7 @@
   M.rec = null; var had = !!String(last || '').trim(); run(); lastEnd = Date.now();
   if(cont && !M.manual){
    if(!had && Date.now() - tS < 800){ quickFails++; } else quickFails = 0;
-   if(quickFails >= 2 || Date.now() - lastHeard > 60000){ b.classList.remove('on'); try{ bpFlash('🎤 OFF'); }catch(e){} return; } /* مفيش كلام لدقيقة أو الميكروفون بيفشل: نقفل */
+   if(quickFails >= 2 || Date.now() - lastHeard > 20000 || document.hidden || !document.getElementById('bpmMic')){ b.classList.remove('on'); try{ bpFlash('🎤 OFF'); }catch(e){} return; } /* مفيش كلام لدقيقة أو الميكروفون بيفشل: نقفل */
    setTimeout(function(){ if(!M.rec && !M.manual) one(); }, 120);
   }
  }

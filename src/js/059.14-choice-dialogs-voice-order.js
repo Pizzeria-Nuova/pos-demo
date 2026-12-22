@@ -96,7 +96,7 @@ function bpArParseBase(text){
  if(cur && cur.p === f.p && last === i && pq == null){ i += f.len - 1; last = i + 1; continue; }
  var soloRem = [];
  if(solo){ try{ var ihs = arFindIng(toks, i, ingUnique(parseIngredients(f.p.description))); if(ihs) soloRem = window.arAutoRem(f.p, ihs.ing); }catch(e){ bpWarn(e); } solo = false; }
- var __tw = pendMenu ? window.bpMenuTwin(getActiveMenu(), f.p) : null; cur = {p: __tw || f.p, qty: pq || 1, explicit: pq != null, size: pendSz || "Normale", baby: pendBaby, rem: soloRem, add: [], menu: !__tw && pendMenu && arIsPizza(f.p) && !pendSz && !pendBaby}; pendMenu = false; pendSz = null; pendBaby = false; items.push(cur); pq = null; mode = null; AR_HINT = null; i += f.len - 1; last = i + 1;
+ var __tw = (pendMenu && !arIsPizza(f.p)) ? window.bpMenuTwin(getActiveMenu(), f.p) : null; /* b38.332: le pizze restano col flag +Menù */ if(__tw){ try{ var __tk = parseIngredients(__tw.description).map(ingNorm); if(!parseIngredients(f.p.description).every(function(g){ return __tk.indexOf(ingNorm(g)) >= 0; })) __tw = null; }catch(_e){ __tw = null; } } /* b38.332: il gemello si usa solo se il suo listino contiene gli ingredienti del prodotto (così senza/solo/extra restano applicabili) */ cur = {p: __tw || f.p, qty: pq || 1, explicit: pq != null, size: pendSz || "Normale", baby: pendBaby, rem: soloRem, add: [], menu: !__tw && pendMenu && arIsPizza(f.p) && !pendSz && !pendBaby}; pendMenu = false; pendSz = null; pendBaby = false; items.push(cur); pq = null; mode = null; AR_HINT = null; i += f.len - 1; last = i + 1;
  }else if(!mode && !(typeof BP_ORDER_STOP !== "undefined" && BP_ORDER_STOP[w]) && w.length >= 3){ /* v96-fix3: parole d'ordine/articoli non sono ingredienti */
  var ih = arFindIng(toks, i, all);
  if(ih){
@@ -245,18 +245,34 @@ function bpArProcessBase(text, auto){
  }
  var choices = items.filter(function(it){ return it.choice; }); items = items.filter(function(it){ return !it.choice; });
  if(!items.length && !choices.length){ msg = (ar ? "❌ ما فهمتش أي منتج في: «" : "❌ Nessun prodotto riconosciuto in «") + text + "»"; ssToast(msg, true); try{ setVoiceMsg(msg, "error"); }catch(e){ bpWarn(e); } return false; }
- /* v98: le bibite dette insieme ai Menu sono la bibita del menu (già nel prezzo): vanno in nota «2 coca zero», non in cassa */
+ /* v98 → b38.339: le bibite dette insieme ai Menu sono la bibita del menu (già nel prezzo, mai in cassa).
+   Prima la categoria era «Bevande» e il filtro cercava «bibit»: non scattava mai e la lattina finiva a pagamento.
+   Ora: Coca = default (niente), Sprite / Fanta / Coca Zero = «+ Sprite» sul menu (riga bibita + magazzino giusti).
+   Con 2 menu e «una fanta»: il menu si divide (1 con Fanta, 1 normale). Acqua, birra, Coca Grande restano righe a parte. */
  try{
   var __mn = 0; items.forEach(function(it){ if(!it.half && /^men[uù]\b/i.test(it.p.name)) __mn += it.qty; });
   if(__mn > 0){
-   var __dn = [];
+   var __DRN = /^(coca zero|coca|fanta|sprite)\s+lattina/i, __dq = [];
    items = items.filter(function(it){
-    if(it.half || !/bibit/i.test(String(it.p.category || "")) || it.add.length || it.rem.length) return true;
+    if(it.half || !/bibit|bevand/i.test(String(it.p.category || "")) || it.add.length || it.rem.length) return true;
+    var mm = __DRN.exec(String(it.p.name)); if(!mm) return true;
     var ab = Math.min(it.qty, __mn); if(ab <= 0) return true;
-    __mn -= ab; it.qty -= ab; __dn.push(ab + " " + String(it.p.name).toLowerCase());
+    __mn -= ab; it.qty -= ab; for(var q = 0; q < ab; q++) __dq.push(mm[1].toLowerCase());
     return it.qty > 0;
    });
-   if(__dn.length){ var __ne = document.getElementById("notes"); if(__ne){ var __cur = String(__ne.value || "").trim(), __add = __dn.join(", "); if(__cur.toLowerCase().indexOf(__add) < 0) __ne.value = __cur ? __cur + " · " + __add : __add; } }
+   var __out = [];
+   items.forEach(function(it){
+    __out.push(it);
+    if(it.half || !/^men[uù]\b/i.test(it.p.name) || !__dq.length) return;
+    var take = []; while(take.length < it.qty && __dq.length) take.push(__dq.shift());
+    var cnt = {}; take.forEach(function(d){ if(d !== "coca") cnt[d] = (cnt[d] || 0) + 1; });
+    Object.keys(cnt).forEach(function(d){
+     var nm = d.replace(/\b\w/g, function(c){ return c.toUpperCase(); });
+     __out.push(Object.assign({}, it, {qty: cnt[d], add: it.add.concat([nm]), rem: it.rem.slice()}));
+     it.qty -= cnt[d];
+    });
+   });
+   items = __out.filter(function(it){ return it.qty > 0; });
   }
  }catch(e){ bpWarn(e); }
  items.forEach(function(it){ if(it.half && it.screen){ try{ window.bpGustiScreen(it.parts.length); }catch(e){ bpWarn(e); } return; } if(it.half && it.parts.some(function(x){ return x.unres; })){ try{ window.bpHalfAsk(it); }catch(e){ bpWarn(e); } return; } if(it.half){ var __ok = false; try{ __ok = window.bpSplitAdd(it.parts, it.qty, it.size); }catch(e){ bpWarn(e); } if(!__ok) window.bpSplitFallback(it.parts, it.qty, it.size); } else bpSsAddItem(it); });
@@ -427,7 +443,7 @@ function ssEl(){
  return d;
 }
 function ssToast(msg, bad){ var t = el("ssToast"), r = el("ssRoot"); if(!t || !r || r.classList.contains("hidden")) return; t.textContent = msg; t.classList.toggle("bad", !!bad); t.classList.remove("hidden"); clearTimeout(ssToast._t); ssToast._t = setTimeout(function(){ t.classList.add("hidden"); }, 4500); }
-function ssOpen(mode){ ss.mode = mode === "cart" ? "cart" : "menu"; ss.stack = [ss.mode === "cart" ? "cust" : "cats"]; ss.cat = null; ss.q = ""; ss.sec = null; ssEl().classList.remove("hidden"); document.body.style.overflow = "hidden"; ssBuild(); }
+function ssOpen(mode){ ss.mode = mode === "cart" ? "cart" : (mode === "half" ? "half" : "menu"); ss.stack = [ss.mode === "menu" ? "cats" : "cust"]; /* b38.344: «half» = personalizza una META' di pizza a gusti con la stessa finestra */ ss.cat = null; ss.q = ""; ss.sec = null; ssEl().classList.remove("hidden"); document.body.style.overflow = "hidden"; ssBuild(); }
 function ssClose(){ ssStopRec(); ss.q = ""; var d = el("ssRoot"); if(d) d.classList.add("hidden"); document.body.style.overflow = ""; try{ refreshProductButton(); }catch(e){ bpWarn(e); } }
 function ssPush(l){ ss.stack.push(l); ssBuild(); }
 function ssTo(i){ ss.stack.length = i + 1; ss.q = ""; ssBuild(); }
@@ -724,6 +740,7 @@ function ssProd(){ return ss.pid ? ssMenu().filter(function(x){ return String(x.
 function ssTotal(){ var p = ssProd(); if(!p) return 0; return (pkSizePrice(p, el("ddSizeSelect").value) + Number(el("ddExtraPriceSelect").value || 0)) * Number(el("ddQtySelect").value || 1); }
 function ssSumExtra(set){ var s = 0; set.forEach(function(a){ s += ingPrice(a); }); return Math.round(s * 100) / 100; }
 function ssCtx(){
+ if(ss.mode === "half") return ss.halfCtx ? ss.halfCtx() : null;
  if(ss.mode === "cart"){
  var it = cart.get(activeCartKey); if(!it) return null;
  return {name: it.name, prod: {name: it.name, category: it.category, description: it.baseDesc}, base: parseIngredients(it.baseDesc), added: tempAddedIngs, removed: tempRemovedIngs, sizes: [[it.size, it.basePrice]], size: it.size, qty: it.qty, setSize: function(){}, setQty: function(d){ it.qty = Math.max(1, Math.min(50, it.qty + d)); }, total: function(){ return (it.basePrice + ssSumExtra(tempAddedIngs)) * it.qty; }, sync: function(){}, label: "✅ Conferma modifiche",

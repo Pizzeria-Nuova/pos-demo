@@ -526,11 +526,12 @@ function renderRouteBuilder(){
  <div class="rs-mini"><div class="rs-info" data-rs-toggle>
  <div class="rs-line"><span class="pill ${u.badgeClass}">${esc(u.badgeText)}</span>${bpGiroPay(o, true)}</div>
  <div class="rs-ad1">📍 ${esc(o.address||'—')}</div></div>
- ${o.address ? `<a class="rs-q rs-qnav" aria-label="Naviga" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(normalizeDeliveryAddress(o.address))}&travelmode=driving&dir_action=navigate" target="_blank" rel="noopener">🧭</a>` : ''}${o.phone ? `<a class="rs-q rs-qtel" aria-label="Chiama" href="tel:${esc(String(o.phone).replace(/[^\d+]/g,''))}">📞</a>` : ''}
+ ${o.address ? `<a class="rs-q rs-qnav" aria-label="Naviga" href="https://www.google.com/maps/dir/?api=1&destination=${o.dest_lat!=null&&o.dest_lng!=null?(o.dest_lat+','+o.dest_lng):encodeURIComponent(normalizeDeliveryAddress(o.address))}&travelmode=driving&dir_action=navigate" target="_blank" rel="noopener">🧭</a>` : ''}${o.phone ? `<a class="rs-q rs-qtel" aria-label="Chiama" href="tel:${esc(String(o.phone).replace(/[^\d+]/g,''))}">📞</a>` : ''}<button type="button" class="rs-q rs-qdone" data-done aria-label="Consegnato · تم التسليم" title="Consegnato · تم التسليم" style="border:0;background:#16a34a;color:#fff;font-weight:900;padding:0">✅</button>
  </div>
- ${(function(){ try{ var g = bpGoSummary(itemsByOrder.get(o.id) || []), k = window.bpBag && bpBag.ok(o.id), nt = window.bpBag ? bpBag.note(o) : ''; return (g.length ? '<div class="rs-go' + (k ? ' bag-ok' : '') + '" data-bag="' + esc(o.id) + '">🛍️ <span>' + g.map(esc).join(' + ') + '</span><b class="rs-gk">' + (k ? '✅' : '☐') + '</b></div>' : '') + (nt ? '<div class="rs-note" data-rs-toggle>📝 ' + esc(nt) + '</div>' : ''); }catch(e){ return ''; } })()}
+ ${(function(){ try{ var g = bpGoSummary(itemsByOrder.get(o.id) || []), k = window.bpBag && bpBag.ok(o.id), nt = window.bpBag ? bpBag.note(o) : ''; return (g.length ? '<div class="rs-go' + (k ? ' bag-ok' : '') + '" data-bag="' + esc(o.id) + '">🛍️ <span dir="ltr" style="unicode-bidi:isolate">' + g.map(esc).join(' + ') + '</span><b class="rs-gk">' + (k ? '✅' : '☐') + '</b></div>' : '') + (nt ? '<div class="rs-note" data-rs-toggle>📝 ' + esc(nt) + '</div>' : ''); }catch(e){ return ''; } })()}
+ ${window.bpDelBar && (o.status==='In consegna' || String(o.order_type||'').toLowerCase().indexOf('consegna')>=0) ? bpDelBar(o, {nodone:1}) : ''}
  <div class="rs-more">
- <div class="rs-contact">${o.address ? `<a class="rs-addr" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(normalizeDeliveryAddress(o.address))}" target="_blank" rel="noopener" title="Apri in Maps · افتح الخريطة">📍 ${esc(o.address)}</a>` : ''}${o.phone ? `<a class="rs-tel" href="tel:${esc(String(o.phone).replace(/[^\d+]/g,''))}">📞 ${esc(o.phone)}</a>` : ''}</div>
+ <div class="rs-contact">${o.address ? `<a class="rs-addr" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(normalizeDeliveryAddress(o.address))}" target="_blank" rel="noopener" title="Apri in Maps · افتح الخريطة">📍 ${esc(o.address)}</a>` : ''}</div>
  <div class="route-stop-controls">
  <button type="button" title="Sposta su" ${idx===0?'disabled':''} data-up>⬆️</button>
  <button type="button" title="Sposta giù" ${idx===selectedRouteOrderIds.length-1?'disabled':''} data-down>⬇️</button>
@@ -542,6 +543,7 @@ function renderRouteBuilder(){
  row.classList.toggle('rs-open', bpRsOpen.has(o.id));
  row.querySelectorAll('[data-rs-toggle]').forEach(function(t){ t.onclick = function(){ var on = !bpRsOpen.has(o.id); if(on) bpRsOpen.add(o.id); else bpRsOpen.delete(o.id); row.classList.toggle('rs-open', on); }; });
  row.querySelectorAll('[data-bag]').forEach(function(b){ b.onclick = function(ev){ ev.stopPropagation(); var v = window.bpBag ? bpBag.toggle(o.id) : false; b.classList.toggle('bag-ok', v); var k = b.querySelector('.rs-gk'); if(k) k.textContent = v ? '✅' : '☐'; }; });
+ row.querySelector('[data-done]').onclick = function(ev){ ev.stopPropagation(); bpGiroDeliver(o, ev.currentTarget); };
  row.querySelector('[data-up]').onclick = ()=>moveRouteStop(idx, -1);
  row.querySelector('[data-down]').onclick = ()=>moveRouteStop(idx, 1);
  row.querySelector('[data-rem]').onclick = ()=>toggleOrderInRoute(id);
@@ -549,6 +551,21 @@ function renderRouteBuilder(){
  });
 }
 
+/* b38.323+: «Consegnato» direttamente dal giro, con conferma incasso (contanti / POS / gia' pagato) */
+async function bpGiroDeliver(o, btn){
+ /* b38.327: contanti/carta -> stessa schermata di «Come ha pagato?» della modalita' auto (livello 25 di updateOrderStatus); gia' pagato -> conferma semplice */
+ var k = '', paid = false; try{ k = bpPayKind(o.payment_method); }catch(e){} try{ paid = BP_PAID_RE.test(String(o.notes || '')); }catch(e){}
+ var name = '#' + o.id + ' · ' + (o.customer_name || 'Cliente');
+ if(!((k === 'cash' || k === 'card') && !paid) && !confirm('✅ Consegnato?\nتم التسليم؟\n\n' + name)) return;
+ try{
+  if(btn) btn.disabled = true;
+  var r = await updateOrderStatus(o.id, 'Completato');
+  if(btn) btn.disabled = false;
+  if(r === false) return;
+  if(selectedRouteOrderIds.indexOf(o.id) >= 0) toggleOrderInRoute(o.id);
+ }
+ catch(e){ console.warn('[giro-done]', e); if(btn) btn.disabled = false; alert('Errore · حصل خطأ، جرّب تاني'); }
+}
 function openGoogleMapsMultiRoute(){
  let stops = selectedRouteOrderIds
  .map(id => orders.find(x=>x.id===id))
@@ -791,7 +808,8 @@ function bpCardIngHtml(parsed){
 function renderOrderItemLineWithIcons(i){
  let parsed = splitProductAndMods(i.product_name);
  let soloKeep = null; try{ soloKeep = bpSoloKeepOf(parsed); }catch(e){ bpWarn(e); }
- let modsHtml = ((window.bpIsMenu&&bpIsMenu(parsed))?bpMenuStrip(parsed):parsed).mods.map(m=>{
+ let __isMenuRow = !!(window.bpIsMenu&&bpIsMenu(parsed)), __dsp = __isMenuRow ? bpDrinkOf(bpMenuStrip(parsed).mods) : {drink: '', mods: parsed.mods};
+ let modsHtml = (__isMenuRow?{mods: __dsp.mods}:parsed).mods.map(m=>{
  let ml = m.toLowerCase();
  if(/^\+?\s*solo\b/i.test(m)) return soloKeep ? '' : `<span class="pill" style="font-size:12px;padding:1px 8px;background:#111;color:#fff;font-weight:900">${window.bpKebabIcon?bpKebabIcon():"🥩"} SOLO CARNE</span>`;
  if(soloKeep && ml.startsWith('senza')) return '';
@@ -806,6 +824,7 @@ function renderOrderItemLineWithIcons(i){
  return `<span class="pill st-prep" style="font-size:11px;padding:1px 6px">${esc(m)}</span>`;
  }).join(' ');
  try{ if(soloKeep) modsHtml = '<span class="pill" style="font-size:12px;padding:1px 8px;background:#111;color:#fff;font-weight:900">' + (window.bpKebabIcon ? bpKebabIcon() : "🥩") + ' ' + esc(bpSoloText(soloKeep)) + '</span> ' + modsHtml; }catch(e){ bpWarn(e); }
+ if(__dsp.drink) modsHtml += ' <span class="muted" style="display:block;font-size:11px;font-weight:800">🥤 ' + esc(__dsp.drink) + '</span>';
 
  return `
  <div class="order-item-line">
@@ -813,6 +832,7 @@ function renderOrderItemLineWithIcons(i){
  <strong><span class="bp-qty">${i.quantity} ×</span>${bpNameHtml((window.bpIsMenu&&bpIsMenu(parsed)?'Menu ':'')+parsed.baseName)}</strong> ${bpIsInt(i.product_name) ? bpIntTag(i.size) : `<span class="muted">(${esc(i.size)})</span>`}${(function(){ try{ var lb = bpCompletoLabel(i); return lb ? ' <span class="kr-completo" style="font-weight:900;white-space:nowrap">(' + lb + ')</span>' : ''; }catch(e){ return ''; } })()}
  ${bpCardIngHtml(parsed)}
  ${modsHtml ? `<div style="margin-top:3px;display:flex;gap:4px;flex-wrap:wrap">${modsHtml}</div>` : ''}
+ ${i._bpNote && i._bpNote.length ? `<div class="order-note" style="margin-top:4px">📝 ${esc(i._bpNote.join(' · '))}</div>` : ''}
  </div>
  <span>${euro(i.line_total)}</span>
  </div>
@@ -849,7 +869,7 @@ function bpCardGroupedItems(items){
   out += sec('🥤', 'BEVANDE', q(G.bevanda), G.bevanda);
   if(G.servizio.length) out += '<div class="rc-sec bp-card-sec">' + G.servizio.map(renderOrderItemLineWithIcons).join('') + '</div>';
   var go = []; try{ go = bpGoSummary(items) || []; }catch(e){}
-  if(go.length) out += '<div class="bp-card-go"><div class="bp-card-go-h">CONTROLLO BORSA</div><div class="bp-card-go-b">' + go.map(esc).join(' + ') + '</div></div>';
+  if(go.length) out += '<div class="bp-card-go"><div class="bp-card-go-h">CONTROLLO BORSA</div><div class="bp-card-go-b" dir="ltr" style="direction:ltr;unicode-bidi:isolate">' + go.map(esc).join(' + ') + '</div></div>';
   return out ? '<div class="order-items-box bp-card-grouped">' + out + '</div>' : '';
  }catch(e){ try{ bpWarn(e); }catch(_){} return ''; }
 }
@@ -873,11 +893,12 @@ function bpOrderListCore(id, list, isOpenTab=false){
  let isPicked = selectedRouteOrderIds.includes(o.id);
  let routeStopIndex = selectedRouteOrderIds.indexOf(o.id) + 1;
  let d=document.createElement('div');
- d.className=`panel order ${stCls} ${isOpenTab ? u.cardClass : ''} ${isPicked?'route-picked':''} ${window.bpIsOnlineOrder&&bpIsOnlineOrder(o)?'bp-online':''}`;
+ d.className=`panel order ${stCls} ${isOpenTab ? u.cardClass : ''} ${isPicked?'route-picked':''} ${window.bpIsOnlineOrder&&bpIsOnlineOrder(o)?'bp-online':''} ${(function(){try{if(window.bpTableNo&&bpTableNo(o))return 'bp-ty-tav';}catch(e){}var t=String(o.order_type||'').toLowerCase();return /consegna|domicilio/.test(t)?'bp-ty-cons':(/asporto|ritiro/.test(t)?'bp-ty-asp':'');})()}`;
  let when=new Date(o.created_at).toLocaleString('it-IT',{dateStyle:'short',timeStyle:'short'});
  let parsedNotes = splitTimeAndNotes(o.notes);
 
  let items=itemsByOrder.get(o.id)||[];
+ try{ let __bn = window.bpItemNotes && window.bpItemNotes.apply(o, items); if(__bn){ items = __bn.items; parsedNotes = splitTimeAndNotes(__bn.o.notes); } }catch(e){ bpWarn(e); } /* b38.336+: ملاحظة كل صنف تحت صنفه في كارت الأوردر (العرض بس) */
  let itemsHtml=items.length
  ? (bpCardGroupedItems(items) || `<div class="order-items-box">${items.map(i=>renderOrderItemLineWithIcons(i)).join('')}</div>`)
  : `<div class="muted" style="margin:6px 0">Nessun articolo caricato · clicca Ricevuta</div>`;

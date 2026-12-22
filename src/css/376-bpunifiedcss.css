@@ -1,0 +1,92 @@
+/* ===== b38.306 · Personalizza unificata: foto grande + opzioni rapide a piastrelle ===== */
+.ss-bd .bpu-hero{position:relative;height:150px;border-radius:20px;overflow:hidden;margin:0 0 10px;background:#fff;box-shadow:0 2px 10px rgba(16,24,40,.18)}
+.ss-bd .bpu-hero>img{width:100%;height:100%;object-fit:cover;display:block}
+.ss-bd .bpu-he{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:64px;background:#f2f4f7}
+.ss-bd .bpu-ht{position:absolute;left:0;right:0;bottom:0;padding:22px 14px 9px;background:linear-gradient(transparent,rgba(0,0,0,.72));color:#fff;font-size:20px;line-height:1.1}
+.ss-bd .bpu-fam{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin:0 -2px 6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.ss-bd .bpu-fam::-webkit-scrollbar{display:none}
+.ss-bd .bpu-f{flex:none;width:68px;border:0;background:transparent;padding:0;text-align:center;color:var(--t-ink,#101828);cursor:pointer}
+.ss-bd .bpu-fi{display:block;width:58px;height:58px;margin:0 auto 3px;border-radius:50%;overflow:hidden;background:#fff;border:3px solid var(--t-bd,#d0d5dd);box-sizing:border-box}
+.ss-bd .bpu-fi img{width:100%;height:100%;object-fit:cover;display:block}
+.ss-bd .bpu-fi em{font-style:normal;font-size:26px;display:flex;align-items:center;justify-content:center;height:100%}
+.ss-bd .bpu-f small{display:block;font-size:11px;font-weight:800;line-height:1.1;max-height:2.2em;overflow:hidden}
+.ss-bd .bpu-f.on .bpu-fi{border-color:#16a34a;box-shadow:0 0 0 3px rgba(22,163,74,.25)}
+.ss-bd .bpu-f.on small{color:#16a34a}
+.ss-bd .bpu-blk{margin:6px 0 12px}
+.ss-bd .bpu-g1{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px;padding:8px 10px;border-radius:16px;background:var(--t-soft,#f2f4f7)}
+.ss-bd .bpu-g1>span{flex:1 1 100%;font-weight:900;font-size:13px;color:var(--t-mute,#667085)}
+.ss-bd .bpu-g1 button{flex:1;min-height:46px;border:2px solid var(--t-bd,#d0d5dd);border-radius:14px;background:var(--t-bg,#fff);color:var(--t-ink,#101828);font-weight:900;font-size:15px}
+.ss-bd .bpu-sgh{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+.ss-bd .bpu-sgh b{flex:1;font-size:15px;color:var(--t-ink,#101828)}
+.ss-bd .bpu-sgh i{font-style:normal;background:#16a34a;color:#fff;border-radius:99px;min-width:24px;height:24px;line-height:24px;text-align:center;font-weight:900;font-size:13px;padding:0 6px}
+.ss-bd .bpu-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(min-width:700px){.ss-bd .bpu-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}}
+@media(min-width:1100px){.ss-bd .bpu-grid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.ss-bd .bpu-dg{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:420px){.ss-bd .bpu-dg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ss-bd .bpu-t{position:relative;display:flex;flex-direction:column;align-items:stretch;padding:0 0 6px;border:3px solid #d0d5dd;border-radius:16px;background:#fff;color:#101828;cursor:pointer;overflow:hidden;text-align:center;font:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .08s}
+.ss-bd .bpu-t:active{transform:scale(.96)}
+.ss-bd .bpu-i{display:block;width:100%;aspect-ratio:1/1;background:#fff;overflow:hidden}
+.ss-bd .bpu-i img{width:100%;height:100%;object-fit:contain;display:block}
+.ss-bd .bpu-i em{font-style:normal;font-size:44px;display:flex;align-items:center;justify-content:center;height:100%}
+.ss-bd .bpu-i .dgp,.ss-bd .bpu-i .ph{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:44px}
+.ss-bd .bpu-i svg,.ss-bd .bpu-i .phi{width:100%;height:100%;object-fit:contain}
+.ss-bd .bpu-n{display:block;padding:4px 4px 0;font-weight:900;font-size:14px;line-height:1.1;min-height:2.3em;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.ss-bd .bpu-x{font-size:10.5px;font-weight:800;color:#b45309}
+.ss-bd .bpu-t small{display:block;font-size:12px;font-weight:900;color:#c2410c;min-height:1.1em}
+.ss-bd .bpu-t.on{border-color:#16a34a;background:#ecfdf3;box-shadow:0 0 0 2px rgba(22,163,74,.25)}
+.ss-bd .bpu-t.on::after{content:"✓";position:absolute;top:4px;right:5px;width:24px;height:24px;border-radius:50%;background:#16a34a;color:#fff;font-weight:900;font-size:15px;line-height:24px}
+.ss-bd .bpu-t.on .bpu-n{color:#166534}
+.ss-bd .bpu-lock{opacity:.35}
+#bpuFuori{position:fixed;inset:0;z-index:100002}
+#bpuFuori .bpu-fb{position:absolute;inset:0;background:rgba(16,24,40,.6)}
+#bpuFuori .bpu-fs{position:absolute;left:0;right:0;bottom:0;max-height:78vh;overflow:auto;background:#fff;color:#101828;border-radius:20px 20px 0 0;padding:14px 14px 22px}
+#bpuFuori .bpu-fh b{display:block;font-size:18px}
+#bpuFuori .bpu-fh small{display:block;color:#667085;margin:2px 0 10px}
+#bpuFuori .bpu-fg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#bpuFuori .bpu-fg button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border:3px solid #d0d5dd;border-radius:14px;background:#fff;font-weight:900;font-size:14px;color:#101828}
+#bpuFuori .bpu-fi{display:block;width:70px;height:70px;border-radius:12px;overflow:hidden}
+#bpuFuori .bpu-fi .ph,#bpuFuori .bpu-fi .ing-real,#bpuFuori .bpu-fi img{width:100%;height:100%;object-fit:cover;display:block}
+#bpuFuori .bpu-fc{width:100%;margin-top:12px;padding:12px;border:0;border-radius:14px;background:#eef1f5;font-weight:900;font-size:16px}
+
+/* b38.310: piastrelle piu' grandi (4 colonne su telefono) per vedere bene le foto */
+.ss-bd .bpu-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+@media(min-width:700px){.ss-bd .bpu-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}}
+@media(min-width:1100px){.ss-bd .bpu-grid{grid-template-columns:repeat(8,minmax(0,1fr))}}
+.ss-bd .bpu-dg{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.ss-bd .bpu-t{border-width:2px;border-radius:12px;padding:0 0 4px}
+.ss-bd .bpu-n{font-size:12px;font-weight:800;letter-spacing:-.1px;word-break:keep-all;overflow-wrap:normal;padding:3px 1px 0;min-height:2.4em;line-height:1.15}
+.ss-bd .bpu-x{font-size:11px}
+.ss-bd .bpu-t small{font-size:11px;min-height:0}
+.ss-bd .bpu-i em,.ss-bd .bpu-i .dgp,.ss-bd .bpu-i .ph{font-size:34px}
+.ss-bd .bpu-t.on::after{width:18px;height:18px;line-height:18px;font-size:12px;top:3px;right:3px}
+.ss-bd .bpu-dg .bpu-i{aspect-ratio:3/2}
+.ss-bd .bpu-sgblk{margin-top:12px}
+
+/* b38.312: preset veloci */
+.ss-bd .bpu-presets{margin:0 0 10px}
+.ss-bd .bpu-prow{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}
+.ss-bd .bpu-pre{flex:1 1 44%;display:flex;flex-direction:column;align-items:center;gap:1px;padding:10px 6px;border:3px solid #d0d5dd;border-radius:14px;background:#fff;color:#101828;font-size:15px;line-height:1.15}
+.ss-bd .bpu-pre b{font-weight:900}.ss-bd .bpu-pre small{font-size:12px;color:#667085;font-weight:700}
+.ss-bd .bpu-pre.on{border-color:#1e7f4f;background:#e7f6ee}.ss-bd .bpu-pre.on b{color:#166534}
+
+/* b38.341 · Carrello Pro: i chip «🥤 Bibita ▸ cambia» e «↩️ Solo …» mostrano il proprio testo (prima tutti i .cart-mod-btn diventavano «✏️ Personalizza» e la bibita non si vedeva) */
+html.pos64.bpcp body #newTab #cart .cartrow .cart-mod-btn.b73drink,html.pos64.bpcp body #newTab #cart .cartrow .cart-mod-btn.bp-swap{font-size:12px!important;font-weight:800!important;padding:0 10px!important;white-space:nowrap!important;line-height:1!important}
+html.pos64.bpcp body #newTab #cart .cartrow .cart-mod-btn.b73drink::after,html.pos64.bpcp body #newTab #cart .cartrow .cart-mod-btn.bp-swap::after{content:none!important;display:none!important}
+
+/* b38.343 · Personalizza (pk-sheet) su telefono/tablet verticale: tutto scorre insieme (nome, SOLO CARNE, Rapidi, categorie, ingredienti);
+   restano fissi solo il titolo in alto e «Fatto» in basso. Prima la parte alta era bloccata e lasciava poco spazio agli ingredienti. */
+@media not all and (orientation:landscape) and (max-height:560px){
+ .pk .pk-sheet{overflow-y:auto!important;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+ .pk .pk-sheet .pk-head,.pk .pk-sheet .pk-strip,.pk .pk-sheet .pk-quick,.pk .pk-sheet .pk-top,.pk .pk-sheet .pk-msg,.pk .pk-sheet .pk-body,.pk .pk-sheet .pk-selbar,.pk .pk-sheet .pk-foot{flex-shrink:0!important}
+ .pk .pk-sheet .pk-body{flex:none!important;overflow:visible!important;max-height:none!important}
+ .pk .pk-sheet .pk-selbar{flex:none!important;max-height:none!important}
+ .pk .pk-sheet .pk-head{position:sticky;top:0;z-index:7;background:#fff}
+ .pk .pk-sheet .pk-foot{position:sticky;bottom:0;z-index:7;background:#fff;box-shadow:0 -6px 14px #0000001a}
+}
+/* b38.348: ordine con reclamo = molto piu' evidente. Prima il tinte «Consegna» (373) copriva il rosa: ora rosa forte + bordo rosso + pulsazione se APERTO */
+html body .order.bpcc-has.bpcc-has:not(.bpcc-done),html body .panel.order.bpcc-has.bpcc-has:not(.bpcc-done){background:linear-gradient(#b42318,#b42318) top left/100% 9px no-repeat,#ffd9d6!important;border:3px solid #b42318!important;box-shadow:0 0 0 4px #b42318,0 6px 22px #b4231866!important;animation:bpccPulse 1.6s ease-in-out infinite}
+html body .order.bpcc-has.bpcc-has:not(.bpcc-done) .bpcc-tag,html body .order.bpcc-has.bpcc-has:not(.bpcc-done)>.bpcc-tag{font-size:17px!important;padding:12px 14px!important;background:#b42318!important;color:#fff!important;border-radius:12px!important;box-shadow:0 3px 10px #b4231899}
+html body .order.bpcc-has.bpcc-has.bpcc-done,html body .panel.order.bpcc-has.bpcc-has.bpcc-done{background:#fbeeea!important;border:2px solid #b4836f!important}
+@keyframes bpccPulse{0%,100%{box-shadow:0 0 0 4px #b42318,0 6px 22px #b4231866}50%{box-shadow:0 0 0 7px #f04438,0 6px 30px #f0443899}}
+@media (prefers-reduced-motion:reduce){html body .order.bpcc-has.bpcc-has:not(.bpcc-done){animation:none}}

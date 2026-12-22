@@ -77,3 +77,6 @@ navigazione: un'unica destinazione (punto credibile o via + paese), punti sospet
 
 ## b38.425a (2026-12-22)
 tasto «Aggiungi fino a 2 €» accanto al resto.
+
+## b38.426a (2026-12-22)
+tasto «fino a 2 €» con qualsiasi pagamento; punto lontano ricontrollato su OpenStreetMap.

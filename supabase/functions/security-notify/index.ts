@@ -2,18 +2,19 @@
 import webpush from "npm:web-push@3.6.7";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const env = (k: string) => (Deno.env.get(k) || "").trim();
-webpush.setVapidDetails(env("VAPID_SUBJECT"), env("VAPID_PUBLIC_KEY"), env("VAPID_PRIVATE_KEY"));
 const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
-async function okSecret(h: string | null) {
-  if (!h) return false;
-  const { data } = await sb.from("bp_hooks").select("value").eq("key", "webhook_secret").maybeSingle();
-  return !!data?.value && h === data.value;
+// قالب نوفا: السر ومفاتيح VAPID من جدول bp_hooks
+async function hooks() {
+  const { data } = await sb.from("bp_hooks").select("key,value").in("key", ["notify_secret", "vapid_public", "vapid_private", "vapid_subject"]);
+  return Object.fromEntries((data || []).map((r: { key: string; value: string }) => [r.key, (r.value || "").trim()]));
 }
 
 Deno.serve(async (req) => {
-  if (!(await okSecret(req.headers.get("x-webhook-secret")))) return new Response("unauthorized", { status: 401 });
+  const h = await hooks();
+  const got = req.headers.get("x-webhook-secret");
+  if (!got || !h.notify_secret || got !== h.notify_secret) return new Response("unauthorized", { status: 401 });
+  webpush.setVapidDetails(h.vapid_subject, h.vapid_public, h.vapid_private);
   const { title, body, tag, subs } = await req.json();
   const payload = JSON.stringify({ title, body, tag });
   let sent = 0;

@@ -9,7 +9,7 @@
 | `cust-notify` | لا | إشعار لتليفون الزبون لما أوردره في الصالة يبقى جاهز (يناديه trigger في الداتابيز، header: x-webhook-secret) | `VAPID_PRIVATE_KEY`, `VAPID_PUBLIC_KEY`, `VAPID_SUBJECT` |
 | `gemini-proxy` | نعم | بروكسي لـGemini من السيرفر (JWT مطلوب) | `GEMINI_API_KEY` |
 | `order-notify` | لا | إشعار Push لتليفون الموظفين عند كل أوردر جديد (trigger notify_new_order) | `VAPID_PRIVATE_KEY`, `VAPID_PUBLIC_KEY`, `VAPID_SUBJECT` |
-| `security-notify` | لا | تنبيهات أمان لتليفون المالك بس (triggers bp_private.sec_*) | `VAPID_PRIVATE_KEY`, `VAPID_PUBLIC_KEY`, `VAPID_SUBJECT` |
+| `security-notify` | لا | تنبيهات أمان لتليفون المالك بس (triggers bp_private.sec_*) | — (نوفا: `notify_secret` و`vapid_*` من `bp_hooks`) |
 | `shift-notify` | نعم | Push لأجهزة «اللي شغالين النهاردة» بس | `VAPID_PRIVATE_KEY`, `VAPID_PUBLIC_KEY`, `VAPID_SUBJECT` |
 | `traccar-ingest` | لا | استقبال مواقع السواقين من تطبيق Traccar إلى driver_locations | `DRIVER_EMAILS`, `TRACCAR_SECRET` |
 | `tts-eg` | نعم | صوت مصري (Azure) + أسماء إيطالية بصوت إيطالي | `AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION` |

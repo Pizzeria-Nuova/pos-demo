@@ -33,4 +33,4 @@
 - `sql/*.sql` الجديدة ملفات مصدر بس لحد ما تتنفّذ على قاعدة الفرع بموافقة. دوال Edge ما اتنشرتش.
 - محتاج تجربة على موبايل حقيقي.
 - اتنفّذ على قاعدة نوفا (22/12): دفعة 1 (`orders.bag_ok_at/dest_lat/dest_lng`، `set_order_dest`، `map_usage`، `driver_handovers`)، دفعة 2 (`get_order_tracking` + قفل `get_map_usage` على anon)، دفعة 3 (`create_online_order` و`get_online_menu` مدموجين على نسخة نوفا).
-- لسه: الخزنة والصلاحيات (vault/perms/past/devlimit/security)، `delivery_photo_log`، `marketing`، `roles_unassigned`، `complaints_04`، ودوال Edge.
+- اتنفّذ (22/12): دفعة 4 (roles_unassigned، vault_01-04، perms، past، devlimit، security) والمالك اتحدد، ونشر `vault-admin` و`security-notify`، ودفعة 5 (delivery_photo_log، marketing، complaints_04). مسودات المكالمات مقفولة. لسه ما اتجرّبش على موبايل.

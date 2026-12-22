@@ -65,3 +65,6 @@
 ## b38.421a (2026-12-22)
 l ora sulle schede compresse: gialla, rossa se in ritardo (solo CSS).
 - Mappa cliente: 3 pulsanti (Google/Mapbox/Gratis) con quella attiva e conferma di salvataggio; pulsanti della mappa autisti in arabo egiziano.
+
+## b38.422a (2026-12-22)
+nel messaggio WhatsApp compare «Già pagato» quando l ordine è segnato pagato.

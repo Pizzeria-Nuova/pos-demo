@@ -116,3 +116,6 @@ Ordini su telefono: due righe + pannello Filtri; pulsante unico e 🎧 spostabil
 
 ## b38.438a (2026-12-22)
 مؤقت الفرن بالمنبه العالي (403-bpfornotimer).
+
+## b38.439a (2026-12-22)
+الأوردر الذكي الجديد بالأسئلة، ميكروفون في كل خانة كتابة، والشاشات الجديدة بتفتح على طول.

@@ -113,3 +113,6 @@ Ordini su telefono: due righe + pannello Filtri; pulsante unico e 🎧 spostabil
 
 ## b38.437a (2026-12-22)
 عجين النهاردة وتشيك الصبح والليل (402-bpcheck) + إصلاح خانات رد جيميناي.
+
+## b38.438a (2026-12-22)
+مؤقت الفرن بالمنبه العالي (403-bpfornotimer).

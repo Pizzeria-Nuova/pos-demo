@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD: voice-v2026-12-22-b38.439a (Ordine smart nuovo a domande, microfono in ogni campo di testo, le schermate nuove si aprono subito · Timer del forno per pane e verdure grigliate, con sirena, vibrazione e voce · Impasto di oggi e controllo roba mattina/sera per pizzaiolo e cucina, riepilogo in Acquisti; AI: campi mancanti nello schema e prompt piu' corto · Orari e forno in una sola schermata: primo orario libero, posti per quarto d'ora, ordini dentro ogni orario · Il banco: schermata nuova Pizzaiolo e Kebab/fritti · Pannello Cliente nuovo, carrello nuovo su tablet, puntino Non disturbare, movimento fluido · Carrello nuovo sul telefono: una riga sola in alto, articoli grandi con foto, tutto dal basso · Disegna la ricevuta (font, stili, anteprima vera) · stampa diretta dall app · Impostazioni a elenco · pulsanti che ricordano il posto · Ordini: filtri puliti, un pulsante flottante · consegne: lingua per persona, le mie consegne · mappa: movimento sulla strada · intendevi Google + non disturbare piccolo · bibite con foto · tasto 2 € sempre + controllo punto · cose piccole dal resto · navigazione sicura e Non disturbare a orari · Non disturbare · WhatsApp: gia pagato · orario colorato sulle schede chiuse · Google Maps come terza mappa · ricerca Google (funzione da installare) e un solo avviso 4 km · avviso indirizzo lontano + b38.165 dal locale · mappa: percorso, movimento e punto indirizzo come il locale b38.414 · Nova: bozze chiamate attive) -->
+<!-- BUILD: voice-v2026-12-22-b38.440a (Corretto: l'Ordine smart si apriva e si chiudeva da solo · Ordine smart nuovo a domande, microfono in ogni campo di testo, le schermate nuove si aprono subito · Timer del forno per pane e verdure grigliate, con sirena, vibrazione e voce · Impasto di oggi e controllo roba mattina/sera per pizzaiolo e cucina, riepilogo in Acquisti; AI: campi mancanti nello schema e prompt piu' corto · Orari e forno in una sola schermata: primo orario libero, posti per quarto d'ora, ordini dentro ogni orario · Il banco: schermata nuova Pizzaiolo e Kebab/fritti · Pannello Cliente nuovo, carrello nuovo su tablet, puntino Non disturbare, movimento fluido · Carrello nuovo sul telefono: una riga sola in alto, articoli grandi con foto, tutto dal basso · Disegna la ricevuta (font, stili, anteprima vera) · stampa diretta dall app · Impostazioni a elenco · pulsanti che ricordano il posto · Ordini: filtri puliti, un pulsante flottante · consegne: lingua per persona, le mie consegne · mappa: movimento sulla strada · intendevi Google + non disturbare piccolo · bibite con foto · tasto 2 € sempre + controllo punto · cose piccole dal resto · navigazione sicura e Non disturbare a orari · Non disturbare · WhatsApp: gia pagato · orario colorato sulle schede chiuse · Google Maps come terza mappa · ricerca Google (funzione da installare) e un solo avviso 4 km · avviso indirizzo lontano + b38.165 dal locale · mappa: percorso, movimento e punto indirizzo come il locale b38.414 · Nova: bozze chiamate attive) -->
 <!-- BUILD: voice-v2026-12-22-b38.411 (porting dal negozio b38.235-411, senza dati del negozio) -->
 <!-- BUILD: voice-v2026-12-17-b38.234 (porting dal negozio b38.231-234: rianalisi bozze, ferie account, ruoli) -->
 <!-- BUILD: voice-v2026-12-16-b38.208b (src/ file names only) -->
@@ -73,7 +73,7 @@
 <script>/* b38.432: زرار الرجوع: شاشات بتقفل نفسها الأول. دالة ترجّع true = اتعاملت معاه */
 window.__bpBack = [];
 window.addEventListener('popstate', function(e){ for(var i = window.__bpBack.length - 1; i >= 0; i--){ try{ if(window.__bpBack[i]()){ e.stopImmediatePropagation(); return; } }catch(x){} } });
-window.BP_BUILD="voice-v2026-12-22-b38.439a";
+window.BP_BUILD="voice-v2026-12-22-b38.440a";
 </script>
 <html lang="it">
  <head>
@@ -1567,7 +1567,7 @@ function syncPkSchedule(){
 })();
 </script>
  <title>
- POS Pro v94 · b38.439a
+ POS Pro v94 · b38.440a
  </title>
  <script id="bpTplHead">(function(){ /* b38: الاسم والأيقونة من config/ */
  try{ document.title=bpBrandName()+' · '+String(document.title||'').trim(); }catch(e){}
@@ -32458,7 +32458,7 @@ if(a&&!a.title){a.title='QR menu e automazioni';a.setAttribute('aria-label',a.ti
  cb.onclick=function(){ setScreen('ticket'); };
  // pulsante assistente nella barra menu
  var top=$('#bpMenu .bpm-top');
- if(top && !$('#p64Voice')){ var vbn=document.createElement('button'); vbn.type='button'; vbn.id='p64Voice'; vbn.className='bpm-ib'; vbn.innerHTML='<span class="p64v-ic">🤖</span><span class="p64v-tx">Smart</span>'; vbn.title='Foto / vocale / testo'; vbn.onclick=function(){ var on=root.classList.toggle('p64-voice'); if(on){ var ra=$('#rdAccVoice'); if(ra) ra.open=true; var vt=$('#voiceOrderBox .voice-top'); if(vt) vt.classList.add('hidden'); } }; top.appendChild(vbn); }
+ if(top && !$('#p64Voice')){ var vbn=document.createElement('button'); vbn.type='button'; vbn.id='p64Voice'; vbn.className='bpm-ib'; vbn.innerHTML='<span class="p64v-ic">🤖</span><span class="p64v-tx">Smart</span>'; vbn.title='Foto / vocale / testo'; vbn.onclick=function(){ if(window.bpSmart){ bpSmart.open(); return; } var on=root.classList.toggle('p64-voice'); if(on){ var ra=$('#rdAccVoice'); if(ra) ra.open=true; var vt=$('#voiceOrderBox .voice-top'); if(vt) vt.classList.add('hidden'); } }; top.appendChild(vbn); }
  // eventi
  bar.onclick=function(e){ var b=e.target.closest('[data-w]'); if(!b) return; var k=b.getAttribute('data-w'); if(k==='time'){ closeWin(); safe(function(){ openTimePicker(); }); return; } openWin(k); };
  win.onclick=function(e){ if(e.target.closest('[data-close]')) closeWin(); };
@@ -67308,16 +67308,16 @@ try{(function(){
  }
  function hook(){ var o = window.gemShowReview; if(typeof o !== 'function' || o.__sm) return; var w = function(p, r, m){ complete(p, r); var x = o.apply(this, arguments); try{ var b = id('gemReviewBack'); if(b) start(p, b); }catch(e){ console.error('[smart]', e); var bb = id('gemReviewBack'); if(bb) bb.classList.remove('sm-back'); } return x; }; w.__sm = 1; window.gemShowReview = w; try{ gemShowReview = w; }catch(e){} }
  hook(); setTimeout(hook, 1200);
- window.__bpBack && window.__bpBack.push(function(){ if(Q){ closeQ(); } else if(R){ if(R.find !== undefined || R.open >= 0){ R.find = undefined; R.open = -1; paint(); } else if(confirm(L('Annullare questo ordine?', 'تلغي الأوردر ده؟'))) cancel(); } else return false; try{ history.pushState({rd: 1}, ''); }catch(e){} return true; });
+ window.__bpBack && window.__bpBack.push(function(){ if(Q){ if(Date.now() - Qat > 500) closeQ(); } else if(R){ if(R.find !== undefined || R.open >= 0){ R.find = undefined; R.open = -1; paint(); } else if(confirm(L('Annullare questo ordine?', 'تلغي الأوردر ده؟'))) cancel(); } else return false; try{ history.pushState({rd: 1}, ''); }catch(e){} return true; });
 
  /* =============== شاشة الإدخال =============== */
- var Q = null, qt = 0, msg = '', since = 0;
+ var Q = null, Qat = 0, qt = 0, msg = '', since = 0;
  function ta(){ return id('voiceSmartInput'); }
  var TL = [['mic', '🎤', 'Parla', 'اتكلم'], ['cam', '📷', 'Foto', 'صوّر'], ['gal', '🖼️', 'Galleria', 'الصور'], ['aud', '📞', 'Chiamata', 'مكالمة'], ['rec', '🔴', 'Registra', 'سجّل'], ['pen', '✍️', 'Penna', 'القلم']];
  function openQ(){
-  if(Q) return; H.classList.add('bp-smo'); Q = D.createElement('div'); Q.id = 'bpSq'; Q.className = 'no-print'; Q.setAttribute('data-noar', '1'); Q.dir = L('ltr', 'rtl'); var dr = 0; try{ dr = __bpCdApi.open().length; }catch(e){}
+  if(Q) return; Qat = Date.now(); try{ if(!(history.state && history.state.rd)) history.pushState({rd: 1}, ''); }catch(e){} H.classList.add('bp-smo'); Q = D.createElement('div'); Q.id = 'bpSq'; Q.className = 'no-print'; Q.setAttribute('data-noar', '1'); Q.dir = L('ltr', 'rtl'); var dr = 0; try{ dr = __bpCdApi.open().length; }catch(e){}
   Q.innerHTML = '<div class="sq-b"><div class="sq-h"><b>✨ ' + L('Ordine smart', 'الأوردر الذكي') + '</b><button type="button" data-sq="set">⚙️</button><button type="button" data-sq="x">✕</button></div><div class="sq-t">' + TL.map(function(t){ return '<button type="button" data-sq="' + t[0] + '"><i>' + t[1] + '</i><b>' + L(t[2], t[3]) + '</b></button>'; }).join('') + '</div><div class="sq-w"><textarea data-nomic spellcheck="false" placeholder="' + L('Scrivi o incolla l’ordine:\n2 margherita, 1 diavola senza cipolla\nMario, via Roma 12, alle 20:30', 'اكتب أو الصق الأوردر:\n\u2066 2 margherita, 1 diavola senza cipolla\u2069\n\u2066Mario, via Roma 12, alle 20:30\u2069') + '"></textarea><p>' + (navigator.clipboard && navigator.clipboard.readText ? '<button type="button" data-sq="paste">📋 ' + L('Incolla', 'الصق') + '</button>' : '') + '<button type="button" data-sq="clr">🗑️</button><button type="button" data-sq="dr">🗂️ ' + L('Bozze', 'المسودات') + (dr ? ' <em>' + dr + '</em>' : '') + '</button></p></div><div class="sq-m"></div><div class="sq-s"></div><div class="sq-f"><button type="button" data-sq="fast">⚡ ' + L('Veloce', 'سريع') + '</button><button type="button" class="go" data-sq="go">✨ ' + L('Leggi l’ordine', 'اقرا الأوردر') + '</button></div></div>';
-  D.body.appendChild(Q); requestAnimationFrame(function(){ if(Q) Q.classList.add('in'); }); var x = Q.querySelector('textarea'); x.value = ta() ? ta().value : ''; x.addEventListener('input', function(){ ta().value = x.value; fire(ta()); }); x.addEventListener('keydown', function(e){ if(e.key === 'Enter' && !e.shiftKey && !/Mobi|Android/i.test(navigator.userAgent)){ e.preventDefault(); act('go'); } }); Q.addEventListener('click', function(e){ if(e.target === Q){ closeQ(); return; } var b = e.target.closest('[data-sq]'); if(b){ e.stopPropagation(); act(b.getAttribute('data-sq'), b); } });
+  D.body.appendChild(Q); requestAnimationFrame(function(){ if(Q) Q.classList.add('in'); }); var x = Q.querySelector('textarea'); x.value = ta() ? ta().value : ''; x.addEventListener('input', function(){ ta().value = x.value; fire(ta()); }); x.addEventListener('keydown', function(e){ if(e.key === 'Enter' && !e.shiftKey && !/Mobi|Android/i.test(navigator.userAgent)){ e.preventDefault(); act('go'); } }); Q.addEventListener('click', function(e){ if(e.target === Q){ if(Date.now() - Qat > 450) closeQ(); return; } var b = e.target.closest('[data-sq]'); if(b){ e.stopPropagation(); act(b.getAttribute('data-sq'), b); } });
   qt = setInterval(syn, 220); syn(); buzz(6);
  }
  function closeQ(){ if(!Q) return; clearInterval(qt); var q = Q, k = id('aiKeyBox'), hm = D.querySelector('#rdAccVoice .rd-acc-body'); if(k && q.contains(k) && hm){ k.classList.add('hidden'); hm.appendChild(k); } Q = null; H.classList.remove('bp-smo'); q.classList.remove('in'); setTimeout(function(){ q.remove(); }, 190); }
@@ -67331,7 +67331,7 @@ try{(function(){
   else if(k === 'go' || k === 'fast'){ var x2 = Q.querySelector('textarea'); if(!x2.value.trim()){ x2.focus(); return; } ta().value = x2.value; x2.blur(); try{ if(id('voiceOrderBox').classList.contains('listening')) toggleVoiceOrder(); }catch(e){} var ai = k === 'go' && key() && navigator.onLine !== false, n0 = cart.size; Promise.resolve(runFullOrderExtraction(ai)).then(function(){ if(!Q || id('gemReviewBack')) return; if(cart.size !== n0 || (!ai && cart.size)){ closeQ(); try{ if(matchMedia('(max-width:899px) and (orientation:portrait)').matches) id('p64CartBar').click(); }catch(e){} } }).catch(function(e){ console.warn('[smart]', e); }); }
  }
  /* نفس مداخل الشاشة القديمة تفتح دي */
- function redirect(){ if(H.classList.contains('p64-voice') && !Q){ H.classList.remove('p64-voice', 'bp-sm-closing'); openQ(); } }
+ function redirect(){ if(H.classList.contains('p64-voice') && !Q){ try{ if(history.state && history.state.bpVoice) history.replaceState({rd: 1}, ''); }catch(e){} /* b38.440: la schermata vecchia faceva «indietro» da sola e chiudeva questa */ H.classList.remove('p64-voice', 'bp-sm-closing'); openQ(); } }
  try{ new MutationObserver(redirect).observe(H, {attributes: true, attributeFilter: ['class']}); }catch(e){}
  (function(){ var o = window.setVoiceMsg; if(typeof o !== 'function') return; var w = function(t, c){ msg = String(t || '').replace(/onclick=/gi, 'x='); return o.apply(this, arguments); }; window.setVoiceMsg = w; try{ setVoiceMsg = w; }catch(e){} })();
  window.bpSmart = {open: openQ, close: closeQ, paint: paint, fix: fix, state: function(){ return R; }};

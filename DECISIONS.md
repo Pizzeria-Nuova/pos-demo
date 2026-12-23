@@ -128,3 +128,6 @@ Ordini su telefono: due righe + pannello Filtri; pulsante unico e 🎧 spostabil
 
 ## b38.442a (2026-12-22)
 Nuovo: شغل أقل والشاشة ساكنة.
+
+## b38.443a (2026-12-22)
+قالب طباعة «بخط الإيد»، وصور المكونات والإيد بجودة عالية.

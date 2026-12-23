@@ -110,3 +110,6 @@ Ordini su telefono: due righe + pannello Filtri; pulsante unico e 🎧 spostabil
 
 ## b38.436a (2026-12-22)
 شاشة المواعيد والفرن الجديدة (401-bporari).
+
+## b38.437a (2026-12-22)
+عجين النهاردة وتشيك الصبح والليل (402-bpcheck) + إصلاح خانات رد جيميناي.

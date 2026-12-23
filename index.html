@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD: voice-v2026-12-22-b38.445a (bibita del menu: un tocco per cambiarla, con foto, in Nuovo e nel carrello · lettura foto piu veloce quando Google e occupato, pizza senza pomodoro senza rosso, niente si copre in Nuovo · modello di stampa Scritto a mano, foto degli ingredienti in alta qualita · Nuovo: meno lavoro a schermo fermo · Nuovo: schermata ordine nuova · Corretto: l'Ordine smart si apriva e si chiudeva da solo · Ordine smart nuovo a domande, microfono in ogni campo di testo, le schermate nuove si aprono subito · Timer del forno per pane e verdure grigliate, con sirena, vibrazione e voce · Impasto di oggi e controllo roba mattina/sera per pizzaiolo e cucina, riepilogo in Acquisti; AI: campi mancanti nello schema e prompt piu' corto · Orari e forno in una sola schermata: primo orario libero, posti per quarto d'ora, ordini dentro ogni orario · Il banco: schermata nuova Pizzaiolo e Kebab/fritti · Pannello Cliente nuovo, carrello nuovo su tablet, puntino Non disturbare, movimento fluido · Carrello nuovo sul telefono: una riga sola in alto, articoli grandi con foto, tutto dal basso · Disegna la ricevuta (font, stili, anteprima vera) · stampa diretta dall app · Impostazioni a elenco · pulsanti che ricordano il posto · Ordini: filtri puliti, un pulsante flottante · consegne: lingua per persona, le mie consegne · mappa: movimento sulla strada · intendevi Google + non disturbare piccolo · bibite con foto · tasto 2 € sempre + controllo punto · cose piccole dal resto · navigazione sicura e Non disturbare a orari · Non disturbare · WhatsApp: gia pagato · orario colorato sulle schede chiuse · Google Maps come terza mappa · ricerca Google (funzione da installare) e un solo avviso 4 km · avviso indirizzo lontano + b38.165 dal locale · mappa: percorso, movimento e punto indirizzo come il locale b38.414 · Nova: bozze chiamate attive) -->
+<!-- BUILD: voice-v2026-12-22-b38.446a (app Android 1.2: avvisi ordini e bozze anche a schermo spento · bibita del menu: un tocco per cambiarla, con foto, in Nuovo e nel carrello · lettura foto piu veloce quando Google e occupato, pizza senza pomodoro senza rosso, niente si copre in Nuovo · modello di stampa Scritto a mano, foto degli ingredienti in alta qualita · Nuovo: meno lavoro a schermo fermo · Nuovo: schermata ordine nuova · Corretto: l'Ordine smart si apriva e si chiudeva da solo · Ordine smart nuovo a domande, microfono in ogni campo di testo, le schermate nuove si aprono subito · Timer del forno per pane e verdure grigliate, con sirena, vibrazione e voce · Impasto di oggi e controllo roba mattina/sera per pizzaiolo e cucina, riepilogo in Acquisti; AI: campi mancanti nello schema e prompt piu' corto · Orari e forno in una sola schermata: primo orario libero, posti per quarto d'ora, ordini dentro ogni orario · Il banco: schermata nuova Pizzaiolo e Kebab/fritti · Pannello Cliente nuovo, carrello nuovo su tablet, puntino Non disturbare, movimento fluido · Carrello nuovo sul telefono: una riga sola in alto, articoli grandi con foto, tutto dal basso · Disegna la ricevuta (font, stili, anteprima vera) · stampa diretta dall app · Impostazioni a elenco · pulsanti che ricordano il posto · Ordini: filtri puliti, un pulsante flottante · consegne: lingua per persona, le mie consegne · mappa: movimento sulla strada · intendevi Google + non disturbare piccolo · bibite con foto · tasto 2 € sempre + controllo punto · cose piccole dal resto · navigazione sicura e Non disturbare a orari · Non disturbare · WhatsApp: gia pagato · orario colorato sulle schede chiuse · Google Maps come terza mappa · ricerca Google (funzione da installare) e un solo avviso 4 km · avviso indirizzo lontano + b38.165 dal locale · mappa: percorso, movimento e punto indirizzo come il locale b38.414 · Nova: bozze chiamate attive) -->
 <!-- BUILD: voice-v2026-12-22-b38.411 (porting dal negozio b38.235-411, senza dati del negozio) -->
 <!-- BUILD: voice-v2026-12-17-b38.234 (porting dal negozio b38.231-234: rianalisi bozze, ferie account, ruoli) -->
 <!-- BUILD: voice-v2026-12-16-b38.208b (src/ file names only) -->
@@ -73,7 +73,7 @@
 <script>/* b38.432: زرار الرجوع: شاشات بتقفل نفسها الأول. دالة ترجّع true = اتعاملت معاه */
 window.__bpBack = [];
 window.addEventListener('popstate', function(e){ for(var i = window.__bpBack.length - 1; i >= 0; i--){ try{ if(window.__bpBack[i]()){ e.stopImmediatePropagation(); return; } }catch(x){} } });
-window.BP_BUILD="voice-v2026-12-22-b38.445a";
+window.BP_BUILD="voice-v2026-12-22-b38.446a";
 </script>
 <html lang="it">
  <head>
@@ -1567,7 +1567,7 @@ function syncPkSchedule(){
 })();
 </script>
  <title>
- POS Pro v94 · b38.445a
+ POS Pro v94 · b38.446a
  </title>
  <script id="bpTplHead">(function(){ /* b38: الاسم والأيقونة من config/ */
  try{ document.title=bpBrandName()+' · '+String(document.title||'').trim(); }catch(e){}
@@ -16052,6 +16052,7 @@ function triggerNewOrderNotification(ord){
  try{ if(navigator.vibrate && !el('app').classList.contains('hidden')) navigator.vibrate([250, 120, 250]); }catch(e){ bpWarn(e); } // ex v25-wake
  var __app = el('app');
  if(__app && __app.classList.contains('hidden')) return; // ex v24-e: niente avvisi se non sei loggato
+ try{ if(window.bpAppNotify) bpAppNotify(ord); }catch(e){ bpWarn(e); }
  if(String(ord && ord.source || '').toLowerCase() === 'online'){ bpOnlineAlert(ord); return; }
  playOrderChime(false);
  el('toastTitle').textContent = `🔔 Nuovo Ordine #${ord.id}!`;
@@ -34405,9 +34406,32 @@ try{
  function u8(b64){ var p='='.repeat((4-b64.length%4)%4); var s=atob((b64+p).replace(/-/g,'+').replace(/_/g,'/')); var a=new Uint8Array(s.length); for(var i=0;i<s.length;i++)a[i]=s.charCodeAt(i); return a; }
  function label(on){ var b=document.getElementById('pushBtn'); if(b){ b.textContent = on ? '📲 Notifiche ON' : '📲 Notifiche'; b.classList.toggle('on', !!on); } }
  async function getSub(){ var reg = await navigator.serviceWorker.ready; return {reg:reg, sub: await reg.pushManager.getSubscription()}; }
+ /* b38.446: dentro l'app Android (window.BPNative) gli avvisi li mostra l'app stessa, dalla versione 1.2 */
+ var AK = 'bp_app_alerts';
+ function LL(i, a){ return window.bpL ? bpL(i, a) : i; }
+ function appV(){ var m = navigator.userAgent.match(/BPApp\/(\d+)\.(\d+)/); return window.BPNative && m ? Number(m[1]) * 100 + Number(m[2]) : 0; }
+ function send(o){ try{ window.BPNative.postMessage(JSON.stringify(o)); return true; }catch(e){ return false; } }
+ function appOn(){ try{ return localStorage.getItem(AK) === '1'; }catch(e){ return false; } }
+ var asked = false;
+ window.__bpAppAlerts = function(on, msg){
+ var was = appOn(); try{ localStorage.setItem(AK, on ? '1' : '0'); }catch(e){} label(on);
+ if(on && asked){ asked = false; setTimeout(function(){ send({t: 'notify', id: 'prova', online: true, title: LL('✅ Avvisi attivi', '✅ الإشعارات اشتغلت'), text: LL('I nuovi ordini arrivano così, anche con lo schermo spento', 'الأوردر الجديد هييجي كده، حتى والشاشة مقفولة')}); }, 700); }
+ if(!on && (msg === 'denied' || msg === 'blocked')){ asked = false; alert(LL('Le notifiche sono bloccate dal telefono: Impostazioni › App › questa app › Notifiche › Attiva.', 'الموبايل مانع الإشعارات: الإعدادات ← التطبيقات ← التطبيق ده ← الإشعارات ← شغّلها.')); }
+ else if(!on && msg && was) try{ bpWarn(msg); }catch(e){}
+ };
+ window.bpAppPush = function(o){ if(appV() >= 102 && appOn()) send(Object.assign({t: 'notify', online: true}, o)); };
+ window.bpAppNotify = function(ord){
+ if(appV() < 102 || !appOn() || !ord) return; var onl = String(ord.source || '').toLowerCase() === 'online';
+ send({t: 'notify', id: String(ord.id), online: onl, title: onl ? LL('🌐 Ordine online #', '🌐 أوردر أونلاين #') + (ord.order_number || ord.id) : LL('🔔 Nuovo ordine #', '🔔 أوردر جديد #') + ord.id, text: [ord.customer_name || LL('Cliente', 'زبون'), ord.order_type || '', euro(ord.total != null ? ord.total : ord.total_amount || 0)].filter(Boolean).join(' · ')});
+ };
+ if(window.BPNative) (function start(n){ var a = document.getElementById('app'); if(a && !a.classList.contains('hidden')){ if(appV() >= 102 && appOn()) send({t: 'alerts', on: true, lang: LL('it', 'ar')}); label(appV() >= 102 && appOn()); return; } if(n < 600) setTimeout(function(){ start(n + 1); }, 1000); })(0);
  window.bpTogglePush = async function(){
  try{
- if(!('serviceWorker' in navigator) || !('PushManager' in window)){ alert('Questo browser non supporta le notifiche. Su iPhone: aggiungi la pagina alla schermata Home (iOS 16.4+).'); return; }
+ if(window.BPNative){
+ if(appV() < 102){ alert(LL("Le notifiche dentro l'app arrivano con la versione 1.2 dell'app. Intanto, sullo stesso telefono, apri il gestionale da Chrome e attivale lì.", 'الإشعارات جوه التطبيق محتاجة نسخة التطبيق 1.2. لحد ما تسطّبها، افتح البرنامج من Chrome على نفس الموبايل وشغّلها من هناك.')); return; }
+ asked = !appOn(); send({t: 'alerts', on: asked, lang: LL('it', 'ar')}); return;
+ }
+ if(!('serviceWorker' in navigator) || !('PushManager' in window)){ alert(/iphone|ipad/i.test(navigator.userAgent) ? LL('Su iPhone aggiungi prima la pagina alla schermata Home (iOS 16.4 o successivo).', 'على الآيفون ضيف الصفحة للشاشة الرئيسية الأول (iOS 16.4 أو أحدث).') : LL('Questo browser non supporta le notifiche: apri il gestionale con Chrome.', 'المتصفح ده مفيهوش إشعارات: افتح البرنامج من Chrome.')); return; }
  var g = await getSub();
  if(g.sub){
  await sb.from('push_subscriptions').delete().eq('endpoint', g.sub.endpoint);
@@ -60272,7 +60296,8 @@ try{(function(){
   if(!list.length || (ls(SND) === '0' && ls('bp_ct_vib') === '0') || Date.now() < +(ls(MUTE) || 0)) return;
   var fresh = list.filter(function(r){ return !seen[r.id]; });
   list.forEach(function(r){ seen[r.id] = 1; });
-  if(firstLoad){ firstLoad = false; if(!fresh.length) return; }
+  var fst = firstLoad; if(firstLoad){ firstLoad = false; if(!fresh.length) return; }
+  if(fresh.length && !fst && window.bpAppPush) try{ var fr = fresh[fresh.length - 1], fd = fr.draft || {}; bpAppPush({id: 'cd' + fr.id, title: window.bpL ? bpL('📞 Nuova bozza da chiamata', '📞 مسودة مكالمة جديدة') : '📞 Nuova bozza da chiamata', text: [fd.customer || fr.caller_label || fr.phone || '', (fd.items || []).map(function(i){ return (i.qty || 1) + ' ' + i.name; }).slice(0, 4).join(', ')].filter(Boolean).join(' · ')}); }catch(e){} /* b38.446 */
   if(fresh.length){ lastAlert = Date.now(); chime(ls(SND) === '0' ? 0 : 3); return; }
   if(Date.now() - lastAlert > 120000){ lastAlert = Date.now(); chime(ls(SND) === '0' ? 0 : 2); }
  }

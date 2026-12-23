@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BUILD: voice-v2026-12-22-b38.428a (intendevi Google + non disturbare piccolo · bibite con foto · tasto 2 € sempre + controllo punto · cose piccole dal resto · navigazione sicura e Non disturbare a orari · Non disturbare · WhatsApp: gia pagato · orario colorato sulle schede chiuse · Google Maps come terza mappa · ricerca Google (funzione da installare) e un solo avviso 4 km · avviso indirizzo lontano + b38.165 dal locale · mappa: percorso, movimento e punto indirizzo come il locale b38.414 · Nova: bozze chiamate attive) -->
+<!-- BUILD: voice-v2026-12-22-b38.429a (mappa: movimento sulla strada · intendevi Google + non disturbare piccolo · bibite con foto · tasto 2 € sempre + controllo punto · cose piccole dal resto · navigazione sicura e Non disturbare a orari · Non disturbare · WhatsApp: gia pagato · orario colorato sulle schede chiuse · Google Maps come terza mappa · ricerca Google (funzione da installare) e un solo avviso 4 km · avviso indirizzo lontano + b38.165 dal locale · mappa: percorso, movimento e punto indirizzo come il locale b38.414 · Nova: bozze chiamate attive) -->
 <!-- BUILD: voice-v2026-12-22-b38.411 (porting dal negozio b38.235-411, senza dati del negozio) -->
 <!-- BUILD: voice-v2026-12-17-b38.234 (porting dal negozio b38.231-234: rianalisi bozze, ferie account, ruoli) -->
 <!-- BUILD: voice-v2026-12-16-b38.208b (src/ file names only) -->
@@ -70,7 +70,7 @@
 <!-- BUILD: voice-v2026-12-03-b38.11 («cancellare tutto» / «cancella tutto» / «svuota tutto» / «svuota il carrello» = via solo i prodotti, il cliente resta; prima il menu anche quando non è identico: «margherita con zucchine, melanzane e peperoni» = Ortolana (almeno 2 aggiunte, tutte nel prodotto, al massimo 1 ingrediente in più che va «senza», «verdure» nel menu = zucchine/melanzane/peperoni, prezzo non oltre prodotto + 2 € per aggiunta); origano/olio/peperoncino/basilico non contano davvero; «peperoni e tonno» = 2 aggiunte) -->
 <!-- BUILD: voice-v2026-12-03-b38.10 (parser e voce per le ore di punta: «una pizza margherita», «due piadine tonno», «due bibite coca» = categoria + nome; prima il menu: «margherita con tonno» = Tonno, «con speck e brie» = Speck Brie, «con prosciutto e funghi» = Regina, se no restano le aggiunte; «con» = aggiunte; più prodotti di fila separati (coca/coche/coca zero, «due margherita una coca» non riscrive il 2, «tre margherite una con funghi» = 2+1); microfono 🎤 del menu: testo dal vivo, resta aperto nelle pause brevi e chiude dopo ~1,7 s di silenzio; ricerca del menu senza ridisegno a ogni lettera (180/320 ms); «🗑️ Cancella tutto · مسح الكل»; log voce «❌ Svuota log voce») -->
 <!-- BUILD: voice-v2026-12-02-b38.9 (microfono «Parla»: il percorso tipo ordine usa anche il dizionario b38.7 e le parole personalizzate (mangia/mangio/mangiamo qui = Tavolo, da portare via / passo io = Asporto, ce lo portate = Consegna) + pagamento detto nella stessa frase; «qui/qua» a fine frase, «per qui», «da mangiare qui» = Tavolo; «✖ Pulisci testo» resta nel blocco Estrai, «🗑️ Svuota log voce» va nella riga separata «Registro voce» sotto), voice-v2026-12-02-b38.8 (settings: «Predefiniti e comportamento ordine» (tipo Auto/Asporto/Tavolo/Consegna, pagamento Contanti/Carta/Satispay=Carta/non toccare, tempo di preparazione, consegna locale, stampa al salvataggio); «Dizionario vocale»: dizionario base per categoria + parole personalizzate (tipo, pagamento, prodotto, aggiunta, nota) applicate subito al lettore locale e ad AI, export/import JSON, nomi appresi con avviso quando coprono un prodotto vero; matching prodotti senza «e/con/al/di» (Speck Brie = Speck e Brie) e un nome appreso non vince più su un prodotto vero del menu (speck brie → Margherita); shop_settings con la sessione del dipendente (non anon) + copia locale + invio dopo il login; consegna locale letta dal vivo), voice-v2026-12-02-b38.7 (voice/text/calls: Italian route+payment dictionary with conjugations and pronouns (mangiamo qui, ce lo portate, passo io, pago con carta...), phrases removed before reading products; order defaults from config (ops.defaultOrderType auto=Asporto/Consegna with address, ops.defaultPayment Contanti) only on a fresh order and only if the cashier did not change type/payment; ASR fixes (mia mi=Miami Beach, più isola=più zola, una zona=Zola, famiglia metà=maxi metà, Mona=una, pennino=panino, patatina da €3); interno/scala/piano kept short in notes and out of products; customer name after the house number (via Perosi 15 ghiglietti per le 8)), voice-v2026-12-02-b38.6 (AI split pizza: 2 equal gusti = metà metà, gusto «patatine» = pizza Patatosa from the menu, separate Patatine Fritte line next to a Patatosa half flagged in review; address check: Google abbreviation of the same street (G. = Giuseppe) is not a typo, a sure single result with house number is written in Google format automatically (ops.addressAutoFormat)), voice-v2026-12-02-b38.5 (recorded calls: caller number from the file name wins over a placeholder/invalid AI phone; prompt rules metà/mezza/نص ونص + "trascrizione" field; warning if the call says metà but no split pizza came back), voice-v2026-12-02-b38.4 (tablet landscape: Piano orari + broom + collapse on ONE row, wider buttons, "Ordine" title hidden there; CSS only), voice-v2026-12-02-b38.3 (address fix: civic letter never eats the first letter of a town ("via Roma 10 Paese" -> "Via Roma 10, Paese"), "12 F a Nome" keeps 12F and the name, 10/A kept; Ordine rapido tiles: bigger filled icons, Audio -> "Chiamata" with phone icon; tablet landscape: Piano orari / Ordine / broom / collapse row thick touch targets; extract layer 20 body + fixItAddress only, no layer/hook order change), voice-v2026-12-02-b38.2 (giro stops: phone (tel: link, tap = call) and address (Google Maps link) shown right under the customer name in Giro Consegne, for manager and driver; only renderRouteBuilder row template + CSS), voice-v2026-12-02-b38.1 (b38 fix: bpTplBoot guarantees every TemplateConfig method index.html calls (openWizard/closeWizard/testConnection/exportJSON/importJSON/init/get/set/all/...) with safe stubs if config/template.config.js is missing or older; no bare calls to engine internals (fillEmpty/fid/rest...) exist in this file; check.html compare now counts only real calls and recognises functions moved to config/template.config.js), voice-v2026-12-01-b38 (white-label batch 2: TemplateConfig + tenant pack loaded from config/template.config.js + config/tenant.js instead of inlined copies; no Supabase URL/anon key (atob) in this file; brand/city/address/phone/P.IVA/hours/site URL/streets/outer towns/timezone/menu price/split surcharge/reservation minutes read from config with neutral fallbacks; ops.tables unified with order.html via tenant enforce (rev 1) and never below the highest open table; FeatureFlags hide KDS/Pizzaiolo/Cassa/Acquisti tabs when false; read-only fallback if config/ is missing; layers b32..b37 and bpAdd*Layer hooks untouched), voice-v2026-12-01-b37 (Storico: ricerca per nome, telefono, indirizzo, n° ordine su tutte le date; no other change), voice-v2026-12-01-b36 (supabase-js pinned: @2 -> @2.119.2, no other change), voice-v2026-12-01-b35 (printReceiptWindow: 3 wrappers (RawBT thermal -> ESC/POS direct -> order number/COPIA) -> one entry point + bpAddPrintReceiptLayer (10..30) over bpPrintReceiptWindowBase with a 1-argument runner; no other change), voice-v2026-12-01-b34 (doDirectEnter: 3 wrappers (PIN login -> offline entry -> staff email) -> one entry point + bpAddDirectEnterLayer (10..30) over bpDoDirectEnterBase with a no-argument runner; no other change), voice-v2026-11-30-b33 (getAllKnownIngredients: 3 wrappers (custom extras -> layout additions -> dedupe in S()) -> one entry point + bpAddKnownIngLayer (10..30) over bpGetAllKnownIngredientsBase with a no-argument runner; no other change), voice-v2026-11-30-b32 (arProcess: 3 wrappers (try/catch errori -> snapshot indietro -> registro miss) -> one entry point + bpAddArProcessLayer (10..30) over bpArProcessBase with a 2-argument runner; no other change), voice-v2026-11-30-b31 (arParseOrder: 4 wrappers (v98 note/solo/extra -> v53 alias appresi -> v55 lattosio/glutine -> correzioni apprese) -> one entry point + bpAddArParseLayer (10..40) over bpArParseBase; no other change), voice-v2026-11-30-b30 (extractCustomerAndDeliveryFromText: 4 wrappers (v96-fix2 telefono/tavolo/nome -> v97-fix3 pagamento/note/civico -> v54 stessa frase -> percorso tavolo/banco) -> one entry point + bpAddExtractCustomerLayer (10..40) over bpExtractCustomerBase; no other change), voice-v2026-11-30-b29 (guessName Q11: parole d'ordine/pagamento e d'indirizzo non diventano piu' il nome cliente; consegna via Roma 10 -> nessun nome, consegna Marco via Roma 10 -> Marco; nessun altro cambio), voice-v2026-11-30-b28 (runFullOrderExtraction: 7 wrappers (nome -> snapshot wrap() -> voicelog -> noteSaid -> risposta vocale -> solo percorso -> controllo cliente) -> one entry point + bpAddExtractLayer (10..70) over bpExtractBase; 70 still registered by its timer; wrap() kept for analyzeMediaOrTextWithGemini and gemCommitOrder), voice-v2026-11-30-b27 (bpGustiHtml + bpGustiPrintHtml: 6 definitions each -> one entry point + bpAddGustiLayer / bpAddGustiPrintLayer (10 logo, 20 patatine, 30 raggruppati) over bpGustiHtmlBase / bpGustiPrintHtmlBase (ex v45); dead original + v44 JS removed, v44 CSS kept; runner allows calling next() more than once), voice-v2026-11-30-b26 (bpVoiceSmartFinal: 5 wrappers (route -> voicelog -> comandi -> riserva Gemini -> risposta vocale) -> one entry point + bpAddVoiceLayer (10..50) over bpVoiceSmartFinalBase; route (10) and comandi (30) cut with "add"), voice-v2026-11-30-b25 (switchTab: 13 wrappers (Storico -> nav -> focusBox -> pointer-focus -> traduzione -> cronologia -> fit -> Strumenti -> cucina -> crediti -> fattorini -> chiamate -> Piano) -> one entry point + bpAddTabLayer (10..130) over bpSwitchTabBase; Piano (130) cuts for tab plan), voice-v2026-11-30-b24 (processSpokenOrder: 10 wrappers (AR/clean -> route -> esauriti -> indietro (wrap) -> sconto/totale -> voicelog -> comandi -> alias -> dati arabi -> correzioni apprese) -> one entry point + bpAddSpokenLayer (10..100) over bpProcessSpokenBase; wrap() kept for runFullOrderExtraction/analyzeMediaOrTextWithGemini), voice-v2026-11-30-b23 (doSaveOrder: 9 wrappers (offline -> ieri -> pulizia box -> non disponibili -> esauriti -> tavoli -> conferma -> Ops -> cliente) -> one entry point + bpAddSaveLayer (10..90) over bpDoSaveOrderBase; renderOrders outer wrappers untouched), voice-v2026-11-30-b22 (updateOrderStatus: 3 wrappers (offline -> WhatsApp -> pizzaiolo) -> one entry point + bpAddStatusLayer (10/20/30) over bpUpdateOrderStatusBase; renderOrders outer wrappers untouched), voice-v2026-11-30-b21 (renderOrders: 3 inner wrappers (staff access -> driver -> viewer) -> one entry point + bpAddOrdersFilter over bpRenderOrdersCore; outer wrappers kept: stable, Ops, freeze, Giri), voice-v2026-11-30-b20 (loadOrders: core (bpLoadOrdersCore, coalescer 150 ms) + bpLoadOrdersAfter hooks, replaces wrapper; same offline hydrate / saveCaches logic; renderOrders untouched), voice-v2026-11-30-b19 (loadMenu: core (bpLoadMenuCore) + bpLoadMenuAfter hooks, replaces wrapper; same offline hydrate / saveCaches logic), voice-v2026-11-30-b18 (renderOrderList: bpMorph folded into the entry point (snapshot -> body -> reconcile), bpOrderKey/bpOrderSig), voice-v2026-11-30-b17 (renderOrderList: 3 wrapper layers -> one entry point + bpOrderListAfter hooks; morph layer kept for b18), voice-v2026-11-30-b16 (showApp: 3 wrapper layers -> bpOnShowApp registry, same delays 800/1200/1500), voice-v2026-11-30-b15 (renderCart: 19 wrappers -> before/after hook lists), voice-v2026-11-30-b14 (removed 8 empty layers + hidden S2 cart button, fixed page title), voice-v2026-11-28-wa3 (problema), voice-v2026-11-28-wa2 (calls: group, search, profile), voice-v2026-11-28-wa1 (wa composer + sync msg cfg), voice-v2026-11-26-b12 (phase 3g: voice log auto-sync between devices, phase 3f: pause 2 pure-UI pollers when page hidden, phase 3e: voice log restore from Supabase, phase 3d: slow batch 2 x2 (bpSlow2), phase 3c: shared images (BP_IMG), phase 3b: slow 5 cosmetic timers x3 (BP_TIMER_SLOW), phase 3a: timer switches, tests 30/30) -->
-<script>window.BP_BUILD="voice-v2026-12-22-b38.428a";
+<script>window.BP_BUILD="voice-v2026-12-22-b38.429a";
 </script>
 <html lang="it">
  <head>
@@ -1564,7 +1564,7 @@ function syncPkSchedule(){
 })();
 </script>
  <title>
- POS Pro v94 · b38.428a
+ POS Pro v94 · b38.429a
  </title>
  <script id="bpTplHead">(function(){ /* b38: الاسم والأيقونة من config/ */
  try{ document.title=bpBrandName()+' · '+String(document.title||'').trim(); }catch(e){}
@@ -45106,7 +45106,7 @@ setInterval(function(){ if(document.hidden&&window.BP_PERF&&BP_PERF.kitchen!==0)
     if(!(la&&ln)) return null;
     return {ll:[la,ln],img:String(T.get('restaurant.shopPhotoUrl','')||'config/brand/shop.jpg'),fallback:String(T.get('restaurant.logoUrl','')||''),name:String(T.get('restaurant.shortName','')||T.get('restaurant.name','')||'')};
    }catch(e){ return null; } }
- function bp3dLoad(){ return window.BPMap3D?Promise.resolve():new Promise(function(res,rej){ var s=document.createElement('script'); s.src='map3d.js?v=b419'; s.onload=res; s.onerror=function(){ rej(new Error('map3d.js non caricato')); }; document.head.appendChild(s); }); }
+ function bp3dLoad(){ return window.BPMap3D?Promise.resolve():new Promise(function(res,rej){ var s=document.createElement('script'); s.src='map3d.js?v=b429'; s.onload=res; s.onerror=function(){ rej(new Error('map3d.js non caricato')); }; document.head.appendChild(s); }); }
  function bpShopMarker(map){
    try{
      var T=window.TemplateConfig; if(!T||!T.get||map.__shop) return; map.__shop=1;
@@ -45262,7 +45262,7 @@ setInterval(function(){ if(document.hidden&&window.BP_PERF&&BP_PERF.kitchen!==0)
  function kalman(c){
   var acc=Math.max(5,c.accuracy||20), ts=Date.now();
   if(!KF||ts-KF.t>20000){ KF={lat:c.latitude,lng:c.longitude,v:acc*acc,t:ts}; return KF; }
-  var dt=Math.max(.2,(ts-KF.t)/1000), q=(c.speed!=null&&c.speed>1.5)?4:1;
+  var dt=Math.max(.2,(ts-KF.t)/1000), r=mdist([KF.lat,KF.lng],[c.latitude,c.longitude]), q=(c.speed!=null?c.speed>1.5:r>acc*1.3)?Math.max(8,(c.speed||r/dt)*1.2):1; /* b38.429: in marcia segue da vicino, da fermo filtra */
   KF.v+=dt*q*q; var k=KF.v/(KF.v+acc*acc);
   KF.lat+=k*(c.latitude-KF.lat); KF.lng+=k*(c.longitude-KF.lng); KF.v=(1-k)*KF.v; KF.t=ts; return KF;
  }
@@ -45279,13 +45279,24 @@ setInterval(function(){ if(document.hidden&&window.BP_PERF&&BP_PERF.kitchen!==0)
   }catch(e){ snapLast={ok:false,fl:lat,fg:lng}; snapAt=Date.now()-15000; }
   snapBusy=false; return snapLast.ok?snapLast:null;
  }
+ /* b38.429: si invia SUBITO; la correzione verso la strada (ultimo scarto noto, max 25 m) arriva da una richiesta fatta in sottofondo */
+ var pushT=0;
+ function snapNow(lat,lng){
+  if(Date.now()-snapAt>2500) snapRoad(lat,lng).catch(function(){});
+  var q=snapLast; if(!q||!q.ok||Date.now()-snapAt>12000||mdist([q.fl,q.fg],[lat,lng])>60||mdist([q.fl,q.fg],[q.lat,q.lng])>25) return null;
+  return {lat:lat+q.lat-q.fl,lng:lng+q.lng-q.fg};
+ }
  async function push(pos,active){
+  if(active&&pushT&&Date.now()-pushT<6000) return false; /* un invio alla volta: niente posizioni che arrivano in disordine */
+  var my=pushT=Date.now(); try{ return await push0(pos,active); }finally{ if(pushT===my) pushT=0; }
+ }
+ async function push0(pos,active){
   var em=await getEmail(), c=cl(); if(!em||!c) return;
   var row={email:em,active:!!active,updated_at:new Date().toISOString()};
   if(pos&&pos.coords){
    var cc=pos.coords, la=cc.latitude, ln=cc.longitude;
    try{ if(!(cc.accuracy>80&&KF)){ var f=kalman(cc); la=f.lat; ln=f.lng; } else { la=KF.lat; ln=KF.lng; } }catch(e){}
-   try{ var sn=await snapRoad(la,ln); if(sn){ la=sn.lat; ln=sn.lng; } }catch(e){}
+   try{ var sn=snapNow(la,ln); if(sn){ la=sn.lat; ln=sn.lng; } }catch(e){}
    var hd=cc.heading; if(hdLast&&mdist(hdLast,[la,ln])>6){ hd=Math.atan2((ln-hdLast[1])*Math.cos(la*Math.PI/180),la-hdLast[0])*180/Math.PI; if(hd<0) hd+=360; hdLast=[la,ln]; } else if(!hdLast) hdLast=[la,ln];
    row.lat=la; row.lng=ln; row.accuracy=cc.accuracy; row.heading=hd; row.speed=cc.speed; }
   try{
@@ -45301,7 +45312,7 @@ setInterval(function(){ if(document.hidden&&window.BP_PERF&&BP_PERF.kitchen!==0)
   if(watchId!=null){ try{ navigator.geolocation.clearWatch(watchId); }catch(e){} watchId=null; }
   watchId=navigator.geolocation.watchPosition(function(pos){
    lastPos=pos;
-   if(Date.now()-lastSent<1800) return;
+   if(Date.now()-lastSent<900) return;
    push(pos,true).then(function(ok){ if(ok) setMsg('📡 Inviata alle '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit',second:'2-digit'})); });
   },function(err){
    if(err && err.code===1){ setMsg('⚠️ Permesso posizione negato: abilitalo nelle impostazioni del browser'); stop(true); }
@@ -45437,16 +45448,45 @@ setInterval(function(){ if(document.hidden&&window.BP_PERF&&BP_PERF.kitchen!==0)
   [].forEach.call(t.querySelectorAll('.dr-seg button'),function(b){ b.onclick=function(){ statDays=parseInt(b.getAttribute('data-d'),10)||1; [].forEach.call(t.querySelectorAll('.dr-seg button'),function(x){ x.classList.toggle('on',x===b); }); loadStats(); }; });
   return t;
  }
- /* b38.382: motore di movimento v2 (stile navigatore): il marker INSEGUE un punto previsto con una molla morbida.
-    - predizione con velocita'/direzione (niente attesa fissa e niente soste tra un dato e l'altro)
-    - smorzamento dello scarto laterale (niente zig-zag destra/sinistra quando si cammina in linea retta)
-    - direzione filtrata, teletrasporto solo se il salto e' enorme */
+ /* b38.429: motore di movimento v3: con setRoute() il marker cammina LUNGO la strada del percorso (curve comprese);
+    se il fattorino esce dal percorso torna al movimento libero sulla posizione vera, finche' non arriva il percorso nuovo */
  function bpLive(onFrame){
   var M=111320, fx=null, cur=null, vel=[0,0], hd=null, raf=0, tk=0, rawP=null, segH=null, turnT=0;
+  var rt=null, cum=null, on=false, s=0, sf=0, v=0, peak=0, miss=0, ofs=[0,0], rawL=null;
   function cs(lat){ return Math.cos(lat*Math.PI/180); }
+  /* punto del percorso piu' vicino a p, solo tra i metri a..b */
+  function proj(p,a,b){
+   if(!rt) return null; var c=cs(p[0]), best=null;
+   for(var i=0;i<rt.length-1;i++){
+    if(cum[i+1]<a||cum[i]>b) continue;
+    var ax=(rt[i][1]-p[1])*M*c, ay=(rt[i][0]-p[0])*M, dx=(rt[i+1][1]-rt[i][1])*M*c, dy=(rt[i+1][0]-rt[i][0])*M, l2=dx*dx+dy*dy;
+    var t=l2?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/l2)):0, d=Math.sqrt(Math.pow(ax+t*dx,2)+Math.pow(ay+t*dy,2));
+    if(!best||d<best.d-.5) best={d:d,s:cum[i]+t*(cum[i+1]-cum[i])};
+   }
+   return best;
+  }
+  function at(x){
+   var n=rt.length, L=cum[n-1]; x=Math.max(0,Math.min(L,x)); var lo=0, hi=n-1;
+   while(hi-lo>1){ var m=(lo+hi)>>1; if(cum[m]<=x) lo=m; else hi=m; }
+   var g=cum[hi]-cum[lo], t=g?(x-cum[lo])/g:0; return [rt[lo][0]+t*(rt[hi][0]-rt[lo][0]), rt[lo][1]+t*(rt[hi][1]-rt[lo][1])];
+  }
+  function brg(a,b){ var e=(b[1]-a[1])*cs(a[0]), n=b[0]-a[0]; if(Math.abs(e)+Math.abs(n)<1e-7) return null; return (Math.atan2(e,n)*180/Math.PI+360)%360; }
+  function tang(x){ return brg(at(x-3),at(x+7)); }
+  function enter(q){
+   on=true; miss=0; sf=q.s; peak=q.s; v=Math.sqrt(Math.pow(vel[0]*M,2)+Math.pow(vel[1]*M*cs(cur[0]),2));
+   var c=proj(cur,q.s-150,q.s+150); s=c?c.s:q.s; var p=at(s); ofs=[cur[0]-p[0],cur[1]-p[1]];
+  }
   function frame(now){
    var dt=Math.min(.1,Math.max(.001,(now-(tk||now))/1000)); tk=now;
-   if(fx){
+   if(fx&&on){
+    /* se il dato tarda: avanza ancora un po', rallenta dolcemente e si ferma */
+    var ag=(now-fx.t)/1000, ad=ag<2.5?ag:2.5+2*(1-Math.exp(-(ag-2.5)/2)), g=Math.min(cum[cum.length-1],sf+v*(ad+(v>1.2?.4:0)))-s;
+    if(g>0) s+=Math.min(g*(1-Math.exp(-dt/.45)), Math.max(25,3*v,g/2)*dt);
+    else if(g<-45){ var p0=at(s); s+=g; var p1=at(s); ofs=[ofs[0]+p0[0]-p1[0],ofs[1]+p0[1]-p1[1]]; }
+    var k=Math.exp(-dt/.5); ofs=[ofs[0]*k,ofs[1]*k];
+    var p=at(s), h=tang(s); if(h!=null) hd=h; cur=[p[0]+ofs[0],p[1]+ofs[1]];
+    try{ onFrame(cur,hd); }catch(e){}
+   } else if(fx){
     var tn=now<turnT, age=Math.min(tn?1:8,(now-fx.t)/1000);
     /* b38.414: la previsione non torna MAI indietro: se il dato tarda rallenta e si ferma li' */
     var adv=tn?Math.min(age,.5):(age<2?age:2+1.2*(1-Math.exp(-(age-2)/1.2)));
@@ -45459,12 +45499,41 @@ setInterval(function(){ if(document.hidden&&window.BP_PERF&&BP_PERF.kitchen!==0)
    }
    raf=requestAnimationFrame(frame);
   }
+  /* dato ricevuto: true se gestito lungo il percorso */
+  function road(ll,now,ts,gap){
+   if(!rt) return false;
+   if(!on){ var q0=proj(ll,-1,1e9); if(!q0||q0.d>25) return false; enter(q0); fx={ll:ll,t:now,ts:ts}; rawP=ll.slice(); segH=null; return true; }
+   var q=proj(ll,sf-80,sf+Math.max(250,gap*45)), ok=q&&q.d<=35&&peak-q.s<35;
+   if(!ok){
+    miss++;
+    if(miss<2&&q&&q.d<60&&peak-q.s<60) return true; /* un solo dato sballato: si ignora */
+    on=false; miss=0; var c=cs(ll[0]), sn=(ll[0]-rawP[0])*M, se=(ll[1]-rawP[1])*M*c;
+    vel=[0,0]; if(sn*sn+se*se>9){ vel=[sn/gap/M,se/gap/(M*c)]; hd=(Math.atan2(se,sn)*180/Math.PI+360)%360; }
+    fx={ll:ll,t:now,ts:ts}; rawP=ll.slice(); segH=null;
+    if(Math.sqrt(Math.pow((ll[0]-cur[0])*M,2)+Math.pow((ll[1]-cur[1])*M*c,2))>150) cur=ll.slice();
+    return true;
+   }
+   miss=0;
+   if(Math.abs(q.s-sf)>600){ sf=s=q.s; v=0; ofs=[0,0]; }
+   else { var pr=sf+v*gap, r=q.s-pr, still=v<.7&&Math.abs(r)<4; sf=pr+(still?.15:.6)*r; v=Math.max(0,Math.min(40,v+(still?.05:.35)*r/gap)); if(v<.5) v*=.4; }
+   peak=Math.max(peak,q.s); var tv=tang(sf), th=(tv==null?0:tv)*Math.PI/180; vel=[v*Math.cos(th)/M, v*Math.sin(th)/(M*cs(ll[0]))];
+   fx={ll:at(sf),t:now,ts:ts}; rawP=ll.slice(); return true;
+  }
   return {
-   push:function(ll,at){
-    var now=performance.now(), ts=at?new Date(at).getTime():0;
-    if(!fx){ fx={ll:ll,t:now,ts:ts}; rawP=ll.slice(); cur=ll.slice(); if(!raf) raf=requestAnimationFrame(frame); return; }
-    if(ts&&fx.ts&&ts===fx.ts) return;
-    var gap=(ts&&fx.ts)?(ts-fx.ts)/1000:(now-fx.t)/1000; gap=Math.max(.3,Math.min(6,gap));
+   onRoad:function(){ return on; },
+   setRoute:function(ll){
+    if(!ll||ll.length<2){ on=false; rt=cum=null; return; }
+    var a=[ll[0]], c=[0]; for(var i=1;i<ll.length;i++){ var k=a[a.length-1], d=Math.sqrt(Math.pow((ll[i][0]-k[0])*M,2)+Math.pow((ll[i][1]-k[1])*M*cs(k[0]),2)); if(d<.05) continue; a.push(ll[i]); c.push(c[c.length-1]+d); }
+    if(a.length<2) return;
+    rt=a; cum=c; on=false;
+    if(fx&&cur){ var ov=v, q=proj(rawL||fx.ll,-1,1e9); if(q&&q.d<=25){ enter(q); if(ov>v) v=ov; } }
+   },
+   push:function(ll,atT){
+    var now=performance.now(), ts=atT?new Date(atT).getTime():0;
+    if(!fx){ fx={ll:ll,t:now,ts:ts}; rawP=ll.slice(); rawL=ll.slice(); cur=ll.slice(); if(!raf) raf=requestAnimationFrame(frame); return; }
+    if(ts&&fx.ts&&ts<=fx.ts) return;
+    var gap=(ts&&fx.ts)?(ts-fx.ts)/1000:(now-fx.t)/1000, gapR=Math.max(.3,gap); gap=Math.max(.3,Math.min(6,gap)); rawL=ll.slice();
+    if(road(ll,now,ts,gapR)) return;
     var c=cs(fx.ll[0]), pr=[fx.ll[0]+vel[0]*gap, fx.ll[1]+vel[1]*gap];
     var dn=(ll[0]-pr[0])*M, de=(ll[1]-pr[1])*M*c, dist=Math.sqrt(dn*dn+de*de);
     var jn=(ll[0]-fx.ll[0])*M, je=(ll[1]-fx.ll[1])*M*c;
@@ -45484,11 +45553,11 @@ setInterval(function(){ if(document.hidden&&window.BP_PERF&&BP_PERF.kitchen!==0)
     if(sp<.5){ vel=[vel[0]*.4,vel[1]*.4]; sp*=.4; }
     if(sp>1){ var nh=Math.atan2(vel[1]*M*c,vel[0]*M)*180/Math.PI; if(nh<0) nh+=360; if(hd==null) hd=nh; else { var df=nh-hd; while(df>180) df-=360; while(df<-180) df+=360; hd=(hd+df*.35+360)%360; } }
    },
-   stop:function(){ if(raf) cancelAnimationFrame(raf); raf=0; fx=null; cur=null; vel=[0,0]; hd=null; tk=0; }
+   stop:function(){ if(raf) cancelAnimationFrame(raf); raf=0; fx=null; cur=null; vel=[0,0]; hd=null; tk=0; on=false; rt=cum=null; rawL=null; v=0; }
   };
  }
  function applyHd(mk,p,h){
-  if(h==null) return; var pr=mk._ha; if(pr!=null){ var d=h-pr; while(d>180) d-=360; while(d<-180) d+=360; if(Math.abs(d)<4) return; }
+  if(h==null) return; var pr=mk._ha; if(pr!=null){ var d=h-pr; while(d>180) d-=360; while(d<-180) d+=360; if(Math.abs(d)<1.5) return; }
   mk._ha=h; var r=h*Math.PI/180, q=[p[0]+Math.cos(r)*8/111320, p[1]+Math.sin(r)*8/(111320*Math.cos(p[0]*Math.PI/180))]; heading(mk,p,q,null);
  }
  function startLive(mk,email){
@@ -45498,6 +45567,24 @@ setInterval(function(){ if(document.hidden&&window.BP_PERF&&BP_PERF.kitchen!==0)
    if(window.BPMap3D&&BPMap3D.isOpen()) BPMap3D.frame({id:email,name:dn(email),ll:p,heading:mk._ang});
   });
   return mk._live;
+ }
+ /* b38.429: percorso del fattorino (solo per far camminare il marker sulla strada, non si disegna): verso la prossima consegna del suo giro */
+ function nextStop(em,n){
+  var l=[]; try{ l=(orders||[]).filter(function(o){ return o.dest_lat!=null&&o.dest_lng!=null&&normStatus(o.status)==='In consegna'&&(String(o.route_driver||'').toLowerCase()===String(em).toLowerCase()||(!o.route_driver&&n===1)); }); }catch(e){}
+  l.sort(function(a,b){ return (a.route_pos==null?999:+a.route_pos)-(b.route_pos==null?999:+b.route_pos); });
+  return l[0]?[Number(l[0].dest_lat),Number(l[0].dest_lng)]:null;
+ }
+ async function roadFor(mk,d,n){
+  var to=nextStop(d.email,n), k=to?to.join(','):''; if(!to||!mk._live) return;
+  if(mk._rk===k&&mk._live.onRoad()) return;
+  if(mk._rBusy||Date.now()-(mk._rAt||0)<8000||mdist([d.lat,d.lng],to)<25) return;
+  mk._rBusy=1; mk._rAt=Date.now();
+  try{
+   var b=mk._ang!=null&&d.speed>1.5?'&bearings='+Math.round((mk._ang%360+360)%360)+',60%3B':'';
+   var j=await (await fetch('https://router.project-osrm.org/route/v1/driving/'+d.lng+','+d.lat+';'+to[1]+','+to[0]+'?overview=full&geometries=geojson'+b)).json(), r=j&&j.routes&&j.routes[0];
+   if(r&&mk._live){ mk._live.setRoute(r.geometry.coordinates.map(function(c){ return [c[1],c[0]]; })); mk._rk=k; }
+  }catch(e){}
+  mk._rBusy=0;
  }
  function drawMap(list){
   var mb=$('drMap'); if(!mb) return;
@@ -45516,6 +45603,7 @@ setInterval(function(){ if(document.hidden&&window.BP_PERF&&BP_PERF.kitchen!==0)
    else { markers[d.email]=L.marker(ll,{icon:pin(),zIndexOffset:1000}).addTo(map).bindTooltip(nm,{permanent:true,direction:'top',offset:[0,-30],className:'bp-drv-tip'}); if(d.heading!=null&&d.speed>0.5) heading(markers[d.email],ll,ll,d.heading); startLive(markers[d.email],d.email).push(ll,d.updated_at,d.heading); }
   });
   Object.keys(markers).forEach(function(k){ if(!seen[k]){ if(markers[k]._live) markers[k]._live.stop(); map.removeLayer(markers[k]); delete markers[k]; } });
+  list.forEach(function(d){ roadFor(markers[d.email],d,list.length); });
   send3d(list); auto3d(); updProv();
   if(!fitted){ fitted=true; if(pts.length===1) map.setView(pts[0],15); else map.fitBounds(pts,{padding:[40,40]}); }
  }

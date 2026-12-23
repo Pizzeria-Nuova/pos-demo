@@ -86,3 +86,6 @@ tasto «fino a 2 €» con qualsiasi pagamento; punto lontano ricontrollato su O
 
 ## b38.428a (2026-12-22)
 «Intendevi…?» (serve la funzione geocode aggiornata); «Non disturbare» in alto a destra.
+
+## b38.429a (2026-12-22)
+marker che cammina sulla strada del percorso, invio posizione immediato, mappa che gira + bussola (anche Google vettoriale), eta' dell'ultima posizione.

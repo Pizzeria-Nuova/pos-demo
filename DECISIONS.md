@@ -95,3 +95,6 @@ lingua scritte/voce per ogni account, sezione «Le mie consegne» in Autisti anc
 
 ## b38.431a (2026-12-22)
 Ordini su telefono: due righe + pannello Filtri; pulsante unico e 🎧 spostabili (posizione per account).
+
+## b38.432a (2026-12-22)
+مصمّم الوصل + طباعة مباشرة من التطبيق (LAN/بلوتوث/USB) + 60 خط · إعدادات بقايمة أيقونات · الأزرار تفتكر مكانها وتتطوي على الحرف · 🎧 ما يختفيش.

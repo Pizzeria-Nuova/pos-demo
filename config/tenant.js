@@ -69,6 +69,7 @@
     }
   };
   window.TEMPLATE_TENANT = {
+    push: { vapidPublicKey: '' }, // demo: إشعارات الكاشير مقفولة بقصد
     // index.html: البلاد القريبة ورسومها، وأسماء البلاد في العناوين (فاضي = القاعدة مقفولة)
     // outerTownsRe: مصدر RegExp بأسماء البلاد، مثال: "paese1|paese2|altro\\s*paese"
     geo: { outerTownsRe: "", outerMinFee: 0, knownCities: [], addrTownsRe: "" },

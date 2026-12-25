@@ -35,7 +35,7 @@
   var authProvider = null;
   // قوايم عناصرها objects (مش نصوص): المسار ← الحقول المسموحة وطولها
   // b38.447: عناصر طويلة (JSON تصميم الوصل): كانت بتتقص على 120 حرف بعد إعادة الفتح فيرجع الشكل الكلاسيك
-  var LONG_LISTS = { 'ops.receiptDesign': 30000, 'ops.receiptSaved': 30000, 'ops.receiptUno': 3000 };
+  var LONG_LISTS = { 'ops.receiptDesign': 30000, 'ops.receiptSaved': 30000, 'ops.receiptUno': 3000, 'ops.timers': 9000 };
   var OBJ_LISTS = { 'voice.custom': { id: 40, phrase: 200, kind: 20, value: 120, note: 200 } };
 
   var DEFAULTS = {
@@ -77,6 +77,7 @@
       receiptStyle: 'compact',      // b38.43: شكل إيصال الكاشير/السواق: 'compact' (مدمج، الافتراضي) · 'ibrido1' (هجين نص) · 'ibrido2' (هجين بخط القلم) · 'legacy' (القديم)
       receiptDesign: [],            // b38.432: تصميم الوصل الشخصي (receiptStyle: 'custom'): عنصر واحد = JSON من «مصمّم الوصل»
       staff: '',                    // b38.517: ناس الفرع (JSON): {all:[{n:'Mario', r:['pizza','forno','kebab','cassa','consegne'], from:'10:00', to:'15:00', from2:'18:00', to2:'23:00', sub:'Luca', days:[5,6,0]}]} (0 = الأحد)، فاضي = الافتراضي
+      timers: [],                   // b38.532: أسماء ودقايق تايمر المطبخ (عنصر واحد = JSON)
       receiptUno: [],               // b38.512: خيارات الإيصال الجديد (receiptStyle: 'uno'): عنصر واحد = JSON من شاشة «الإيصال الجديد»
       receiptSaved: [],             // b38.432: تصميمات محفوظة بالاسم (كل عنصر JSON)
       printerLineK: 0,              // 0 = عادي · b38.447: لو السطور بتطلع راكبة على بعض في الطباعة المباشرة: 1.6

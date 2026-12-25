@@ -377,3 +377,6 @@ Aggiungi Pro Max بالصور، ووضع الزبون بيحلل وهو بيسم
 
 ## b38.524b (2026-12-25)
 مطابقة الديمو بالمحل: إعدادات الأفران والطباعة الافتراضية بقت بتتحفظ (كانت ناقصة من template.config.js)، وصورتين ناقصين (cc-panino، rate-card2 بشعار نوفا)، وصورة رابط التقييم.
+
+## demo_sync_01 (2026-12-25)
+قاعدة الديمو `akccnbccdiznrbxbhpqe` بقت بمستوى المحل: `sql/demo_sync_01.sql` اتنفذ 25/12 بموافقة «نفذ على طول» (الرجوع `demo_sync_01_rollback.sql`)، ودوال `cust-notify` و`geocode` و`call-draft` v20 اتنشرت.

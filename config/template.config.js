@@ -76,7 +76,7 @@
       receiptQr: true,              // b38.43: QR خرائط جوه إيصال التوصيل (false = بدون)
       receiptStyle: 'compact',      // b38.43: شكل إيصال الكاشير/السواق: 'compact' (مدمج، الافتراضي) · 'ibrido1' (هجين نص) · 'ibrido2' (هجين بخط القلم) · 'legacy' (القديم)
       receiptDesign: [],            // b38.432: تصميم الوصل الشخصي (receiptStyle: 'custom'): عنصر واحد = JSON من «مصمّم الوصل»
-      staff: '',                    // b38.517: ناس الفرع (JSON): {all:[{n:'Mario', r:['pizza','forno','kebab','cassa','consegne'], from:'18:00', to:''}], '5':[…]} (0 = الأحد)، فاضي = الافتراضي
+      staff: '',                    // b38.517: ناس الفرع (JSON): {all:[{n:'Mario', r:['pizza','forno','kebab','cassa','consegne'], from:'10:00', to:'15:00', from2:'18:00', to2:'23:00', sub:'Luca'}], '5,6':[…]} (0 = الأحد)، فاضي = الافتراضي
       receiptUno: [],               // b38.512: خيارات الإيصال الجديد (receiptStyle: 'uno'): عنصر واحد = JSON من شاشة «الإيصال الجديد»
       receiptSaved: [],             // b38.432: تصميمات محفوظة بالاسم (كل عنصر JSON)
       printerLineK: 0,              // 0 = عادي · b38.447: لو السطور بتطلع راكبة على بعض في الطباعة المباشرة: 1.6

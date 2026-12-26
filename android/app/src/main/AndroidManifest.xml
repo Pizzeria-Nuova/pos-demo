@@ -68,6 +68,7 @@
       <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Avvisi dei nuovi ordini del ristorante con lo schermo spento"/>
     </service>
     <receiver android:name=".Calls" android:exported="true"><intent-filter><action android:name="android.intent.action.PHONE_STATE"/></intent-filter></receiver>
+    <receiver android:name=".CarBt" android:exported="true"><intent-filter><action android:name="android.bluetooth.device.action.ACL_CONNECTED"/><action android:name="android.bluetooth.device.action.ACL_DISCONNECTED"/></intent-filter></receiver>
     <service android:name=".CallService" android:exported="false" android:foregroundServiceType="specialUse">
       <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Segna le chiamate del locale e manda la registrazione appena finiscono"/>
     </service>

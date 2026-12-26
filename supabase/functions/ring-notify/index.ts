@@ -4,10 +4,18 @@
 import webpush from 'npm:web-push@3.6.7';
 import { createClient } from 'npm:@supabase/supabase-js@2.45.4';
 
-const env = (k: string) => (Deno.env.get(k) || '').trim();
-webpush.setVapidDetails(env('VAPID_SUBJECT'), env('VAPID_PUBLIC_KEY'), env('VAPID_PRIVATE_KEY'));
 const URL_ = Deno.env.get('SUPABASE_URL')!;
 const admin = createClient(URL_, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+// قالب نوفا: مفاتيح VAPID من جدول bp_hooks (RLS، الدالة بس)، زي shift-notify وcust-notify
+let okAt = 0;
+async function keys() {
+  if (Date.now() - okAt < 60_000) return true;
+  const { data } = await admin.from('bp_hooks').select('key,value').in('key', ['vapid_public', 'vapid_private', 'vapid_subject']);
+  const c: Record<string, string> = {};
+  for (const r of data || []) c[r.key] = String(r.value || '').trim();
+  if (!c.vapid_public || !c.vapid_private || !c.vapid_subject) return false;
+  webpush.setVapidDetails(c.vapid_subject, c.vapid_public, c.vapid_private); okAt = Date.now(); return true;
+}
 const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -26,6 +34,7 @@ Deno.serve(async (req) => {
   const ids = (Array.isArray(b.ids) ? b.ids : []).map(Number).filter((n: number) => Number.isInteger(n) && n > 0).slice(0, 12);
   const title = String(b.title || '').slice(0, 100);
   if (!ids.length || !title) return json({ error: 'no target' }, 400);
+  if (!(await keys())) return json({ error: 'no_key' }, 503);
   const payload = JSON.stringify({ title, body: String(b.body || '').slice(0, 160), tag: 'bpsq', ring: 1 });
   const { data: subs } = await admin.from('push_subscriptions').select('id,endpoint,p256dh,auth').in('id', ids);
   let sent = 0;

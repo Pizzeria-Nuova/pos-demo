@@ -102,6 +102,24 @@ public class MainActivity extends Activity {
   private void goNow() { if (go == null || web == null) return; String k = go; web.evaluateJavascript("window.__bpGo?(__bpGo('" + k + "'),1):0", x -> { if ("1".equals(x) && k.equals(go)) go = null; }); }
   @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); wants(i); goNow(); }
 
+  /* ---------- modalità auto (2.1): barra sotto la pagina ---------- */
+  private CarBar car; private boolean carOn = false, carScr = false;
+  static void car(String k) { MainActivity a = self.get(); if (a != null) a.js("window.__bpCar&&__bpCar('" + k + "')"); }
+  private void carInfo() { try { JSONObject i = new JSONObject().put("addr", CarBt.sp(this).getString("addr", "")).put("name", CarBt.sp(this).getString("name", "")).put("in", CarBt.on(this)); js("window.__bpCarInfo&&__bpCarInfo(" + i + ")"); } catch (Exception ignored) { } }
+  private void carSet(JSONObject o) {
+    if (car == null) {
+      car = new CarBar(this, k -> { if ("nav".equals(k)) { if (car.navUrl.startsWith("https://")) link(car.navUrl); } else if ("tel".equals(k)) { if (!car.phone.isEmpty()) link("tel:" + car.phone); } else car(k); });
+      root.addView(car, new FrameLayout.LayoutParams(-1, car.high(), Gravity.BOTTOM));
+      root.getViewTreeObserver().addOnGlobalLayoutListener(this::carShow);
+    }
+    carOn = o.optBoolean("on"); carScr = o.optBoolean("scr"); car.set(o); carShow();
+  }
+  /** Con la tastiera aperta la barra sparisce: tutto lo spazio a chi scrive. */
+  private void carShow() {
+    if (car == null || web == null) return; android.graphics.Rect r = new android.graphics.Rect(); root.getWindowVisibleDisplayFrame(r); int full0 = getResources().getDisplayMetrics().heightPixels; boolean kb = full0 - r.height() > full0 / 5;
+    boolean v = carOn && !carScr && !kb && full == null; int h = v ? car.high() : 0; if ((car.getVisibility() == View.VISIBLE) != v) car.setVisibility(v ? View.VISIBLE : View.GONE);
+    FrameLayout.LayoutParams p = (FrameLayout.LayoutParams) web.getLayoutParams(); if (p.bottomMargin != h) { p.bottomMargin = h; web.setLayoutParams(p); }
+  }
   /** 2.0: appena si apre la stampa (o si tocca «Salva e stampa») la linea con la stampante si apre gia'. */
   private static final String WARM = "(function(){if(window!==top)return;var l=0,w=function(){var t=Date.now();if(t-l<3000)return;l=t;try{BPNative.postMessage('{\"t\":\"prwarm\"}')}catch(e){}},n=0;"
     + "addEventListener('pointerdown',function(e){var x=e.target&&e.target.closest&&e.target.closest('[data-os-a=\"sp-go\"],[data-sm=\"save\"],[data-os-a*=\"print\"],[data-os-a*=\"stamp\"],#saveOrderBtn,#saveBtn');if(x)w()},{capture:true,passive:true});"
@@ -186,6 +204,9 @@ public class MainActivity extends Activity {
         case "notify": if (!AlertService.show(getApplicationContext(), o)) alerts(false, "blocked"); break;
         case "say": say(o); break;
         case "print": { String id = String.valueOf(o.optInt("id")); Printer.print(getApplicationContext(), o, (ok, m) -> prn(id, ok, m)); break; }
+        case "car": carSet(o); break;
+        case "carbt": CarBt.sp(this).edit().putString("addr", o.optString("addr")).putString("name", o.optString("name")).putString("lang", o.optString("lang", "ar")).apply(); carInfo(); break;
+        case "carinfo": carInfo(); break;
         case "prwarm": Printer.warm(getApplicationContext()); break;
         case "btlist": btAsk = String.valueOf(o.optInt("id")); if (Printer.btOk(this)) btList(); else requestPermissions(new String[]{"android.permission.BLUETOOTH_CONNECT"}, RQ_BT); break;
         case "hush": if (tts != null) tts.stop(); break;

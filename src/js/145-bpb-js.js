@@ -65,6 +65,7 @@
  function edit(){
   var mg = false; try{ mg = BP_ROLE === 'manager'; }catch(e){}
   if(!mg){ try{ bpFlash('🍳 تعديل القائمة للمدير فقط · Solo responsabile', true); }catch(e){} return; }
+  if(window.bpFogli) return bpFogli.oven('pre'); /* b38.579 */
   var o = document.createElement('div'); o.id = 'prefoEd';
   o.innerHTML = '<div><b>🍳 Prima forno · الأصناف التي تُضاف قبل الفرن</b><small>واحد في كل سطر · uno per riga</small><textarea>' + esc(list().join('\n')) + '</textarea><div class="r"><button type="button" data-d class="secondary">↺ Default</button><button type="button" data-x class="secondary">✕</button><button type="button" data-s class="green">✔ Salva</button></div></div>';
   document.body.appendChild(o);
@@ -90,6 +91,6 @@
   var G = groups(items); if(!G.length) return '';
   return '<div class="prefo-rc"><div class="prefo-rc-h">🍳 PRIMA FORNO · قبل الفرن</div>' + G.map(function(g){ return '<div class="prefo-rc-r">' + g.n.map(function(x){ return '<b>' + x.q + '×</b> ' + esc(x.n); }).join(', ') + '<span>＋ ' + esc(g.l.join(' · ')) + '</span></div>'; }).join('') + '</div>';
  }
- window.bpPreFo = {groups: groups, receipt: receipt, is: is, list: list, badge: badge, ticket: ticket, ofCart: ofCart, ofOrderItem: ofOrderItem, edit: edit};
+ window.bpPreFo = {def: DEF, groups: groups, receipt: receipt, is: is, list: list, badge: badge, ticket: ticket, ofCart: ofCart, ofOrderItem: ofOrderItem, edit: edit};
  try{ if(localStorage.getItem('bp_grid_early') !== '0' && window.__bpMenuRender) window.__bpMenuRender(); }catch(e){} /* b38.163: شارات PRIMA/DOPO FORNO جاهزة → نعيد بناء الشبكة قبل الجاهزية */
 })();

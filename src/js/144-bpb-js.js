@@ -79,6 +79,7 @@
  function edit(){
   var mg = false; try{ mg = BP_ROLE === 'manager'; }catch(e){}
   if(!mg){ try{ bpFlash('🌿 تعديل القائمة للمدير فقط · Solo responsabile', true); }catch(e){} return; }
+  if(window.bpFogli) return bpFogli.oven('post'); /* b38.579 */
   var o = document.createElement('div'); o.id = 'pbEd';
   o.innerHTML = '<div><b>🌿 Dopo forno · الأصناف التي تُضاف بعد الفرن</b><small>واحد في كل سطر · uno per riga</small><textarea>' + esc(list().join('\n')) + '</textarea><div class="r"><button type="button" data-d class="secondary">↺ Default</button><button type="button" data-x class="secondary">✕</button><button type="button" data-s class="green">✔ Salva</button></div></div>';
   document.body.appendChild(o);
@@ -105,5 +106,5 @@
   var G = groups(items); if(!G.length) return '';
   return '<div class="pb-rc"><div class="pb-rc-h">🌿 DOPO FORNO · بعد الفرن</div>' + G.map(function(g){ return '<div class="pb-rc-r">' + g.n.map(function(x){ return '<b>' + x.q + '×</b> ' + esc(x.n); }).join(', ') + '<span>＋ ' + esc(g.l.join(' · ')) + '</span></div>'; }).join('') + '</div>';
  }
- window.bpPB = {groups: groups, receipt: receipt, is: is, list: list, badge: badge, ticket: ticket, ofCart: ofCart, ofOrderItem: ofOrderItem, edit: edit};
+ window.bpPB = {def: DEF, groups: groups, receipt: receipt, is: is, list: list, badge: badge, ticket: ticket, ofCart: ofCart, ofOrderItem: ofOrderItem, edit: edit};
 })();

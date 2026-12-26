@@ -87,7 +87,7 @@ function bpBellUnlock(){
  const b = c.createBuffer(1, 1, 22050), src = c.createBufferSource(); src.buffer = b; src.connect(c.destination); src.start(0);
  }catch(e){}
 }
-['pointerdown', 'touchend', 'click', 'keydown'].forEach(function(ev){ document.addEventListener(ev, bpBellUnlock, {capture: true, passive: true}); });
+['pointerdown', 'touchend', 'click', 'keydown'].forEach(function(ev){ document.addEventListener(ev, function(){ const B = window.__bpBell; if(B.ctx && B.ctx.state === 'running') return; if(B.ctx) return void bpBellUnlock(); if(B.t) return; B.t = setTimeout(function(){ B.t = 0; bpBellUnlock(); }, 350); /* b38.578: فتح الصوت أول مرة بياخد وقت: بعد ما الشاشة تفتح مش قبلها */ }, {capture: true, passive: true}); });
 document.addEventListener('visibilitychange', function(){ if(!document.hidden) bpBellUnlock(); });
 function bpBellWav(){
  const B = window.__bpBell; if(B.wav) return B.wav;

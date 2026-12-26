@@ -86,7 +86,8 @@ public class MainActivity extends Activity {
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);
     self = new WeakReference<>(this);
-    root = new FrameLayout(this); setContentView(root);
+    root = new FrameLayout(this); setContentView(root); fast();
+    wants(getIntent()); page(); /* 2.0: prima la pagina, poi voce e microfono */
     speech = new Speech(this, (id, k, j) -> js("window.__bpSr&&__bpSr(" + id + ",'" + k + "'," + j + ")"));
     tts = new TextToSpeech(this, s -> { ttsOk = s == TextToSpeech.SUCCESS; if (ttsOk) js("window.__bpTtsReady&&__bpTtsReady(" + voices() + ")"); });
     tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
@@ -94,13 +95,26 @@ public class MainActivity extends Activity {
       @Override public void onDone(String id) { js("window.__bpTtsEv&&__bpTtsEv(" + id + ",'end')"); }
       @Override public void onError(String id) { js("window.__bpTtsEv&&__bpTtsEv(" + id + ",'error')"); }
     });
-    wants(getIntent()); page();
   }
 
   /** Solo chiavi conosciute: la pagina decide poi con i permessi della persona. */
   private void wants(Intent i) { String k = i == null ? null : i.getStringExtra("go"); if (k != null && Widget.find(k) >= 0) { go = k; i.removeExtra("go"); } }
   private void goNow() { if (go == null || web == null) return; String k = go; web.evaluateJavascript("window.__bpGo?(__bpGo('" + k + "'),1):0", x -> { if ("1".equals(x) && k.equals(go)) go = null; }); }
   @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); wants(i); goNow(); }
+
+  /** 2.0: appena si apre la stampa (o si tocca «Salva e stampa») la linea con la stampante si apre gia'. */
+  private static final String WARM = "(function(){if(window!==top)return;var l=0,w=function(){var t=Date.now();if(t-l<3000)return;l=t;try{BPNative.postMessage('{\"t\":\"prwarm\"}')}catch(e){}},n=0;"
+    + "addEventListener('pointerdown',function(e){var x=e.target&&e.target.closest&&e.target.closest('[data-os-a=\"sp-go\"],[data-sm=\"save\"],[data-os-a*=\"print\"],[data-os-a*=\"stamp\"],#saveOrderBtn,#saveBtn');if(x)w()},{capture:true,passive:true});"
+    + "var i=setInterval(function(){if(++n>60)return clearInterval(i);var f=window.showDetails;if(!window.bpStampa||!f||f.__w)return;clearInterval(i);var g=function(o,q){if(!q)w();return f.apply(this,arguments)};g.__w=1;window.showDetails=g},1000)})();";
+  /** 2.0: schermo alla frequenza piu' alta che ha (120 Hz), stessa risoluzione. */
+  private void fast() {
+    try {
+      android.view.Display d = getWindowManager().getDefaultDisplay(); android.view.Display.Mode m = d.getMode(), best = m;
+      for (android.view.Display.Mode x : d.getSupportedModes()) if (x.getPhysicalWidth() == m.getPhysicalWidth() && x.getPhysicalHeight() == m.getPhysicalHeight() && x.getRefreshRate() > best.getRefreshRate() + .5f) best = x;
+      WindowManager.LayoutParams p = getWindow().getAttributes(); p.preferredDisplayModeId = best.getModeId(); p.preferredRefreshRate = best.getRefreshRate(); getWindow().setAttributes(p);
+    } catch (Exception ignored) { }
+  }
+  private boolean strong() { android.app.ActivityManager.MemoryInfo i = new android.app.ActivityManager.MemoryInfo(); ((android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE)).getMemoryInfo(i); return i.totalMem > 5_500_000_000L; }
 
   @SuppressLint("SetJavaScriptEnabled")
   private void page() {
@@ -110,14 +124,14 @@ public class MainActivity extends Activity {
     WebSettings s = web.getSettings();
     s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setMediaPlaybackRequiresUserGesture(false); s.setGeolocationEnabled(true);
     s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-    s.setSupportMultipleWindows(true); s.setJavaScriptCanOpenWindowsAutomatically(true); s.setTextZoom(100);
+    s.setSupportMultipleWindows(true); s.setJavaScriptCanOpenWindowsAutomatically(true); s.setTextZoom(100); s.setOffscreenPreRaster(strong()); web.setOverScrollMode(View.OVER_SCROLL_NEVER);
     s.setUserAgentString(s.getUserAgentString() + " BPApp/" + BuildConfig.VERSION_NAME + (Speech.available(this) ? " BPSr/1" : ""));
     /* ponte: solo per le pagine del gestionale, mai per altri siti */
     Set<String> only = Collections.singleton(origin);
     if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER))
       WebViewCompat.addWebMessageListener(web, "BPNative", only, (v, m, from, main, reply) -> { if (main && m.getData() != null) h.post(() -> onMsg(m.getData())); });
     else Toast.makeText(this, "Aggiorna «Android System WebView» dal Play Store · حدّث WebView من بلاي ستور", Toast.LENGTH_LONG).show();
-    if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) WebViewCompat.addDocumentStartJavaScript(web, Tts.JS, only);
+    if (WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) { WebViewCompat.addDocumentStartJavaScript(web, Tts.JS, only); WebViewCompat.addDocumentStartJavaScript(web, WARM, only); }
     ServiceWorkerController.getInstance().setServiceWorkerClient(new ServiceWorkerClient() { @Override public WebResourceResponse shouldInterceptRequest(WebResourceRequest r) { return font(r); } });
     web.setWebViewClient(new WebViewClient() {
       @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) { return font(r); }
@@ -172,6 +186,7 @@ public class MainActivity extends Activity {
         case "notify": if (!AlertService.show(getApplicationContext(), o)) alerts(false, "blocked"); break;
         case "say": say(o); break;
         case "print": { String id = String.valueOf(o.optInt("id")); Printer.print(getApplicationContext(), o, (ok, m) -> prn(id, ok, m)); break; }
+        case "prwarm": Printer.warm(getApplicationContext()); break;
         case "btlist": btAsk = String.valueOf(o.optInt("id")); if (Printer.btOk(this)) btList(); else requestPermissions(new String[]{"android.permission.BLUETOOTH_CONNECT"}, RQ_BT); break;
         case "hush": if (tts != null) tts.stop(); break;
         case "sr": switch (o.optString("do")) { case "stop": speech.stop(o.optInt("id")); break; case "abort": speech.abort(o.optInt("id")); break; default: listen(o); } break;

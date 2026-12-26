@@ -60,3 +60,4 @@ html body #bpBk .bk-t:not(#_){flex-direction:row!important;gap:7px;height:44px!i
 
 /* b38.561 */
 #bpAd .gp-l em.sz{font-size:17px;line-height:1.35;font-weight:850}#bpAd .bk-tm:not(:has(.ft-s)){display:none}
+#bpBk .bk-gr.ft .bk-l>span>b{overflow-wrap:normal}

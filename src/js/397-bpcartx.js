@@ -45,6 +45,7 @@
   return true;
  }
  function tile(k, ic, tx, col, cls){ var b = $('[data-cx="' + k + '"]', top); set(b, '<i>' + ic + '</i><b>' + esc(tx) + '</b>'); b.style.setProperty('--k', col); b.className = 'cx-t' + (cls ? ' ' + cls : '') + (tx.length > 9 ? ' long' : ''); }
+ function im9(k, m){ var b = $('[data-cx="' + k + '"]', top); if(!b || b.getAttribute('data-im') === (m || '')) return; if(m){ b.setAttribute('data-im', m); b.style.setProperty('--im', 'url(img/tb/' + m + '.webp)'); } else b.removeAttribute('data-im'); }
  function paint(){
   if(!live() || !build()) return; zoom(); var ty = cur('type') || 'Asporto', py = cur('payment') || 'Contanti', T = TY[ty] || TY.Asporto, Y = PY[py] || PY.Contanti, n = count(), t = total(), nt = bpCartNet(t), bn = bpBnOf(val('notes'), t), given = 0;
   try{ given = bpCashGiven(t); }catch(e){}
@@ -52,6 +53,7 @@
   tile('type', I[ty], ty === 'Tavolo' && val('customer') && /tavolo/i.test(val('customer')) ? val('customer').replace(/tavolo/i, 'T.') : L(T[0], T[1]), T[2]);
   tile('pay', bn ? '🎫' : I[py], bn ? (nt > 0 ? '+ ' + Number(nt).toFixed(2).replace('.', ',') : L('Buoni', 'بونات')) : py === 'Contanti' && given > nt && nt > 0 ? L('Resto ', 'باقي ') + Number(given - nt).toFixed(2).replace('.', ',') : L(Y[0], Y[1]), Y[2]);
   var h = tm(), late = h !== 'Subito'; var dy = (id('orderIsScheduled') || {}).checked && val('orderScheduledDate'), dw = ''; if(dy){ var d9 = new Date(dy + 'T12:00'); dw = L(['Dom', 'Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab'][d9.getDay()], ['الحد', 'الاتنين', 'التلات', 'الأربع', 'الخميس', 'الجمعة', 'السبت'][d9.getDay()]) + ' '; } /* b38.532: يوم الحجز باين على الزرار */
+  im9('type', {Consegna: 'scooter', Asporto: 'bag', Tavolo: 'table'}[ty]); im9('pay', bn ? 'tickets' : {Contanti: 'money', Carta: 'card', Altro: 'phone', 'Da pagare': 'unpaid'}[py]); im9('time', 'clock'); im9('cust', 'abook'); /* b38.580 */
   tile('time', I.time, late || dw ? dw + (late ? h : '?') : L('Subito', 'حالاً'), late ? '#a93226' : '#7a694b', late ? 'set' : '');
   var nm = val('customer') || val('phone'), miss = ty === 'Consegna' && n > 0 && !val('address'); tile('cust', I.cust, miss ? L('Indirizzo?', 'العنوان؟') : (nm || L('Cliente', 'الزبون')), miss ? '#b54708' : (nm ? '#1f6b43' : '#7a694b'), miss ? 'miss' : (nm ? 'set' : ''));
   var P0 = id('p64Bar'), dots = P0 ? $$('[data-w=note].dot,[data-w=extra].dot', P0).length : 0; try{ if(id('bpCartPaid') && /on/.test((($('#bpCartPaid button.on') || {}).className) || '')) dots++; }catch(e){}

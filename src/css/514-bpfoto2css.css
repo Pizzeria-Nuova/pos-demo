@@ -1,0 +1,16 @@
+/* ===== b38.580 · باقي الصور: شريط فوق، «جديد»، السلة، الطلبات، وكل الشيتات (513 بيبدّل الإيموجي) ===== */
+#bpOs i.tb,#bpTl i.tb{display:block!important;flex:none!important;width:46px!important;height:46px!important;font-size:0!important;line-height:0!important;background:var(--im) center/contain no-repeat!important}
+#bpOs .ti i.tb{width:52px!important;height:48px!important;margin:0 auto}#bpOs .sp-x i.tb{width:52px!important;height:46px!important}#bpOs .fg-w i.tb{width:42px!important;height:42px!important}#bpOs .ti:has(i.tb):not(#_){background:#fff!important}#bpOs .sp-x button:has(i.tb):not(#_){background:#fff!important;border:1.5px solid #eadfc6!important}
+/* الجرس والبحث والعربية والسماعة */
+html body :is(#bpBell,#bpCeB,#bpCarBtn,#bpCtr:not(.on)):not(#_):not(#_):not(#_){background:var(--im) center/auto 90% no-repeat #fff!important;color:transparent!important;font-size:0!important;border:1.5px solid #e2cfa6!important}
+#bpBell{--im:url(img/tb/bell.webp)}#bpCeB{--im:url(img/tb/magn.webp)}#bpCarBtn{--im:url(img/tb/car.webp)}#bpCtr{--im:url(img/tb/phones.webp)}:is(#bpBell,#bpCeB)>svg{display:none!important}html body #bpBell.new:not(#_):not(#_):not(#_){background-color:#ffd23f!important;background-blend-mode:multiply!important;border-color:#c62a1b!important}#bpBell i{color:#fff!important;font-size:13px!important}
+/* اتكلم وSmart */
+html body #bpNv .nv-top :is(.nv-mic,.nv-sm):not(.on):not(#_):not(#_){background:var(--im) center/auto 92% no-repeat #fff!important;color:#21140a!important;box-shadow:inset 0 0 0 1.5px #e2cfa6!important}#bpNv .nv-mic{--im:url(img/tb/hmic.webp)}#bpNv .nv-sm{--im:url(img/tb/wand.webp)}#bpNv .nv-top :is(.nv-mic,.nv-sm):not(.on) svg{visibility:hidden}
+@media(min-width:900px){html body #bpNv .nv-top :is(.nv-mic,.nv-sm):not(.on):not(#_):not(#_){background-position:6px center!important;padding-inline-start:8px!important}html body #bpNv[dir=rtl] .nv-top :is(.nv-mic,.nv-sm):not(.on):not(#_):not(#_){background-position:calc(100% - 6px) center!important}}
+/* مربعات السلة */
+html body #cxTop .cx-t[data-im]:not(#_):not(#_){background:var(--im) center 2px/auto 36px no-repeat #fff!important;color:#21140a!important;box-shadow:inset 0 0 0 1.5px #e2cfa6!important;justify-content:flex-end;padding-bottom:4px!important}html body #cxTop .cx-t[data-im].set:not(#_):not(#_){box-shadow:inset 0 0 0 2px var(--k)!important}html body #cxTop .cx-t[data-im].miss:not(#_):not(#_){background-color:#ffe3b0!important;background-blend-mode:multiply!important;color:#8a3d00!important;box-shadow:inset 0 0 0 2.5px #e08a1e!important}#cxTop .cx-t[data-im] i{display:none}
+/* الطلبات: البحث والشنطة */
+html body #bpTl [data-tl="find"]:not(#_):not(#_){background:url(img/tb/magn.webp) center/auto 78% no-repeat #fff!important;color:transparent!important;font-size:0!important}
+#bpOs i.tb{mix-blend-mode:multiply}
+html body #bpShiftBtn:not(#_):not(#_):not(#_){background:url(img/tb/people.webp) center/auto 90% no-repeat #fff!important;color:transparent!important;font-size:0!important;border:1.5px solid #e2cfa6!important}#bpShiftBtn>svg{display:none!important}
+@media(min-width:900px){#bpNv .nv-top :is(.nv-mic,.nv-sm):not(.on) span{margin-inline-start:16px}}

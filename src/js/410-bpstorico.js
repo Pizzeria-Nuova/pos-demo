@@ -145,7 +145,7 @@
  function draw(top){
   if(!box) return; var v = cur(), o = v.id ? find(v.id, CA) : null, P = v.v === 'x' ? v.html(v) : v.v === 'cust' ? cust(v) : !o ? ['…', '<p class="mu">' + L('Carico…', 'بيحمّل…') + '</p>'] : v.v === 'pay' ? payV(o) : v.v === 'rate' ? rateV(o, v) : v.v === 'st' ? stV(o) : ordV(o, v);
   $('.bx', box).dir = L('ltr', 'rtl');
-  set($('.hd', box), '<button type="button" class="x" data-os-a="back" aria-label="' + (SK.length > 1 ? L('Indietro', 'رجوع') : L('Chiudi', 'اقفل')) + '">' + (SK.length > 1 ? ic(L('n', 'p')) : '✕') + '</button>' + P[0]); set($('.bd', box), P[1]); if(top) $('.bd', box).scrollTop = 0; if(v.after) v.after(box, v);
+  set($('.hd', box), '<button type="button" class="x" data-os-a="back" aria-label="' + (SK.length > 1 ? L('Indietro', 'رجوع') : L('Chiudi', 'اقفل')) + '">' + (SK.length > 1 ? ic(L('n', 'p')) : '✕') + '</button>' + P[0]); set($('.bd', box), W.bpTb ? bpTb(P[1]) : P[1]); if(top) $('.bd', box).scrollTop = 0; if(v.after) v.after(box, v);
  }
  function tile(a, i, t, s, cl){ return '<button type="button" class="ti ' + (cl || '') + '" data-os-a="' + a + '"><i>' + i + '</i><b>' + t + '</b>' + (s ? '<small>' + s + '</small>' : '') + '</button>'; }
  function line(a, i, t, s, cl){ return '<button type="button" class="li ' + (cl || '') + '" data-os-a="' + a + '"><i>' + i + '</i><span><b>' + t + '</b>' + (s ? '<small>' + s + '</small>' : '') + '</span><u>' + ic(L('p', 'n')) + '</u></button>'; }

@@ -677,27 +677,22 @@ function drawCartAlert(){
  var o = $('#bp58Alert'); if(!o) return;
  var list = scanCart();
  if(!list.length){ closeCartAlert(); return; }
- var h = '<div class="bp58-sh"><div class="bp58-h"><b>⛔ Esaurito</b><button type="button" data-x>✕</button></div>' +
- '<div class="bp58-note">Avvisa il cliente: può cambiare, ordinare senza oppure accettare così com\'è.</div><div style="overflow:auto">';
+ /* b38.579: شكل جديد بلغة الشاشة؛ نفس الأزرار (data-a) ونفس الشغل */
+ var L9 = function(a, b){ return window.bpL ? bpL(a, b) : a; }, B9 = function(a, x, g, c, t){ return '<button type="button" class="' + c + '" data-a="' + a + '" data-k="' + X(x.key) + '"' + (g ? ' data-i="' + X(g.key) + '"' : '') + '>' + t + '</button>'; };
+ var h = '<div class="bp58-sh" data-noar="1" dir="' + L9('ltr', 'rtl') + '"><div class="bp58-h"><b>⛔ ' + L9('È finito', 'خلصان') + '</b><button type="button" data-x aria-label="' + L9('Chiudi', 'اقفل') + '">✕</button></div>' +
+ '<p class="fa-n">' + L9('Dillo al cliente, poi scegli. L’ordine si salva dopo la scelta.', 'قول للزبون وبعدين اختار. الأوردر بيتحفظ بعد ما تختار.') + '</p><div class="fa-l">';
  list.forEach(function(x){
- h += '<div class="bp58-it"><b>' + X(x.it.name) + '</b> <span class="muted">' + X(x.it.size || '') + ' × ' + x.it.qty + '</span>';
+ var pc = ''; try{ pc = bpPicM(x.it.name); }catch(e){}
+ h += '<div class="fa-i"><div class="fa-p"><i>' + (pc || '🍽️') + '</i><span><b><bdi>' + X(x.it.name) + '</bdi></b><small>' + x.it.qty + (x.it.size && x.it.size !== 'Normale' ? ' · ' + X(x.it.size) : '') + '</small></span></div>';
  x.iss.forEach(function(g){
- if(g.whole){
- h += '<div class="bp58-ing"><div>🚫 ' + X(g.name) + ' esaurito</div><div class="bp58-btns">' +
- '<button type="button" class="bp58-b3" data-a="ok" data-k="' + X(x.key) + '" data-i="' + X(g.key) + '">✅ Il cliente accetta / lo prepariamo</button>' +
- '<button type="button" class="bp58-b4" data-a="togli" data-k="' + X(x.key) + '">🗑️ Togli il prodotto</button></div></div>';
- return;
- }
- h += '<div class="bp58-ing"><div>⛔ ' + X(g.name) + ' esaurito' + (g.src && g.src !== x.it.name ? ' · ' + X(g.src) : '') + '</div><div class="bp58-btns">' +
- '<button type="button" class="bp58-b1" data-a="senza" data-k="' + X(x.key) + '" data-i="' + X(g.key) + '">' + (g.extra ? '🚫 Togli l\'extra' : '🚫 Senza ' + X(g.name)) + '</button>' +
- '<button type="button" class="bp58-b2" data-a="sost" data-k="' + X(x.key) + '" data-i="' + X(g.key) + '">🔁 Sostituisci ' + X(g.name) + ' <small>(gratis)</small></button>' +
- '<button type="button" class="bp58-b4" data-a="cambia" data-k="' + X(x.key) + '">✏️ Modifica ingredienti</button>' +
- '<button type="button" class="bp58-b3" data-a="ok" data-k="' + X(x.key) + '" data-i="' + X(g.key) + '">✅ Il cliente accetta così</button>' +
- '<button type="button" class="bp58-b4" data-a="togli" data-k="' + X(x.key) + '">🗑️ Togli il prodotto</button></div></div>';
+ if(g.whole){ h += '<div class="fa-g">' + (g.name && String(g.name).toLowerCase() !== String(x.it.name).toLowerCase() ? '<h5>⛔ <bdi>' + X(g.name) + '</bdi></h5>' : '') + '<div class="fa-b">' + B9('ok', x, g, 'ok', '✅ ' + L9('Lo prepariamo lo stesso', 'هنعمله برضه')) + B9('togli', x, null, 'x w', '🗑️ ' + L9('Toglilo dall’ordine', 'شيله من الأوردر')) + '</div></div>'; return; }
+ h += '<div class="fa-g"><h5>⛔ <bdi>' + X(g.name) + '</bdi>' + (g.src && g.src !== x.it.name ? ' · <bdi>' + X(g.src) + '</bdi>' : '') + '</h5><div class="fa-b">' +
+ B9('senza', x, g, 'y', '🚫 ' + (g.extra ? L9('Togli l’aggiunta', 'شيل الإضافة') : L9('Senza', 'من غيره'))) + B9('sost', x, g, 'y', '🔁 ' + L9('Cambia, gratis', 'بدّله ببلاش')) +
+ B9('ok', x, g, 'ok', '✅ ' + L9('Va bene così al cliente', 'الزبون موافق كده')) + B9('cambia', x, null, '', '✏️ ' + L9('Ingredienti', 'المكوّنات')) + B9('togli', x, null, 'x', '🗑️ ' + L9('Togli tutto', 'شيل الصنف')) + '</div></div>';
  });
  h += '</div>';
  });
- h += '</div><div class="bp58-note">Scegli cosa fare per ogni ingrediente: il salvataggio dell\'ordine resta bloccato finché non decidi.</div></div>';
+ h += '</div></div>';
  o.innerHTML = h; o.classList.add('on');
 }
 var SW = {key: null, ik: null};

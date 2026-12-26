@@ -72,6 +72,31 @@
  }
  function categories(){ bpOrdSheet.push({v: 'x', html: catView, tap: function(a, x){ if(a === 'cnew') return void catForm(''); if(a === 'cren') return void catForm(x); if(a === 'cord'){ bpOrdSheet.close(); return void bp36.openOrder(); } return false; }}); }
 
+ /* ---------- صنف جديد (b38.582) ---------- الحفظ بـdoSaveProduct القديمة (059.07) */
+ function prGrid(v){
+  var q = low(v.q), sel = v.g.map(low), k = known().filter(function(n){ return !q || low(n).indexOf(q) >= 0; }), ex = q && sel.indexOf(q) < 0 && !k.some(function(n){ return low(n) === q; });
+  return (ex ? '<button type="button" class="fg-c new" data-os-a="ping" data-v="' + E(cap(v.q)) + '"><i class="ph">＋</i><span><bdi>' + E(cap(v.q)) + '</bdi></span></button>' : '') + v.g.concat(k.filter(function(n){ return sel.indexOf(low(n)) < 0; }).slice(0, q ? 40 : 60)).map(function(n){ var o = sel.indexOf(low(n)) >= 0; return '<button type="button" class="fg-c' + (o ? ' on' : '') + '" data-os-a="ping" data-v="' + E(n) + '" aria-pressed="' + o + '">' + pic(n) + '<span><bdi>' + E(n) + '</bdi></span>' + (o ? '<u>✕</u>' : '') + '</button>'; }).join('');
+ }
+ function keepP(v){ var b = id('bpOs'); if(b) b.querySelectorAll('[data-k]').forEach(function(i){ v.f[i.getAttribute('data-k')] = i.value; }); }
+ function fillP(v){ var n = function(x){ x = String(x || '').replace(/\s|€/g, '').replace(',', '.'); return x === '' ? '' : String(Number(x)); }; openProductModal(null); id('prodName').value = String(v.f.nm || '').trim(); id('prodCat').value = v.c; id('prodCatSelect').value = v.c; id('prodPriceNorm').value = n(v.f.pn); id('prodPriceMaxi').value = n(v.f.pm); modalIngArray = v.g.slice(); renderModalIngChips(); }
+ function product(){
+  var cs = cats(), v0 = ''; try{ v0 = adminCategory !== 'Tutti' ? adminCategory : ''; }catch(e){} if(!cs.some(function(x){ return x.c === v0; })) v0 = (cs[0] || {c: 'Pizze'}).c;
+  bpOrdSheet.push({v: 'x', c: v0, g: [], f: {}, q: '', busy: 0, html: function(v){
+   return [hd('＋ ' + L('Nuovo prodotto', 'صنف جديد'), ''), fld('nm', L('Nome', 'الاسم'), 'Es. Pizza Speciale', {v: v.f.nm}) + '<h4 class="fg-h">' + L('Categoria', 'القسم') + '</h4><div class="fg-cs">' + cs.map(function(x){ return '<button type="button" data-os-a="pcat" data-v="' + E(x.c) + '" class="' + (v.c === x.c ? 'on' : '') + '"><bdi>' + E(cn(x.c)) + '</bdi></button>'; }).join('') + '</div><div class="fg-2">' + fld('pn', L('Prezzo €', 'السعر €'), '6,50', {num: 1, v: v.f.pn}) + fld('pm', 'Maxi €', '—', {num: 1, opt: 1, v: v.f.pm}) + '</div>' +
+    '<h4 class="fg-h">' + L('Ingredienti', 'المكوّنات') + ' <small>' + (v.g.length || '') + '</small></h4><input class="fg-in" type="search" data-ovq autocomplete="off" placeholder="' + L('Cerca o scrivi un ingrediente', 'دوّر أو اكتب مكوّن') + '" value="' + E(v.q) + '"><div class="fg-g">' + prGrid(v) + '</div>' +
+    '<button type="button" class="li" data-os-a="pold"><i>📷</i><span><b>' + L('Aggiungi foto o varianti', 'زوّد صورة أو أنواع') + '</b><small>' + L('continua con questi dati', 'يكمّل بنفس البيانات') + '</small></span></button><div class="sp-go"><button type="button" data-os-a="psave"' + (v.busy ? ' disabled' : '') + '>💾 ' + L('Salva', 'احفظ') + '</button></div>'];
+  }, after: function(bx, v){ var i = bx.querySelector('[data-ovq]'), g = bx.querySelector('.fg-g'); if(i && g) i.oninput = function(){ v.q = i.value; g.innerHTML = prGrid(v); }; }, tap: function(a, x, b, v){
+   if(a === 'pcat'){ keepP(v); v.c = x; buzz(); [].forEach.call(b.parentNode.children, function(z){ z.classList.toggle('on', z === b); }); return; }
+   if(a === 'ping'){ var k = low(x), at = v.g.map(low).indexOf(k); if(at >= 0) v.g.splice(at, 1); else v.g.push(x); v.q = ''; buzz(); var bx = id('bpOs'); bx.querySelector('[data-ovq]').value = ''; bx.querySelector('.fg-g').innerHTML = prGrid(v); return; }
+   if(a === 'pold'){ keepP(v); bpOrdSheet.close(); return void fillP(v); }
+   if(a !== 'psave') return false; if(v.busy) return; keepP(v); var pr = Number(String(v.f.pn || '').replace(/\s|€/g, '').replace(',', '.')), pm = String(v.f.pm || '').trim(), nm = String(v.f.nm || '').trim();
+   if(!nm) return toast('✍️ ' + L('Scrivi il nome', 'اكتب الاسم'), true); if(!(pr > 0)) return toast('💶 ' + L('Scrivi il prezzo', 'اكتب السعر'), true); if(pm && !(Number(pm.replace(/\s|€/g, '').replace(',', '.')) > 0)) return toast('💶 ' + L('Il prezzo Maxi non è valido', 'سعر الماكسي مش مظبوط'), true);
+   if((allMenu || []).some(function(p){ return low(p.name) === low(nm); }) && !confirm(L('«' + nm + '» esiste già. Crearlo lo stesso?', '«' + nm + '» موجود. أعمله برضه؟'))) return;
+   v.busy = 1; b.disabled = true; fillP(v); id('productModal').classList.add('hidden');
+   Promise.resolve(doSaveProduct()).then(function(){ var er = String((id('prodModalMsg') || {}).textContent || '').trim(); v.busy = 0; b.disabled = false; id('productModal').classList.add('hidden'); if(er) return toast('⚠️ ' + er, true); toast('✅ ' + L('Salvato', 'اتحفظ')); if(bpOrdSheet.top() === v) bpOrdSheet.back(); }).catch(function(e){ v.busy = 0; b.disabled = false; toast('⚠️ ' + (e && e.message || e), true); });
+  }});
+ }
+
  /* ---------- وظائف الصوت ---------- */
  var G = [
   ['🎤', 'Quando parli', 'وإنت بتتكلم', [
@@ -104,5 +129,5 @@
  var TB = {'🎟️':'tickets','🎫':'tickets','✏️':'pen','📝':'pen','🧾':'receipt','⚠️':'warn','📸':'cam','📷':'cam','🖼️':'photos','👜':'bag','🛍️':'bag','💵':'money','💶':'money','💳':'card','📱':'phone','🔄':'orders','📄':'clip','📋':'clip','☑️':'clip','👨‍🍳':'dough','🎨':'palette','🔌':'netprn','🖨️':'printer','↕️':'sizes','📁':'folders','➕':'basket','⚖️':'scales','🎙️':'mic','🎤':'hmic','🎛️':'mixer','🔤':'stamps','📊':'chart','🧠':'dict','📦':'crate','⏱️':'stopw','🔊':'speaker','🤖':'robot','📚':'book','🚦':'light','📞':'redphone','🗺️':'map','📍':'pin','⭐':'stars','👤':'abook','👥':'people','⏰':'clock','🗑️':'bin','🛵':'scooter','🍽️':'table','🔔':'bell','💰':'piggy','📅':'cal','🌍':'globe','🔑':'keys','🏷️':'tags','🔍':'magn','🚗':'car','🏁':'flag','💡':'bulb','🧭':'compass'};
  W.bpTb = function(h){ return String(h).replace(/(<button\b[^>]*>)<i>([^<]{1,8})<\/i>/g, function(m, b, e){ var k = TB[e.trim()] || TB[e.trim().replace(/\uFE0F$/, '')]; return k ? b + '<i class="tb" style="--im:url(img/tb/' + k + '.webp)">' + e + '</i>' : m; }); };
  W.openCategoryModal = categories; if(typeof W.bpVoiceSettingsOpen === 'function') W.bpVoiceSettingsOpen = voice;
- W.bpFogli = {oven: oven, categories: categories, voice: voice};
+ W.bpFogli = {product: product, oven: oven, categories: categories, voice: voice};
 })();

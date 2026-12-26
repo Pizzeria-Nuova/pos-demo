@@ -100,6 +100,9 @@
   if(a === 'vx'){ bpOrdSheet.close(); if(x === 'log') bpVoiceLogOpen(); else if(x === 'nom') bpNomiOpen(); else if(W.bpBackupOpen) bpBackupOpen(); return; }
   if(a === 'vk'){ bpOrdSheet.close(); var z = D.querySelector('button[title="Impostazioni AI Gemini"]'); if(z) z.click(); return; } return false; }}); }
 
+ /* ---------- b38.580: إيموجي الزراير في كل الشيتات = صورة من img/tb ---------- */
+ var TB = {'🎟️':'tickets','🎫':'tickets','✏️':'pen','📝':'pen','🧾':'receipt','⚠️':'warn','📸':'cam','📷':'cam','🖼️':'photos','👜':'bag','🛍️':'bag','💵':'money','💶':'money','💳':'card','📱':'phone','🔄':'orders','📄':'clip','📋':'clip','☑️':'clip','👨‍🍳':'dough','🎨':'palette','🔌':'netprn','🖨️':'printer','↕️':'sizes','📁':'folders','➕':'basket','⚖️':'scales','🎙️':'mic','🎤':'hmic','🎛️':'mixer','🔤':'stamps','📊':'chart','🧠':'dict','📦':'crate','⏱️':'stopw','🔊':'speaker','🤖':'robot','📚':'book','🚦':'light','📞':'redphone','🗺️':'map','📍':'pin','⭐':'stars','👤':'abook','👥':'people','⏰':'clock','🗑️':'bin','🛵':'scooter','🍽️':'table','🔔':'bell','💰':'piggy','📅':'cal','🌍':'globe','🔑':'keys','🏷️':'tags','🔍':'magn','🚗':'car','🏁':'flag','💡':'bulb','🧭':'compass'};
+ W.bpTb = function(h){ return String(h).replace(/(<button\b[^>]*>)<i>([^<]{1,8})<\/i>/g, function(m, b, e){ var k = TB[e.trim()] || TB[e.trim().replace(/\uFE0F$/, '')]; return k ? b + '<i class="tb" style="--im:url(img/tb/' + k + '.webp)">' + e + '</i>' : m; }); };
  W.openCategoryModal = categories; if(typeof W.bpVoiceSettingsOpen === 'function') W.bpVoiceSettingsOpen = voice;
  W.bpFogli = {oven: oven, categories: categories, voice: voice};
 })();

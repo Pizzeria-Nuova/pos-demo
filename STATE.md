@@ -4,8 +4,8 @@
 
 | البند | القيمة |
 |---|---|
-| البيلد | `voice-v2026-12-22-b38.548a` (وضع الزبون أسرع (بيبعت الكلام مكتوب بدل الصوت)، والكارت مقفول على الجنب، و«margherita bianca» = من غير بومودورو) |
-| الكاش | `sw.js` = `bp-pos-v532` · `sw-order.js` = `bp-order-v268` |
+| البيلد | `voice-v2026-12-22-b38.549a` (الكتابة المختصرة في «جديد»: «2 mar 1 dia maxi senza cip» وبعدها Enter) |
+| الكاش | `sw.js` = `bp-pos-v533` · `sw-order.js` = `bp-order-v269` |
 
 ## هوية الفرع
 - كل بيانات الفرع في `config/tenant.js` و`config/brand/` (فاضيين/محايدين في القالب). `config/tenant.sample.js` نموذج فارغ.
